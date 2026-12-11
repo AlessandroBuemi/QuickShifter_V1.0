@@ -427,6 +427,353 @@ body.dash-manual .cl-close{display:grid;}
 .cl.boot .tach .seg{animation:none;}
 
 @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important;} }
+
+/* ===================================================================
+   TELEMETRIA — live, tragitti, piste, analisi, confronto, editor
+   =================================================================== */
+:root{ --pur:#b06bff; --pur-2:#8a3dff; --cmpA:#4fc3ff; --cmpB:#ff6b1a; }
+.pur{color:var(--pur) !important;}
+.seg-ctl{position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:4px; background:var(--card); border:1px solid var(--line); border-radius:18px; margin:0 0 12px; box-shadow:var(--tile-shadow);}
+.seg-ctl button{position:relative; z-index:1; border:none; background:none; padding:11px 0; font-size:14px; font-weight:700; color:var(--text-muted); transition:color .35s;}
+.seg-ctl button.active{color:#fff;}
+.seg-ind{position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px)/3); border-radius:14px; background:var(--grad); transition:transform .55s var(--spring); box-shadow:0 8px 20px -10px rgba(255,107,26,.8);}
+.tsub{display:none;} .tsub.active{display:block; animation:paneIn .45s var(--ease);}
+.tsub.active .pop-in{animation:tileIn .55s var(--ease) both; animation-delay:calc(var(--i,0) * 45ms);}
+
+.chip{border:1px solid var(--line); background:var(--card); color:var(--text-muted); border-radius:999px; padding:8px 14px; font-size:13px; font-weight:700; display:inline-flex; align-items:center; gap:6px; transition:background .3s var(--ease), color .3s, transform .3s var(--spring); white-space:nowrap;}
+.chip:active{transform:scale(.93);}
+.chip.active{background:var(--text); color:var(--bg); border-color:transparent;}
+.chip i{width:9px; height:9px; border-radius:50%; display:inline-block;}
+
+.live-ctl{display:flex; gap:8px; align-items:stretch; margin-bottom:10px;}
+.kind-sw{display:flex; padding:4px; gap:2px; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--tile-shadow); flex-shrink:0;}
+.kind-sw button{border:none; background:none; padding:8px 14px; border-radius:12px; font-size:13px; font-weight:700; color:var(--text-muted); transition:all .35s var(--ease);}
+.kind-sw button.active{background:var(--text); color:var(--bg);}
+.track-pick{flex:1; display:flex; align-items:center; gap:10px; padding:6px 12px 6px 6px; border-radius:16px; background:var(--card); border:1px solid var(--line); box-shadow:var(--tile-shadow); text-align:left; transition:opacity .3s, transform .3s var(--spring);}
+.track-pick:active{transform:scale(.97);}
+.track-pick.off{opacity:.35; pointer-events:none;}
+.track-pick .tp-shape{width:38px; height:38px; border-radius:11px; background:var(--card-2); flex-shrink:0; padding:4px;}
+.track-pick b{display:block; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.track-pick span{display:block; font-size:11.5px; color:var(--text-muted); font-weight:600;}
+.track-pick .chev{margin-left:auto;}
+
+.map-hero{height:46svh; min-height:300px;}
+.live-follow{position:absolute; right:10px; bottom:86px; z-index:500; width:42px; height:42px; border-radius:14px; border:1px solid var(--line); background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); display:grid; place-items:center; color:var(--text);}
+.live-follow.on{color:var(--accent);}
+.live-follow svg{width:20px; height:20px;}
+.rilievo-banner{position:absolute; left:10px; right:10px; top:84px; z-index:500; background:linear-gradient(135deg,#4fc3ff,#2f7bff); color:#fff; border-radius:16px; padding:10px 12px; font-size:13px; font-weight:600; display:none; align-items:center; gap:10px; box-shadow:0 12px 30px -14px rgba(47,123,255,.8);}
+.rilievo-banner.show{display:flex; animation:riseFrom .5s var(--ease);}
+.rilievo-banner button{margin-left:auto; border:none; background:rgba(255,255,255,.22); color:#fff; border-radius:10px; padding:8px 10px; font-weight:800; font-size:12px; white-space:nowrap;}
+.me-dot{width:18px; height:18px; border-radius:50%; background:var(--accent); border:3px solid #fff; box-shadow:0 0 0 0 rgba(255,107,26,.7); animation:mePulse 1.8s infinite;}
+@keyframes mePulse{0%{box-shadow:0 0 0 0 rgba(255,107,26,.65);}70%{box-shadow:0 0 0 16px rgba(255,107,26,0);}100%{box-shadow:0 0 0 0 rgba(255,107,26,0);}}
+
+/* Cronometro giro (live) */
+.lapcard{display:none; border-radius:26px; padding:16px; margin-bottom:10px; background:radial-gradient(120% 120% at 100% 0, rgba(176,107,255,.16), transparent 55%), var(--card); border:1px solid var(--line); box-shadow:var(--tile-shadow); position:relative; overflow:hidden;}
+.lapcard.show{display:block; animation:riseFrom .55s var(--ease);}
+.lc-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+.lc-lbl{font-size:11px; font-weight:800; letter-spacing:.12em; color:var(--text-muted);}
+.lc-time{font-family:var(--digi); font-size:46px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; margin-top:4px;}
+.lc-delta{font-family:var(--digi); font-weight:700; font-size:30px; line-height:1; padding:10px 14px; border-radius:16px; background:var(--card-2); min-width:112px; text-align:center; transition:background .35s, color .35s, transform .35s var(--spring);}
+.lc-delta small{display:block; font-family:var(--font); font-size:10px; letter-spacing:.12em; font-weight:800; opacity:.8; margin-top:4px;}
+.lc-delta.neg{background:rgba(176,107,255,.16); color:var(--pur);}
+.lc-delta.eq{background:rgba(47,211,107,.14); color:var(--ok);}
+.lc-delta.pos{background:rgba(255,59,48,.14); color:var(--danger);}
+.dbar{position:relative; height:8px; border-radius:999px; background:var(--card-3); overflow:hidden; margin:14px 0 12px;}
+.dbar-fill{position:absolute; top:0; bottom:0; left:50%; width:0; border-radius:999px; transition:left .3s var(--ease), width .3s var(--ease), background .3s;}
+.dbar-mid{position:absolute; top:-2px; bottom:-2px; left:50%; width:2px; margin-left:-1px; background:var(--text);}
+.lc-row{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px;}
+.lc-row div span{display:block; font-size:10px; font-weight:800; letter-spacing:.1em; color:var(--text-muted);}
+.lc-row div b{font-family:var(--digi); font-size:18px; font-variant-numeric:tabular-nums;}
+.lc-laps{display:flex; gap:6px; overflow-x:auto; margin-top:12px; padding-bottom:2px; scrollbar-width:none;}
+.lc-laps::-webkit-scrollbar{display:none;}
+.lc-laps em{font-style:normal; flex-shrink:0; font-family:var(--digi); font-weight:700; font-size:13px; padding:6px 10px; border-radius:10px; background:var(--card-2); animation:pop .5s var(--spring) both; transform:scale(0);}
+.lc-laps em.best{background:rgba(176,107,255,.18); color:var(--pur);}
+.lc-laps em small{font-family:var(--font); color:var(--text-muted); font-size:10px; margin-right:4px;}
+
+/* G-meter live */
+.gm-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-bottom:10px;}
+.gmeter{aspect-ratio:1; position:relative; margin:8px auto 0; width:100%; max-width:150px;}
+.gmeter .ring{position:absolute; border-radius:50%; border:1px solid var(--line); inset:0;}
+.gmeter .ring.r2{inset:25%;} .gmeter .ring.r3{inset:50%; border:none;}
+.gmeter .ax{position:absolute; background:var(--line);}
+.gmeter .ax.h{left:0; right:0; top:50%; height:1px;} .gmeter .ax.v{top:0; bottom:0; left:50%; width:1px;}
+.gmeter .dot{position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-9px; border-radius:50%; background:var(--grad); box-shadow:0 0 18px rgba(255,107,26,.8); transition:transform .25s var(--ease);}
+.gmeter .trail{position:absolute; inset:0;}
+.gm-vals{display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); font-weight:700; margin-top:8px;}
+.gm-vals b{font-family:var(--digi); color:var(--text); font-size:15px;}
+.acc-bar{height:120px; width:22px; border-radius:12px; background:var(--card-2); position:relative; overflow:hidden; margin:10px auto 0;}
+.acc-bar i{position:absolute; left:0; right:0; transition:all .25s var(--ease); border-radius:10px;}
+.acc-bar .mid{position:absolute; left:-2px; right:-2px; top:50%; height:2px; background:var(--text);}
+
+/* Liste tragitti */
+.list-tools{display:flex; justify-content:space-between; align-items:center; margin:4px 4px 10px; gap:8px;}
+.list-tools b{font-size:14px; color:var(--text-muted);}
+.trip-card{display:flex; align-items:center; gap:12px; padding:12px; background:var(--card); border:1px solid var(--line); border-radius:22px; margin-bottom:8px; box-shadow:var(--tile-shadow); cursor:pointer; position:relative; transition:transform .35s var(--spring), border-color .3s, background .3s;}
+.trip-card:active{transform:scale(.97);}
+.trip-card .tc-shape{width:58px; height:58px; border-radius:16px; background:var(--card-2); flex-shrink:0; padding:6px;}
+.tc-main{flex:1; min-width:0;}
+.tc-main b{display:block; font-size:15.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.tc-main > span{display:block; font-size:12.5px; color:var(--text-muted); margin-top:2px; font-weight:500;}
+.tc-tags{display:flex; gap:5px; margin-top:6px; flex-wrap:wrap;}
+.tag{font-style:normal; font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; background:var(--card-2); color:var(--text-muted); white-space:nowrap;}
+.tag.pur{background:rgba(176,107,255,.16);}
+.tag.acc{background:rgba(255,107,26,.14); color:var(--accent);}
+.tc-num{text-align:right; flex-shrink:0;}
+.tc-num b{font-family:var(--digi); font-size:22px; line-height:1;}
+.tc-num span{font-size:11px; color:var(--text-muted); font-weight:700; margin-left:2px;}
+.tc-num small{display:block; font-size:11.5px; color:var(--text-muted); margin-top:4px; font-weight:600;}
+.tc-check{position:absolute; top:10px; right:10px; width:24px; height:24px; border-radius:50%; border:2px solid var(--text-faint); display:none; place-items:center; background:var(--card); font-size:12px; font-weight:800; color:#fff;}
+.selmode .tc-check{display:grid;}
+.trip-card.sel{border-color:var(--accent); background:linear-gradient(0deg, rgba(255,107,26,.07), rgba(255,107,26,.07)), var(--card);}
+.trip-card.sel .tc-check{background:var(--grad); border-color:transparent;}
+.selmode .tc-num{margin-right:26px;}
+.cmp-bar{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 96px); transform:translate(-50%,40px) scale(.9); opacity:0; pointer-events:none; z-index:70; transition:transform .5s var(--spring), opacity .3s; display:flex; gap:8px;}
+.cmp-bar.show{transform:translate(-50%,0); opacity:1; pointer-events:auto;}
+.cmp-bar button{border:none; height:52px; padding:0 22px; border-radius:999px; font-weight:800; font-size:15px; background:var(--grad); color:#fff; box-shadow:0 14px 34px -10px rgba(255,107,26,.8); white-space:nowrap;}
+.cmp-bar button:disabled{background:var(--card-3); color:var(--text-muted); box-shadow:none;}
+
+/* Piste */
+.new-track{text-align:left; display:flex; align-items:center; gap:12px; width:100%; padding:16px; border-radius:22px; border:1.5px dashed var(--accent); background:rgba(255,107,26,.06); color:var(--accent); font-weight:800; font-size:15px; margin-bottom:12px; transition:transform .3s var(--spring);}
+.new-track:active{transform:scale(.97);}
+.new-track i{width:36px; height:36px; border-radius:12px; background:var(--grad); color:#fff; display:grid; place-items:center; font-style:normal; font-size:22px;}
+.track-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
+.track-card{background:var(--card); border:1px solid var(--line); border-radius:24px; padding:12px; box-shadow:var(--tile-shadow); cursor:pointer; transition:transform .35s var(--spring); position:relative; overflow:hidden;}
+.track-card:active{transform:scale(.96);}
+.track-card .tk-shape{aspect-ratio:1.15; border-radius:16px; background:radial-gradient(80% 80% at 50% 40%, rgba(255,107,26,.12), transparent 70%), var(--card-2); padding:10px;}
+.track-card b{display:block; font-size:15px; margin-top:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.track-card span{display:block; font-size:12px; color:var(--text-muted); font-weight:600; margin-top:2px;}
+.track-card .tk-best{font-family:var(--digi); font-weight:700; color:var(--pur); font-size:16px; margin-top:6px;}
+.track-card .tk-src{position:absolute; top:18px; right:18px;}
+
+svg.shape{width:100%; height:100%; display:block; overflow:visible;}
+svg.shape .sh-bg{fill:none; stroke:var(--card-3); stroke-width:7; stroke-linecap:round; stroke-linejoin:round;}
+svg.shape .sh-fg{fill:none; stroke:url(#gGrad); stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1; stroke-dashoffset:1; animation:shDraw 1.5s var(--ease) forwards; animation-delay:var(--d,.1s);}
+svg.shape .sh-sf{fill:#fff; stroke:var(--bg); stroke-width:1.5; transform-box:fill-box; transform-origin:center; animation:pop .5s var(--spring) both; animation-delay:1.2s; transform:scale(0);}
+svg.shape .sh-sec{fill:none; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1; stroke-dashoffset:1; animation:shDraw 1.1s var(--ease) forwards;}
+@keyframes shDraw{to{stroke-dashoffset:0;}}
+
+/* ---------- Overlay generici ---------- */
+.ov{position:fixed; inset:0; z-index:9000; background:var(--bg); display:flex; flex-direction:column; transform:translateY(104%); transition:transform .55s var(--ease), visibility 0s .55s; visibility:hidden;}
+.ov.show{transform:none; visibility:visible; transition:transform .55s var(--ease), visibility 0s;}
+.ov-top{display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px; border-bottom:1px solid var(--line); background:var(--bg); z-index:5;}
+.ov-title{flex:1; min-width:0;}
+.ov-title b{display:block; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.ov-title span{display:block; font-size:12px; color:var(--text-muted); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.ov-map{position:relative; flex:0 0 40svh; min-height:230px; background:var(--card-2); overflow:hidden;}
+.ov-map > .lmap{position:absolute; inset:0;}
+.ov-body{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 30px);}
+.ov-body > *{max-width:640px; margin-left:auto; margin-right:auto;}
+.ov-body .pop-in{animation:tileIn .55s var(--ease) both; animation-delay:calc(var(--i,0) * 50ms);}
+.map-chips{position:absolute; left:10px; right:60px; top:10px; z-index:500; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none;}
+.map-chips::-webkit-scrollbar{display:none;}
+.map-chips .chip{background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); padding:7px 12px; font-size:12px;}
+.map-chips .chip.active{background:var(--text); color:var(--bg);}
+.map-btn{position:absolute; right:10px; top:10px; z-index:500; width:40px; height:40px; border-radius:13px; border:1px solid var(--line); background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); color:var(--text); display:grid; place-items:center; font-size:11px; font-weight:800;}
+.map-btn svg{width:19px; height:19px;}
+.map-btn.b2{top:56px;}
+.legend{position:absolute; left:10px; bottom:10px; z-index:500; background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:12px; padding:7px 10px; font-size:11px; font-weight:700; color:var(--text-muted); display:flex; gap:10px; align-items:center; flex-wrap:wrap; max-width:calc(100% - 20px);}
+.legend i{display:inline-block; width:14px; height:5px; border-radius:3px; margin-right:4px; vertical-align:middle;}
+.legend .ramp{width:70px; height:6px; border-radius:3px; display:inline-block; vertical-align:middle; margin:0 5px;}
+.pt-card{position:absolute; left:10px; right:10px; bottom:10px; z-index:600; background:var(--glass); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid var(--line); border-radius:18px; padding:10px 12px; display:none; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; box-shadow:var(--shadow);}
+.pt-card.show{display:grid; animation:riseFrom .35s var(--ease);}
+.pt-card div span{display:block; font-size:9.5px; font-weight:800; letter-spacing:.08em; color:var(--text-muted);}
+.pt-card div b{font-family:var(--digi); font-size:16px; font-variant-numeric:tabular-nums;}
+.pt-card .x{position:absolute; top:-10px; right:-6px; width:26px; height:26px; border-radius:50%; border:1px solid var(--line); background:var(--card); font-size:12px;}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:24px; padding:16px; margin-bottom:10px; box-shadow:var(--tile-shadow);}
+.card-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;}
+.card-head b{font-size:16px; letter-spacing:-.02em;}
+.card-head small{font-size:12px; color:var(--text-muted); font-weight:600;}
+.seg-mini{display:flex; background:var(--card-2); border-radius:11px; padding:3px; gap:2px;}
+.seg-mini button{border:none; background:none; padding:6px 10px; border-radius:9px; font-size:11.5px; font-weight:800; color:var(--text-muted); white-space:nowrap;}
+.seg-mini button.active{background:var(--card); color:var(--text); box-shadow:0 2px 6px rgba(0,0,0,.18);}
+.lapsel{display:flex; gap:6px; overflow-x:auto; margin:0 0 10px; padding:2px 0; scrollbar-width:none;}
+.lapsel::-webkit-scrollbar{display:none;}
+.lapsel .chip{flex-shrink:0;}
+.lapsel .chip.best:not(.active){color:var(--pur); border-color:rgba(176,107,255,.4);}
+
+.kpis{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:10px;}
+.kpi{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:11px 12px; box-shadow:var(--tile-shadow);}
+.kpi span{display:block; font-size:10.5px; font-weight:800; letter-spacing:.06em; color:var(--text-muted); text-transform:uppercase;}
+.kpi b{font-family:var(--digi); font-size:21px; font-weight:700; display:block; margin-top:4px; font-variant-numeric:tabular-nums;}
+.kpi b small{font-family:var(--font); font-size:11px; color:var(--text-muted); margin-left:2px;}
+.kpi.hl{background:radial-gradient(120% 120% at 0 0, rgba(255,107,26,.18), transparent 60%), var(--card);}
+.kpi.pu b{color:var(--pur);}
+
+canvas.chart{width:100%; height:190px; display:block; touch-action:pan-y; cursor:crosshair;}
+canvas.chart.tall{height:220px;}
+.chart-read{display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--text-muted); font-weight:700; margin-top:8px; min-height:18px;}
+.chart-read b{font-family:var(--digi); color:var(--text); font-size:14px;}
+.chart-read i{display:inline-block; width:12px; height:3px; border-radius:2px; vertical-align:middle; margin-right:5px;}
+canvas.gg{width:100%; max-width:300px; aspect-ratio:1; display:block; margin:0 auto;}
+
+.laptable{width:100%; border-collapse:collapse; font-size:13px;}
+.laptable th{font-size:10px; font-weight:800; letter-spacing:.08em; color:var(--text-muted); text-align:left; padding:0 4px 8px;}
+.laptable td{padding:9px 4px; border-top:1px solid var(--line); font-family:var(--digi); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.laptable tr{cursor:pointer; transition:background .2s;}
+.laptable tbody tr:active{background:var(--card-2);}
+.laptable tr.cur td{background:rgba(255,107,26,.08);}
+.laptable td.n{color:var(--text-muted); font-family:var(--font);}
+.laptable .t-best{color:var(--pur);}
+.sc{display:inline-block; padding:3px 6px; border-radius:7px; font-size:12px; min-width:52px; text-align:center;}
+.sc.p{background:rgba(176,107,255,.2); color:var(--pur);} .sc.g{background:rgba(47,211,107,.16); color:var(--ok);} .sc.r{background:rgba(255,59,48,.15); color:var(--danger);} .sc.x{background:var(--card-2); color:var(--text-muted);}
+.dl{font-size:11.5px; font-family:var(--font); font-weight:700;}
+.dl.p{color:var(--pur);} .dl.g{color:var(--ok);} .dl.r{color:var(--danger);}
+.leg-mini{display:flex; gap:12px; font-size:11.5px; color:var(--text-muted); font-weight:700; margin-top:10px; flex-wrap:wrap;}
+.leg-mini i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px;}
+
+.split-row{display:grid; grid-template-columns:76px minmax(0,1fr) 58px 52px; gap:8px; align-items:center; padding:9px 2px; border-top:1px solid var(--line); cursor:pointer; font-size:13px;}
+.split-row:first-child{border-top:none;}
+.split-row.cur{background:rgba(255,107,26,.08); border-radius:10px;}
+.split-row .sl{font-weight:700; color:var(--text-muted); font-size:12px;}
+.split-row .sb{height:8px; border-radius:4px; background:var(--card-2); overflow:hidden;}
+.split-row .sb i{display:block; height:100%; border-radius:4px; background:var(--grad); transform-origin:left; animation:growX .8s var(--ease) both;}
+@keyframes growX{from{transform:scaleX(0);}}
+.split-row .sv{font-family:var(--digi); font-weight:700; text-align:right;}
+.split-row .sm{font-size:11.5px; color:var(--text-muted); text-align:right; font-weight:600;}
+.split-head{display:grid; grid-template-columns:76px minmax(0,1fr) 58px 52px; gap:8px; font-size:10px; font-weight:800; letter-spacing:.08em; color:var(--text-muted); padding:0 2px 6px;}
+.split-head span:nth-child(n+3){text-align:right;}
+
+.micro{display:flex; gap:2px; height:26px; margin:6px 0 4px;}
+.micro i{flex:1; border-radius:4px; transform-origin:bottom; animation:growY .6s var(--ease) both;}
+.micro i.p{background:var(--pur);} .micro i.g{background:var(--ok);} .micro i.r{background:var(--danger);}
+@keyframes growY{from{transform:scaleY(0);}}
+
+/* Confronto */
+.cmp-names{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:8px; align-items:center; margin-bottom:10px;}
+.cmp-name{border-radius:16px; padding:10px 12px; background:var(--card); border:1px solid var(--line); min-width:0;}
+.cmp-name small{display:flex; align-items:center; gap:6px; font-size:10px; font-weight:800; letter-spacing:.1em; color:var(--text-muted);}
+.cmp-name small i{width:10px; height:10px; border-radius:50%;}
+.cmp-name b{display:block; font-size:13.5px; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.cmp-name select{margin-top:6px; padding:7px 26px 7px 9px; font-size:12px; border-radius:9px;}
+.cmp-swap{width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--card); font-size:17px;}
+.cmp-hero{text-align:center; padding:20px 16px; border-radius:26px; margin-bottom:10px; border:1px solid var(--line); background:var(--card); position:relative; overflow:hidden;}
+.cmp-hero::before{content:""; position:absolute; inset:0; opacity:.18; background:radial-gradient(70% 90% at 50% 0, var(--hc,#888), transparent 70%);}
+.cmp-hero .big{font-family:var(--digi); font-size:58px; font-weight:700; line-height:1; color:var(--hc); position:relative; animation:pop .7s var(--spring) both; transform:scale(0);}
+.cmp-hero p{margin:8px 0 0; font-size:14px; color:var(--text-muted); font-weight:600; position:relative;}
+.cmp-hero .lt{display:flex; justify-content:center; gap:22px; margin-top:12px; position:relative;}
+.cmp-hero .lt div span{display:block; font-size:10px; font-weight:800; letter-spacing:.1em; color:var(--text-muted);}
+.cmp-hero .lt div b{font-family:var(--digi); font-size:20px;}
+.sec-row{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
+.sec-box{border-radius:16px; padding:10px; text-align:center; background:var(--card-2);}
+.sec-box span{display:block; font-size:10px; font-weight:800; letter-spacing:.1em; color:var(--text-muted);}
+.sec-box b{font-family:var(--digi); font-size:19px;}
+.sec-box.p{background:rgba(176,107,255,.18);} .sec-box.p b{color:var(--pur);}
+.sec-box.g{background:rgba(47,211,107,.14);} .sec-box.g b{color:var(--ok);}
+.sec-box.r{background:rgba(255,59,48,.13);} .sec-box.r b{color:var(--danger);}
+.vs-row{display:grid; grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr); gap:8px; align-items:center; padding:9px 0; border-top:1px solid var(--line); font-size:13px;}
+.vs-row:first-child{border-top:none;}
+.vs-row .lab{text-align:center; font-size:11px; font-weight:800; color:var(--text-muted); letter-spacing:.04em;}
+.vs-row .v{font-family:var(--digi); font-weight:700; font-size:16px; display:flex; flex-direction:column; gap:4px;}
+.vs-row .v.a{align-items:flex-end; text-align:right;} .vs-row .v.b{align-items:flex-start;}
+.vs-row .v i{height:5px; border-radius:3px; display:block; transform-origin:inherit; animation:growX .8s var(--ease) both;}
+.vs-row .v.a i{background:var(--cmpA); transform-origin:right;} .vs-row .v.b i{background:var(--cmpB);}
+.vs-row .v.win{color:var(--text);} .vs-row .v.lose{color:var(--text-muted);}
+.vs-row .v.win::after{content:"▲ meglio"; font-family:var(--font); font-size:9.5px; font-weight:800; color:var(--pur); letter-spacing:.06em;}
+.cmp-note{font-size:13px; color:var(--text-muted); line-height:1.5; padding:4px 4px 10px;}
+
+/* Dettaglio pista */
+.trk-hero{position:relative; border-radius:28px; padding:18px; margin-bottom:10px; background:radial-gradient(90% 80% at 50% 30%, rgba(255,107,26,.16), transparent 70%), var(--card); border:1px solid var(--line); box-shadow:var(--tile-shadow);}
+.trk-hero .big-shape{height:230px;}
+.trk-hero .sec-leg{display:flex; justify-content:center; gap:14px; font-size:11.5px; font-weight:800; color:var(--text-muted); margin-top:8px;}
+.trk-hero .sec-leg i{display:inline-block; width:12px; height:4px; border-radius:2px; margin-right:5px; vertical-align:middle;}
+.trk-map{height:210px; border-radius:22px; overflow:hidden; margin-bottom:10px; border:1px solid var(--line); position:relative;}
+.trk-map > div{position:absolute; inset:0;}
+.btn-row{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;}
+.btn-row .btn{padding:13px; font-size:14.5px;}
+.btn-danger{background:rgba(255,59,48,.12); color:var(--danger);}
+.lb-row{display:grid; grid-template-columns:30px minmax(0,1fr) auto auto; gap:10px; align-items:center; padding:10px 2px; border-top:1px solid var(--line); cursor:pointer;}
+.lb-row:first-child{border-top:none;}
+.lb-row .pos{font-family:var(--digi); font-weight:700; color:var(--text-muted); text-align:center;}
+.lb-row:first-child .pos{color:var(--pur);}
+.lb-row .who{font-size:13px; font-weight:600;} .lb-row .who span{display:block; font-size:11.5px; color:var(--text-muted); font-weight:500;}
+.lb-row .tm{font-family:var(--digi); font-weight:700; font-size:17px;}
+.lb-row:first-child .tm{color:var(--pur);}
+
+/* Editor piste */
+#ed .ov-map{flex:1;}
+.ed-name{flex:1; min-width:0; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:15px; font-weight:700; color:var(--text); outline:none;}
+.ed-name:focus{border-color:var(--accent);}
+.ed-save{border:none; background:var(--grad); color:#fff; font-weight:800; border-radius:12px; padding:0 16px; height:40px; font-size:14px;}
+.ed-search{position:absolute; left:10px; right:10px; top:10px; z-index:600; display:flex; gap:6px;}
+.ed-search input{flex:1; min-width:0; height:42px; border-radius:14px; border:1px solid var(--line); background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); color:var(--text); padding:0 14px; font-size:14px; outline:none;}
+.ed-search button{width:42px; height:42px; border-radius:14px; border:1px solid var(--line); background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); color:var(--text); display:grid; place-items:center;}
+.ed-search button svg{width:19px; height:19px;}
+.ed-hint{position:absolute; left:50%; top:62px; transform:translateX(-50%); z-index:600; background:rgba(10,10,12,.78); color:#fff; font-size:12.5px; font-weight:600; padding:8px 14px; border-radius:999px; white-space:nowrap; max-width:calc(100% - 20px); overflow:hidden; text-overflow:ellipsis; transition:opacity .3s;}
+.ed-info{position:absolute; right:10px; top:108px; z-index:600; background:rgba(10,10,12,.78); color:#fff; border-radius:12px; padding:7px 10px; font-size:12px; font-weight:700; text-align:right;}
+.ed-info b{font-family:var(--digi); font-size:15px;}
+.ed-dock{background:var(--card); border-top:1px solid var(--line); padding:10px 10px calc(env(safe-area-inset-bottom,0px) + 10px);}
+.ed-tools{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px;}
+.ed-tools button,.ed-acts button{border:1px solid var(--line); background:var(--card-2); border-radius:14px; padding:9px 4px 7px; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11px; font-weight:800; color:var(--text-muted); transition:all .3s var(--spring);}
+.ed-tools button svg,.ed-acts button svg{width:21px; height:21px;}
+.ed-tools button.active{background:var(--grad); color:#fff; border-color:transparent; transform:translateY(-2px); box-shadow:0 10px 22px -12px rgba(255,107,26,.9);}
+.ed-tools button:active,.ed-acts button:active{transform:scale(.92);}
+.ed-acts{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; margin-top:6px;}
+.ed-acts button{padding:7px 2px 6px; font-size:10px;}
+.ed-acts button:disabled{opacity:.35;}
+.ed-acts select{padding:7px 16px 7px 5px; font-size:10px; font-weight:800; border-radius:12px; background-position:right 5px center; height:100%;}
+.lmap.drawing{cursor:crosshair; touch-action:none;}
+.ed-h{width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; border:3px solid #ff6b1a; box-shadow:0 2px 8px rgba(0,0,0,.5);}
+.ed-h.sel{background:#ff6b1a; border-color:#fff; transform:scale(1.35);}
+.ed-arrow{width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-bottom:11px solid #fff; filter:drop-shadow(0 1px 2px rgba(0,0,0,.7));}
+.sf-flag{width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:8px; background:repeating-conic-gradient(#111 0 25%, #fff 0 50%) 50%/10px 10px; border:2px solid #fff; box-shadow:0 3px 10px rgba(0,0,0,.6);}
+.gate-lbl{font-family:var(--digi); font-weight:700; font-size:11px; color:#fff; background:rgba(10,10,12,.8); padding:2px 6px; border-radius:6px; white-space:nowrap; transform:translate(-50%,-50%);}
+
+/* Selettore (sheet lista) */
+.pick-ov{position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:9800; opacity:0; pointer-events:none; transition:opacity .3s;}
+.pick-ov.show{opacity:1; pointer-events:auto;}
+.pick{position:fixed; left:0; right:0; bottom:0; z-index:9801; max-width:560px; margin:0 auto; background:var(--card); border-radius:28px 28px 0 0; padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 16px); transform:translateY(105%); transition:transform .5s var(--spring); max-height:78svh; display:flex; flex-direction:column;}
+.pick::before{content:""; display:block; width:40px; height:5px; border-radius:3px; background:var(--card-3); margin:0 auto 14px; flex-shrink:0;}
+.pick.show{transform:none;}
+.pick h3{margin:0 6px 4px; font-size:20px;}
+.pick p{margin:0 6px 12px; font-size:13.5px; color:var(--text-muted);}
+.pick-list{overflow-y:auto;}
+.pick-item{display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:10px; border:none; background:none; border-radius:16px; transition:background .2s;}
+.pick-item:active{background:var(--card-2);}
+.pick-item .pi-ic{width:46px; height:46px; border-radius:14px; background:var(--card-2); display:grid; place-items:center; flex-shrink:0; padding:5px; color:var(--accent);}
+.pick-item .pi-ic svg{width:100%; height:100%;}
+.pick-item .pi-ic.ico svg{width:22px; height:22px;}
+.pick-item b{display:block; font-size:15px;}
+.pick-item span{display:block; font-size:12.5px; color:var(--text-muted); margin-top:2px;}
+.pick-item.on{background:rgba(255,107,26,.1);}
+
+/* Popup giro (sopra app e cruscotto) */
+.lap-pop{position:fixed; left:50%; top:50%; z-index:9700; transform:translate(-50%,-50%) scale(.6); opacity:0; pointer-events:none; text-align:center; padding:22px 34px; border-radius:30px; background:rgba(12,12,16,.92); color:#fff; border:1px solid rgba(255,255,255,.12); box-shadow:0 30px 80px -20px rgba(0,0,0,.8); transition:transform .55s var(--spring), opacity .3s; min-width:260px;}
+.lap-pop.show{transform:translate(-50%,-50%) scale(1); opacity:1;}
+.lap-pop.best{background:linear-gradient(135deg,#8a3dff,#b06bff); border-color:transparent; box-shadow:0 30px 80px -16px rgba(138,61,255,.9);}
+.lap-pop small{display:block; font-size:12px; font-weight:800; letter-spacing:.2em; opacity:.85;}
+.lap-pop b{display:block; font-family:var(--digi); font-size:64px; line-height:1.05; font-weight:700; font-variant-numeric:tabular-nums;}
+.lap-pop em{display:inline-block; font-style:normal; font-family:var(--digi); font-weight:700; font-size:22px; padding:4px 12px; border-radius:12px; margin-top:6px; background:rgba(255,255,255,.14);}
+.lap-pop em.r{color:#ff6b62;} .lap-pop em.g{color:#5ff09a;}
+
+/* Home: ultima sessione */
+.home-sess{flex-direction:row !important; align-items:center; gap:14px; cursor:pointer; min-height:92px; transition:transform .35s var(--spring);}
+.home-sess:active{transform:scale(.97);}
+.home-sess .hs-shape{width:64px; height:64px; border-radius:18px; background:var(--card-2); padding:7px; flex-shrink:0;}
+.home-sess .hs-main{flex:1; min-width:0;}
+.home-sess .hs-main small{display:block; font-size:11px; font-weight:800; letter-spacing:.1em; color:var(--text-muted);}
+.home-sess .hs-main b{display:block; font-size:16px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.home-sess .hs-main span{display:block; font-size:12.5px; color:var(--text-muted); margin-top:3px;}
+.home-sess .hs-go{font-size:22px; color:var(--text-faint);}
+
+/* Cruscotto: giro & delta */
+#dashboard .lc{display:none;}
+#dashboard.lapmode .lc{display:block;}
+#dashboard.lapmode .nl{display:none;}
+.tach-delta{position:absolute; left:50%; top:20%; transform:translateX(-50%) scale(.6); opacity:0; text-align:center; padding:4px 12px; border-radius:12px; transition:opacity .3s, transform .45s var(--spring), background .3s, color .3s;}
+#dashboard.lapmode .tach-delta.on{opacity:1; transform:translateX(-50%) scale(1);}
+.tach-delta b{display:block; font-family:var(--digi); font-size:min(8vh,32px); font-weight:700; line-height:1;}
+.tach-delta span{font-size:9px; font-weight:800; letter-spacing:.2em; opacity:.8;}
+.tach-delta.neg{background:rgba(176,107,255,.22); color:#c79bff;}
+.tach-delta.eq{background:rgba(47,211,107,.18); color:#4ff08f;}
+.tach-delta.pos{background:rgba(255,59,48,.2); color:#ff6b62;}
+#dashboard .dbar{display:none; width:min(34vw,240px); margin:0 10px 0 0; align-self:center; background:#2a2a30;}
+#dashboard .dbar .dbar-mid{background:#fff;}
+#dashboard.lapmode .dbar{display:block;}
+.cl-cell b.pur{color:#c79bff;}
+.leaflet-container .leaflet-control-attribution{font-size:9px; background:rgba(0,0,0,.35); color:#bbb;}
+.leaflet-container .leaflet-control-attribution a{color:#ddd;}
+
 </style>
 </head>
 <body>
@@ -547,6 +894,7 @@ body.dash-manual .cl-close{display:grid;}
         <div class="lbl">Totali · max</div>
         <div class="val"><span id="homeOdoKm">0</span><small>km · <span id="homeMaxSpeed">0</span> km/h</small></div>
       </div>
+      <div class="t w4 pop-in home-sess" id="homeSess" style="--i:8" onclick="Tele.openLastTrip()"></div>
     </div>
 
     <div class="section-label" id="imuSectionLabel" style="display:none;">Dinamica di guida</div>
@@ -643,36 +991,90 @@ body.dash-manual .cl-close{display:grid;}
     </div>
   </div>
 
-  <!-- -------- PERCORSI -------- -->
+
+  <!-- -------- TELEMETRIA -------- -->
   <div class="pane" id="pane-trip">
-    <div class="pane-head"><div><small>GPS</small><h1>Percorsi</h1></div></div>
-    <div class="map-hero pop-in" id="liveMapCard" style="--i:0">
-      <div class="map-empty"><div><svg><use href="#i-map"/></svg>La mappa si attiva quando avvii una registrazione</div></div>
-      <div id="liveMap"></div>
-      <div class="trip-hero">
-        <div class="big" id="tripDist">0.0<small>km</small></div>
-        <div class="lbl">distanza percorsa</div>
-        <div class="trip-mini">
-          <div><b id="tripDur">00:00</b><span>DURATA</span></div>
-          <div><b id="tripAvg">0</b><span>MEDIA</span></div>
-          <div><b id="tripMax">0</b><span>MAX</span></div>
+    <div class="pane-head"><div><small>GPS · Giri · Analisi</small><h1>Telemetria</h1></div></div>
+
+    <div class="seg-ctl" id="teleTabs">
+      <div class="seg-ind" id="teleTabInd"></div>
+      <button data-t="live" class="active" onclick="Tele.tab('live')">Live</button>
+      <button data-t="trips" onclick="Tele.tab('trips')">Tragitti</button>
+      <button data-t="tracks" onclick="Tele.tab('tracks')">Piste</button>
+    </div>
+
+    <!-- LIVE -->
+    <div class="tsub active" id="tsub-live">
+      <div class="live-ctl pop-in" style="--i:0">
+        <div class="kind-sw" id="kindSw">
+          <button data-k="strada" class="active" onclick="Tele.setKind('strada')">Strada</button>
+          <button data-k="pista" onclick="Tele.setKind('pista')">Pista</button>
+        </div>
+        <button class="track-pick off" id="trackPick" onclick="Tele.pickTrack()">
+          <span class="tp-shape" id="tpShape"></span>
+          <span style="min-width:0"><b id="tpName">Pista automatica</b><span id="tpSub">la più vicina a te</span></span>
+          <span class="chev">›</span>
+        </button>
+      </div>
+
+      <div class="map-hero pop-in" id="liveMapCard" style="--i:1">
+        <div id="liveMap" class="lmap"></div>
+        <div class="trip-hero">
+          <div class="big" id="tripDist">0.0<small>km</small></div>
+          <div class="lbl">distanza percorsa</div>
+          <div class="trip-mini">
+            <div><b id="tripDur">00:00</b><span>DURATA</span></div>
+            <div><b id="tripAvg">0</b><span>MEDIA</span></div>
+            <div><b id="tripMax">0</b><span>MAX</span></div>
+          </div>
+        </div>
+        <div class="rilievo-banner" id="rilievoBanner"><span>Rilievo pista: fai un giro completo, si chiude da solo quando ripassi dal via.</span><button onclick="Tele.finishRilievo()">Chiudi ora</button></div>
+        <button class="live-follow on" id="liveFollow" onclick="Tele.toggleFollow()" aria-label="Segui posizione"><svg><use href="#i-gps"/></svg></button>
+        <button class="rec-btn" id="recBtn" onclick="toggleRecording()">Avvia registrazione</button>
+      </div>
+
+      <div class="lapcard" id="lapCard">
+        <div class="lc-top">
+          <div><div class="lc-lbl" id="lcLapN">IN ATTESA DEL VIA</div><div class="lc-time" id="lcTime">0:00.00</div></div>
+          <div class="lc-delta" id="lcDelta">—<small>DELTA</small></div>
+        </div>
+        <div class="dbar" id="lcDbar"><i class="dbar-fill"></i><i class="dbar-mid"></i></div>
+        <div class="lc-row">
+          <div><span>ULTIMO</span><b id="lcLast">—</b></div>
+          <div><span>MIGLIORE</span><b id="lcBest" class="pur">—</b></div>
+          <div><span>PREVISTO</span><b id="lcPred">—</b></div>
+          <div><span>SETTORE</span><b id="lcSec">—</b></div>
+        </div>
+        <div class="lc-laps" id="lcLaps"></div>
+      </div>
+
+      <div class="gm-row pop-in" style="--i:2">
+        <div class="t" style="min-height:0">
+          <div class="lbl">Forze G live</div>
+          <div class="gmeter"><div class="ring"></div><div class="ring r2"></div><div class="ax h"></div><div class="ax v"></div><div class="dot" id="gmDot"></div></div>
+          <div class="gm-vals"><span>LAT <b id="gmLat">0.00</b></span><span>LONG <b id="gmLong">0.00</b></span></div>
+        </div>
+        <div class="t" style="min-height:0">
+          <div class="lbl">Accelera / frena</div>
+          <div class="acc-bar"><i id="accFill"></i><div class="mid"></div></div>
+          <div class="gm-vals"><span>MAX <b id="gmMaxAcc" style="color:var(--ok)">0.00</b></span><span><b id="gmMaxBrk" style="color:var(--danger)">0.00</b></span></div>
         </div>
       </div>
-      <button class="rec-btn" id="recBtn" onclick="toggleRecording()">Avvia registrazione</button>
     </div>
 
-    <div class="track-toggle-row pop-in" id="trackToggleRow" style="--i:1">
-      <div><b>Modalità tracciato</b><span>Confronta i giri curva per curva</span></div>
-      <div class="switch" id="trackModeSwitch" onclick="toggleTrackMode()"></div>
+    <!-- TRAGITTI -->
+    <div class="tsub" id="tsub-trips">
+      <div class="list-tools"><b id="tripsCount">0 tragitti</b><button class="chip" id="cmpToggle" onclick="Tele.toggleSelect()">Confronta</button></div>
+      <div id="tripList"></div>
     </div>
-    <input type="text" id="trackNameInput" class="track-name-input" placeholder="Nome del tracciato (es. Pista di Franciacorta)" list="trackNameList" style="display:none;">
-    <datalist id="trackNameList"></datalist>
 
-    <div class="section-label">Percorsi salvati</div>
-    <div class="row-list" id="tripLog">
-      <div class="empty-state">Nessun percorso ancora registrato.<br>Avvia una registrazione per iniziare.</div>
+    <!-- PISTE -->
+    <div class="tsub" id="tsub-tracks">
+      <button class="new-track" onclick="Tele.newTrack()"><i>＋</i><span>Nuova pista<br><small style="font-weight:600;color:var(--text-muted)">Disegnala sul satellite o registrala col GPS</small></span></button>
+      <div class="track-grid" id="trackGrid"></div>
     </div>
   </div>
+
 
   <!-- -------- ALTRO -------- -->
   <div class="pane" id="pane-more">
@@ -735,7 +1137,7 @@ body.dash-manual .cl-close{display:grid;}
   <div class="nav-indicator" id="navIndicator"></div>
   <button class="nav-btn active" data-p="home" onclick="goPane('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg><span>Home</span></button>
   <button class="nav-btn" data-p="shifter" onclick="goPane('shifter')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4v16M12 4v16M18 4v16"/><rect x="3.5" y="12" width="5" height="3" rx="1" fill="currentColor"/><rect x="9.5" y="7" width="5" height="3" rx="1" fill="currentColor"/><rect x="15.5" y="14" width="5" height="3" rx="1" fill="currentColor"/></svg><span>Cambio</span></button>
-  <button class="nav-btn" data-p="trip" onclick="goPane('trip')"><svg><use href="#i-gps"/></svg><span>Percorsi</span></button>
+  <button class="nav-btn" data-p="trip" onclick="goPane('trip')"><svg><use href="#i-gps"/></svg><span>Telemetria</span></button>
   <button class="nav-btn" data-p="more" onclick="goPane('more')"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Altro</span></button>
 </div>
 </div>
@@ -754,10 +1156,14 @@ body.dash-manual .cl-close{display:grid;}
 
     <div class="cl-mid">
       <div class="cl-side">
-        <div class="cl-cell"><span>TRIP</span><b><span id="dashTripKm">0.0</span><small>km</small></b></div>
-        <div class="cl-cell sm"><span>TEMPO</span><b id="dashTripTime">00:00</b></div>
-        <div class="cl-cell sm"><span>ODO</span><b><span id="dashOdoKm">0</span><small>km</small></b></div>
-        <div class="cl-cell sm"><span>MAX</span><b><span id="dashMax">0</span><small>km/h</small></b></div>
+        <div class="cl-cell lc"><span>GIRO</span><b id="dashLapN">—</b></div>
+        <div class="cl-cell lc"><span>TEMPO GIRO</span><b id="dashLapTime">0:00.00</b></div>
+        <div class="cl-cell sm lc"><span>ULTIMO</span><b id="dashLastLap">—</b></div>
+        <div class="cl-cell sm lc"><span>MIGLIORE</span><b id="dashBestLap" class="pur">—</b></div>
+        <div class="cl-cell nl"><span>TRIP</span><b><span id="dashTripKm">0.0</span><small>km</small></b></div>
+        <div class="cl-cell sm nl"><span>TEMPO</span><b id="dashTripTime">00:00</b></div>
+        <div class="cl-cell sm nl"><span>ODO</span><b><span id="dashOdoKm">0</span><small>km</small></b></div>
+        <div class="cl-cell sm nl"><span>MAX</span><b><span id="dashMax">0</span><small>km/h</small></b></div>
       </div>
 
       <div class="tach">
@@ -766,6 +1172,7 @@ body.dash-manual .cl-close{display:grid;}
           <g id="tachLabels"></g>
           <path id="dashSpeedArc" d="" pathLength="679" fill="none" stroke="url(#gGrad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="679" stroke-dashoffset="679"/>
         </svg>
+        <div class="tach-delta" id="dashDelta"><b>+0.00</b><span>DELTA</span></div>
         <div class="tach-read"><b id="dashSpeed">0</b><span>KM/H</span></div>
         <div class="tach-rpm"><b id="dashRpm">0</b> RPM</div>
       </div>
@@ -789,6 +1196,7 @@ body.dash-manual .cl-close{display:grid;}
     </div>
 
     <div class="cl-bot">
+      <div class="dbar" id="dashDbar"><i class="dbar-fill"></i><i class="dbar-mid"></i></div>
       <div class="tt" id="ttBle"><svg><use href="#i-bt"/></svg>BLE</div>
       <div class="tt" id="ttGps"><svg><use href="#i-gps"/></svg>GPS</div>
       <div class="tt" id="ttQs"><svg><use href="#i-bolt"/></svg>QS</div>
@@ -801,32 +1209,93 @@ body.dash-manual .cl-close{display:grid;}
   <div id="dashMapPanel"><div id="dashMapInner"></div></div>
 </div>
 
-<!-- Percorso salvato a schermo intero -->
-<div id="tripMapOverlay">
-  <div class="trip-map-top">
-    <button class="tb-btn" onclick="chiudiMappaPercorso()" aria-label="Chiudi">✕</button>
-    <div class="trip-map-stats" id="tripMapStats"></div>
-    <div class="map-mode-switch" id="mapModeSwitch" style="display:none;">
-      <button id="modeBtnConfronto" onclick="impostaModalitaMappa('confronto')">Confronto</button>
-      <button id="modeBtnAccel" onclick="impostaModalitaMappa('accel')">Accel/Frenata</button>
-    </div>
+
+<div class="cmp-bar" id="cmpBar"><button id="cmpGo" disabled onclick="Tele.compareSelected()">Seleziona 2 tragitti</button></div>
+
+<!-- Analisi tragitto -->
+<div class="ov" id="ana">
+  <div class="ov-top">
+    <button class="tb-btn" onclick="Tele.closeOv('ana')" aria-label="Indietro">‹</button>
+    <div class="ov-title"><b id="anaTitle">Tragitto</b><span id="anaSub"></span></div>
+    <button class="tb-btn" onclick="Tele.anaMenu()" aria-label="Azioni">⋯</button>
   </div>
-  <div id="tripMapCurveStrip" style="display:none;"></div>
-  <div style="position:relative; flex:1;">
-    <div id="tripMapFull" style="position:absolute; inset:0;"></div>
-    <div id="tripPointDetail">
-      <div class="pd-head"><b id="pdTitle">Punto del tracciato</b><button class="pd-close" onclick="chiudiDettaglioPunto()">✕</button></div>
-      <div class="pd-grid">
-        <div class="pd-stat"><span class="pd-lbl">VELOCITÀ</span><span class="pd-val" id="pdSpeed">—</span></div>
-        <div class="pd-stat"><span class="pd-lbl">ACCELERAZIONE</span><span class="pd-val" id="pdAccel">—</span></div>
-        <div class="pd-stat"><span class="pd-lbl">G LATERALE (stima)</span><span class="pd-val" id="pdGLat">—</span></div>
-        <div class="pd-stat"><span class="pd-lbl">G LONGITUDINALE</span><span class="pd-val" id="pdGLong">—</span></div>
-        <div class="pd-stat"><span class="pd-lbl">PIEGA</span><span class="pd-val" id="pdRoll">—</span></div>
-        <div class="pd-stat"><span class="pd-lbl">IMPENNATA</span><span class="pd-val" id="pdPitch">—</span></div>
-      </div>
+  <div class="ov-map">
+    <div id="anaMap" class="lmap"></div>
+    <div class="map-chips" id="anaModes"></div>
+    <button class="map-btn" onclick="Tele.cycleLayer('ana')" aria-label="Cambia mappa"><svg><use href="#i-map"/></svg></button>
+    <div class="legend" id="anaLegend"></div>
+    <div class="pt-card" id="anaPt"></div>
+  </div>
+  <div class="ov-body" id="anaBody"></div>
+</div>
+
+<!-- Confronto -->
+<div class="ov" id="cmp">
+  <div class="ov-top">
+    <button class="tb-btn" onclick="Tele.closeOv('cmp')" aria-label="Indietro">‹</button>
+    <div class="ov-title"><b>Confronto</b><span id="cmpSub"></span></div>
+  </div>
+  <div class="ov-map">
+    <div id="cmpMap" class="lmap"></div>
+    <button class="map-btn" onclick="Tele.cycleLayer('cmp')" aria-label="Cambia mappa"><svg><use href="#i-map"/></svg></button>
+    <div class="legend" id="cmpLegend"></div>
+    <div class="pt-card" id="cmpPt"></div>
+  </div>
+  <div class="ov-body" id="cmpBody"></div>
+</div>
+
+<!-- Dettaglio pista -->
+<div class="ov" id="trk">
+  <div class="ov-top">
+    <button class="tb-btn" onclick="Tele.closeOv('trk')" aria-label="Indietro">‹</button>
+    <div class="ov-title"><b id="trkTitle">Pista</b><span id="trkSub"></span></div>
+  </div>
+  <div class="ov-body" id="trkBody"></div>
+</div>
+
+<!-- Editor pista -->
+<div class="ov" id="ed">
+  <div class="ov-top">
+    <button class="tb-btn" onclick="Tele.closeEditor()" aria-label="Chiudi">✕</button>
+    <input class="ed-name" id="edName" placeholder="Nome della pista" maxlength="40">
+    <button class="ed-save" onclick="Tele.saveEditor()">Salva</button>
+  </div>
+  <div class="ov-map">
+    <div id="edMap" class="lmap"></div>
+    <div class="ed-search">
+      <input id="edSearch" placeholder="Cerca un circuito o un luogo…" enterkeyhint="search">
+      <button onclick="Tele.edSearch()" aria-label="Cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+      <button onclick="Tele.edLocate()" aria-label="La mia posizione"><svg><use href="#i-gps"/></svg></button>
+      <button onclick="Tele.cycleLayer('ed')" aria-label="Cambia mappa"><svg><use href="#i-map"/></svg></button>
+    </div>
+    <div class="ed-hint" id="edHint"></div>
+    <div class="ed-info" id="edInfo"></div>
+  </div>
+  <div class="ed-dock">
+    <div class="ed-tools" id="edTools">
+      <button data-tool="points" onclick="Tele.edTool('points')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 10 7l5 8 5-10"/><circle cx="4" cy="18" r="2" fill="currentColor"/><circle cx="10" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="15" r="2" fill="currentColor"/><circle cx="20" cy="5" r="2" fill="currentColor"/></svg>Punti</button>
+      <button data-tool="draw" onclick="Tele.edTool('draw')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-6 5 2 8-3s4-8 7-6 1 7-3 9"/><path d="m17 3 4 4-9 9H8v-4z" fill="currentColor" opacity=".25"/></svg>Mano libera</button>
+      <button data-tool="move" onclick="Tele.edTool('move')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>Sposta</button>
+      <button data-tool="sf" onclick="Tele.edTool('sf')"><svg viewBox="0 0 24 24"><path d="M5 21V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M5 4h14v9H5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 4h3.5v3H5zM12 4h3.5v3H12zM8.5 7H12v3H8.5zM15.5 7H19v3h-3.5zM5 10h3.5v3H5zM12 10h3.5v3H12z" fill="currentColor"/></svg>Traguardo</button>
+    </div>
+    <div class="ed-acts">
+      <button id="edUndo" onclick="Tele.edUndo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Annulla</button>
+      <button id="edDel" onclick="Tele.edDeletePoint()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M4 4l16 16"/></svg>Togli punto</button>
+      <button onclick="Tele.edSmooth()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 16c4 0 4-8 9-8s5 8 9 8"/></svg>Leviga</button>
+      <button onclick="Tele.edReverse()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4"/></svg>Inverti</button>
+      <button onclick="Tele.edClear()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Cancella</button>
+      <select id="edGate" onchange="Tele.edGate(this.value)" aria-label="Larghezza traguardo" title="Larghezza del varco di traguardo"><option value="25">25 m</option><option value="40" selected>40 m</option><option value="60">60 m</option><option value="90">90 m</option></select>
     </div>
   </div>
 </div>
+
+<!-- Selettore -->
+<div class="pick-ov" id="pickOv" onclick="Tele.closePick()"></div>
+<div class="pick" id="pick"><h3 id="pickTitle"></h3><p id="pickSub"></p><div class="pick-list" id="pickList"></div></div>
+
+<!-- Popup tempo sul giro -->
+<div class="lap-pop" id="lapPop"><small id="lapPopLbl">GIRO</small><b id="lapPopTime">0:00.00</b><em id="lapPopDelta"></em></div>
+
 
 <div class="sheet-overlay" id="sheetOverlay" onclick="chiudiSheet()"></div>
 <div class="sheet" id="sheet">
@@ -890,9 +1359,7 @@ function goPane(id){
   document.getElementById('pane-'+id).classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.p===id));
   if(window.qsUi) qsUi.pane(id);
-  if(id==='trip' && liveMap){
-    setTimeout(()=>liveMap.invalidateSize(), 80);
-  }
+  if(window.Tele) Tele.onPane(id);
 }
 
 /* ===========================================================================
@@ -980,14 +1447,8 @@ function avviaDemo(){
   entraInApp();
   aggiornaConnUI('demo');
   document.getElementById('fwVersion').textContent = 'v'+LATEST_FIRMWARE_VERSION+' (demo)';
-  let t=0;
-  demoTimer=setInterval(()=>{
-    t+=0.05;
-    const v = Math.max(0, Math.sin(t)*90+70);
-    aggiornaGauge(v);
-    if(recording) accumulaPuntoVelocitaDemo(v);
-  }, 250);
-  toast('Modalità demo attiva','success');
+  if(window.Tele) Tele.startDemo();
+  toast('Modalità demo: giri simulati sul Circuito Demo','success');
   if(window.qsUi) qsUi.demoExtra();
 }
 
@@ -1039,6 +1500,11 @@ function avviaTracciamentoContinuo(){
     if(err.code===1) toast('Permesso GPS negato: attivalo nelle impostazioni del telefono','error');
   }, {enableHighAccuracy:true, maximumAge:1000});
 }
+
+// Ogni fix GPS passa al motore di telemetria (velocita', giri, delta, registrazione)
+function onPosizioneGPS(pos){ if(window.Tele) Tele.onGeo(pos); }
+function controllaRipresaRegistrazione(){ if(window.Tele) Tele.checkResume(); }
+function haversineKm(lat1,lon1,lat2,lon2){ return TC.hav([lat1,lon1],[lat2,lon2])/1000; }
 
 async function inviaComando(obj){
   if(isDemo){ return; }
@@ -1248,644 +1714,6 @@ function aggiornaVistaLock(stato){
   document.getElementById('dashLockPill').classList.toggle('locked', stato);
 }
 
-/* ===========================================================================
-   TRIP: tracciamento GPS, distanza, log percorsi
-   =========================================================================== */
-function haversineKm(lat1,lon1,lat2,lon2){
-  const R=6371, dLat=(lat2-lat1)*Math.PI/180, dLon=(lon2-lon1)*Math.PI/180;
-  const a=Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
-  return R*2*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-}
-/* ---- Mappa live (durante la registrazione) ---- */
-let liveMap=null, liveMapPolyline=null, liveMapMarker=null;
-function assicuraLiveMap(){
-  if(liveMap || isDemo) return; // in demo non ci sono coordinate reali da mostrare
-  const el = document.getElementById('liveMap');
-  if(!el || el.offsetHeight===0) return; // pannello non ancora visibile, riprovo dopo
-  liveMap = L.map('liveMap', {zoomControl:false, attributionControl:true}).setView([45.0, 9.0], 15);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution:'© OpenStreetMap', maxZoom:19
-  }).addTo(liveMap);
-  liveMapPolyline = L.polyline([], {color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#F2A33C', weight:4}).addTo(liveMap);
-}
-function iconaPunto(colore){
-  return L.divIcon({className:'', html:'<div style="width:14px;height:14px;border-radius:50%;background:'+colore+';border:3px solid var(--bg);box-shadow:0 0 0 1px var(--hairline);"></div>', iconSize:[14,14], iconAnchor:[7,7]});
-}
-
-function toggleTrackMode(){
-  if(recording){ toast('Ferma la registrazione prima di cambiare modalità','error'); return; }
-  trackModeAttivo = !trackModeAttivo;
-  document.getElementById('trackModeSwitch').classList.toggle('on', trackModeAttivo);
-  document.getElementById('trackNameInput').style.display = trackModeAttivo ? 'block':'none';
-  if(trackModeAttivo){
-    const el = document.getElementById('trackNameList');
-    if(el) el.innerHTML = Object.keys(leggiCircuiti()).map(n=>'<option value="'+n.replace(/"/g,'')+'">').join('');
-  }
-}
-document.addEventListener('input', (e)=>{
-  if(e.target && e.target.id==='trackNameInput') nomeCircuitoCorrente = e.target.value.trim();
-});
-
-function toggleRecording(){
-  if(!recording) avviaRegistrazione(); else fermaRegistrazione();
-}
-/* ---- Wake Lock: tiene lo schermo acceso durante la registrazione.
-   NOTA IMPORTANTE: questo NON fa funzionare il tracciamento se chiudi
-   l'app o spegni tu lo schermo col tasto — serve solo a evitare che sia
-   il TELEFONO a spegnerlo da solo per risparmio energetico. Un sito web
-   non può proseguire la registrazione mentre è in background: è una
-   restrizione di Android/Chrome, non aggirabile da qui. Per quello serve
-   l'app nativa che faremo in futuro. ---- */
-let wakeLockAttivo=null;
-async function richiediWakeLock(){
-  if(!('wakeLock' in navigator)) return;
-  try{ wakeLockAttivo = await navigator.wakeLock.request('screen'); }catch(e){ /* permesso negato o non supportato, pazienza */ }
-}
-document.addEventListener('visibilitychange', ()=>{
-  if(recording && document.visibilityState==='visible') richiediWakeLock();
-});
-
-/* ---- Salvataggio di sicurezza: se la pagina si ricarica per sbaglio
-   mentre si registra, non si perde tutto. ---- */
-let autosalvataggioInterval=null;
-function autosalvaProgressoTrip(){
-  if(!recording) return;
-  localStorage.setItem('qs_trip_wip', JSON.stringify({
-    punti: puntiPercorso, km: tripDistanceKm, maxSpeed: tripMaxSpeed, inizio: tripStartTime,
-    trackMode: trackModeAttivo, circuito: nomeCircuitoCorrente
-  }));
-}
-function controllaRipresaRegistrazione(){
-  const wip = localStorage.getItem('qs_trip_wip');
-  if(!wip) return;
-  try{
-    const dati = JSON.parse(wip);
-    if(!dati.punti || dati.punti.length<2) { localStorage.removeItem('qs_trip_wip'); return; }
-    if(confirm('È stata trovata una registrazione interrotta ('+dati.km.toFixed(1)+' km). Vuoi riprenderla?')){
-      puntiPercorso = dati.punti; tripDistanceKm = dati.km; tripMaxSpeed = dati.maxSpeed; tripStartTime = dati.inizio;
-      trackModeAttivo = !!dati.trackMode; nomeCircuitoCorrente = dati.circuito || '';
-      recording=true;
-      document.getElementById('recBtn').textContent='Ferma registrazione';
-      document.getElementById('recBtn').classList.add('recording');
-      tripTimerInterval = setInterval(aggiornaDurataTrip, 1000);
-      autosalvataggioInterval = setInterval(autosalvaProgressoTrip, 8000);
-      avviaTracciamentoContinuo();
-      richiediWakeLock();
-      aggiornaDisplayTrip();
-      setTimeout(()=>{
-        assicuraLiveMap();
-        if(liveMapPolyline) liveMapPolyline.setLatLngs(puntiPercorso.map(p=>[p.lat,p.lon]));
-      }, 200);
-      toast('Registrazione ripresa','success');
-    } else {
-      localStorage.removeItem('qs_trip_wip');
-    }
-  }catch(e){ localStorage.removeItem('qs_trip_wip'); }
-}
-
-function avviaRegistrazione(){
-  if(!isDemo && !navigator.geolocation){ toast('GPS non disponibile su questo browser','error'); return; }
-  recording=true; puntiPercorso=[]; tripDistanceKm=0; tripMaxSpeed=0; tripStartTime=Date.now();
-  document.getElementById('recBtn').textContent='Ferma registrazione';
-  document.getElementById('recBtn').classList.add('recording');
-  tripTimerInterval = setInterval(aggiornaDurataTrip, 1000);
-  autosalvataggioInterval = setInterval(autosalvaProgressoTrip, 8000);
-  richiediWakeLock();
-
-  if(!isDemo){
-    avviaTracciamentoContinuo(); // nel caso non fosse gia' attivo (es. non si e' mai connessi)
-    setTimeout(()=>{
-      assicuraLiveMap();
-      if(liveMapPolyline) liveMapPolyline.setLatLngs([]);
-      if(liveMapMarker){ liveMap.removeLayer(liveMapMarker); liveMapMarker=null; }
-      if(dashMapPolyline) dashMapPolyline.setLatLngs([]);
-      if(dashMapMarker && dashMap){ dashMap.removeLayer(dashMapMarker); dashMapMarker=null; }
-    }, 60);
-  }
-  toast('Registrazione avviata'+(trackModeAttivo?' · modalità tracciato':''),'success');
-}
-function fermaRegistrazione(){
-  recording=false;
-  clearInterval(tripTimerInterval);
-  clearInterval(autosalvataggioInterval);
-  localStorage.removeItem('qs_trip_wip');
-  if(wakeLockAttivo){ wakeLockAttivo.release().catch(()=>{}); wakeLockAttivo=null; }
-  document.getElementById('recBtn').textContent='Avvia registrazione';
-  document.getElementById('recBtn').classList.remove('recording');
-  if(tripDistanceKm > 0.02) salvaTrip();
-  toast('Percorso salvato','success');
-}
-function onPosizioneGPS(pos){
-  const {latitude, longitude, speed} = pos.coords;
-  const speedKmh = speed!==null ? speed*3.6 : 0;
-  aggiornaGauge(speedKmh);
-
-  if(!recording) return; // il tracciamento continuo aggiorna solo la velocita' se non si sta registrando
-
-  if(speedKmh > tripMaxSpeed) tripMaxSpeed = speedKmh;
-  document.getElementById('homeMaxSpeed').textContent = Math.round(tripMaxSpeed);
-  document.getElementById('tripMax').textContent = Math.round(tripMaxSpeed);
-
-  // Accelerazione longitudinale istantanea: derivata della velocita' nel
-  // tempo trascorso dall'ultimo punto, in m/s^2 (positiva = accelerazione,
-  // negativa = frenata). Scartata se il punto precedente e' troppo vicino
-  // nel tempo (rumore GPS su dt piccolissimi darebbe valori assurdi).
-  let accelMs2 = 0;
-  if(puntiPercorso.length>0){
-    const ultimo = puntiPercorso[puntiPercorso.length-1];
-    const d = haversineKm(ultimo.lat, ultimo.lon, latitude, longitude);
-    if(d < 0.3) tripDistanceKm += d; // filtro base anti-salto GPS
-    const dtSec = (Date.now()-ultimo.t)/1000;
-    if(dtSec > 0.2) accelMs2 = ((speedKmh-ultimo.v)/3.6)/dtSec;
-  }
-  puntiPercorso.push({
-    lat:latitude, lon:longitude, t:Date.now(), v:speedKmh,
-    accel:accelMs2, roll:imuLive.roll, pitch:imuLive.pitch
-  });
-  aggiornaDisplayTrip();
-
-  assicuraLiveMap();
-  if(liveMap){
-    liveMapPolyline.addLatLng([latitude, longitude]);
-    if(!liveMapMarker) liveMapMarker = L.marker([latitude, longitude], {icon: iconaPunto('var(--accent)')}).addTo(liveMap);
-    else liveMapMarker.setLatLng([latitude, longitude]);
-    liveMap.panTo([latitude, longitude]);
-  }
-  if(dashMap && dashMapAperta){
-    dashMapPolyline.addLatLng([latitude, longitude]);
-    if(!dashMapMarker) dashMapMarker = L.marker([latitude, longitude], {icon: iconaPunto('var(--accent)')}).addTo(dashMap);
-    else dashMapMarker.setLatLng([latitude, longitude]);
-    dashMap.panTo([latitude, longitude]);
-  }
-}
-function accumulaPuntoVelocitaDemo(speedKmh){
-  if(speedKmh > tripMaxSpeed) tripMaxSpeed = speedKmh;
-  document.getElementById('tripMax').textContent = Math.round(tripMaxSpeed);
-  tripDistanceKm += (speedKmh/3600) * 0.25; // demo: integra la velocita' simulata nel tempo
-  aggiornaDisplayTrip();
-}
-function aggiornaDisplayTrip(){
-  document.getElementById('tripDist').innerHTML = tripDistanceKm.toFixed(1)+'<small>km</small>';
-  document.getElementById('homeTripKm').textContent = tripDistanceKm.toFixed(1);
-  document.getElementById('dashTripKm').textContent = tripDistanceKm.toFixed(1);
-  const durataMin = (Date.now()-tripStartTime)/60000;
-  const media = durataMin>0 ? (tripDistanceKm/(durataMin/60)) : 0;
-  document.getElementById('tripAvg').textContent = Math.round(media);
-}
-function aggiornaDurataTrip(){
-  const sec = Math.floor((Date.now()-tripStartTime)/1000);
-  const m = String(Math.floor(sec/60)).padStart(2,'0');
-  const s = String(sec%60).padStart(2,'0');
-  document.getElementById('tripDur').textContent = m+':'+s;
-}
-
-// Il tracciato completo puo' avere migliaia di punti su un percorso lungo:
-// per tenere lo spazio di salvataggio del telefono ragionevole, se superiamo
-// 400 punti ne teniamo uno ogni N, mantenendo comunque la forma del percorso.
-function decimaPercorso(punti, maxPunti=400){
-  if(punti.length<=maxPunti) return punti;
-  const passo = Math.ceil(punti.length/maxPunti);
-  return punti.filter((_,i)=> i%passo===0 || i===punti.length-1);
-}
-// Formato di ogni punto salvato: [lat, lon, v km/h, accel m/s^2, piega°, impennata°].
-// Accel/piega/impennata sono in coda apposta: un percorso vecchio (pre-aggiornamento)
-// ha semplicemente questi campi assenti, e tutto il codice che li legge usa
-// "||0" come fallback, quindi resta compatibile senza bisogno di migrazione dati.
-function salvaTrip(){
-  const puntiSalvati = decimaPercorso(puntiPercorso, 600).map(p=>[
-    p.lat, p.lon, Math.round(p.v*10)/10,
-    Math.round((p.accel||0)*100)/100,
-    Math.round(p.roll||0),
-    Math.round(p.pitch||0)
-  ]);
-  const durataSec = Math.floor((Date.now()-tripStartTime)/1000);
-  const {leanMax, leanAvg} = calcolaStatistichePiega(puntiSalvati);
-
-  const trips = JSON.parse(localStorage.getItem('qs_trips')||'[]');
-  trips.unshift({
-    data: new Date().toISOString(),
-    km: tripDistanceKm,
-    durataSec: durataSec,
-    maxSpeed: tripMaxSpeed,
-    leanMax, leanAvg,
-    punti: puntiSalvati,
-    circuito: trackModeAttivo ? nomeCircuitoCorrente : null
-  });
-  localStorage.setItem('qs_trips', JSON.stringify(trips.slice(0,50)));
-  renderTripLog();
-  aggiungiKmAOdometro(tripDistanceKm);
-
-  if(trackModeAttivo && nomeCircuitoCorrente && puntiSalvati.length>10){
-    salvaGiroNelCircuito(nomeCircuitoCorrente, {
-      data: new Date().toISOString(), durataSec, km: tripDistanceKm, leanMax, leanAvg, punti: puntiSalvati
-    });
-  }
-}
-// Piega massima e piega media (in valore assoluto, indipendente dal lato)
-// su tutti i punti di un percorso/giro: usate nelle statistiche e nello
-// header della mappa a schermo intero.
-function calcolaStatistichePiega(punti){
-  if(!punti || punti.length===0) return {leanMax:0, leanAvg:0};
-  const assoluti = punti.map(p=>Math.abs(p[4]||0));
-  const leanMax = Math.max(...assoluti);
-  const leanAvg = assoluti.reduce((s,v)=>s+v,0)/assoluti.length;
-  return {leanMax, leanAvg};
-}
-
-/* ---- Gestione circuiti: ogni circuito e' un elenco di giri, ciascuno con
-   il proprio tracciato punto-per-punto e velocita'. Servono per il confronto
-   settore-per-settore stile F1. ---- */
-function leggiCircuiti(){ return JSON.parse(localStorage.getItem('qs_circuiti')||'{}'); }
-function salvaCircuiti(c){ localStorage.setItem('qs_circuiti', JSON.stringify(c)); }
-function salvaGiroNelCircuito(nome, giro){
-  const circuiti = leggiCircuiti();
-  if(!circuiti[nome]) circuiti[nome] = {giri:[]};
-  circuiti[nome].giri.unshift(giro);
-  circuiti[nome].giri = circuiti[nome].giri.slice(0,20); // tiene gli ultimi 20 giri per circuito
-  salvaCircuiti(circuiti);
-}
-function renderTripLog(){
-  const trips = JSON.parse(localStorage.getItem('qs_trips')||'[]');
-  const host = document.getElementById('tripLog');
-  if(trips.length===0){
-    host.innerHTML = '<div class="empty-state">Nessun percorso ancora registrato.<br>Avvia una registrazione per iniziare.</div>';
-    return;
-  }
-  host.innerHTML = trips.map((t,i)=>{
-    const d = new Date(t.data);
-    const dataStr = d.toLocaleDateString('it-IT', {day:'2-digit', month:'short'});
-    const oraStr = d.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
-    const m = Math.floor(t.durataSec/60);
-    const etichettaCircuito = t.circuito ? ' 🏁 '+t.circuito : '';
-    const etichettaPiega = (t.leanMax && t.leanMax>1) ? ' · piega max '+Math.round(t.leanMax)+'°' : '';
-    return '<div class="trip-log-item" onclick="apriMappaPercorso('+i+')" style="cursor:pointer;"><div class="trip-log-date">'+dataStr+'<span>'+oraStr+' · '+m+' min'+etichettaCircuito+'</span></div>'+
-           '<div class="trip-log-dist">'+t.km.toFixed(1)+' km<span>max '+Math.round(t.maxSpeed)+' km/h'+etichettaPiega+'</span></div></div>';
-  }).join('');
-}
-
-/* ===========================================================================
-   MODALITÀ TRACCIATO: confronto settori stile F1
-   Il principio: non confrontiamo i due giri per TEMPO (il primo secondo del
-   giro A con il primo secondo del giro B), ma per POSIZIONE lungo il
-   tracciato — altrimenti un secondo di ritardo all'inizio sfaserebbe tutto
-   il confronto del resto del giro. Ogni punto del giro nuovo viene quindi
-   proiettato sul punto più vicino del giro di riferimento, e il paragone
-   di velocità avviene a parità di posizione sul tracciato.
-   Approssimazione onesta: il GPS di un telefono ha una precisione di
-   qualche metro, non è un sistema di cronometraggio da pista vera — i
-   delta di tempo qui sono stime, non millesimi di gara.
-   =========================================================================== */
-
-function distanzaCumulativa(punti){
-  const cum=[0];
-  for(let i=1;i<punti.length;i++){
-    cum.push(cum[i-1] + haversineKm(punti[i-1][0],punti[i-1][1], punti[i][0],punti[i][1]));
-  }
-  return cum;
-}
-
-// Ricerca il punto del giro di riferimento più vicino a (lat,lon), cercando
-// in una finestra attorno all'ultimo indice trovato: molto più veloce di una
-// ricerca completa, e soprattutto evita di agganciarsi per sbaglio a un punto
-// di un'altra parte del tracciato che passa geograficamente vicino (es. un
-// tornante stretto).
-function trovaIndiceVicino(puntiRif, ultimoIndice, lat, lon){
-  let inizio=0, fine=puntiRif.length-1;
-  if(ultimoIndice>=0){
-    inizio = Math.max(0, ultimoIndice-15);
-    fine = Math.min(puntiRif.length-1, ultimoIndice+50);
-  }
-  let migliorIdx=inizio, migliorDist=Infinity;
-  for(let i=inizio;i<=fine;i++){
-    const d = haversineKm(puntiRif[i][0],puntiRif[i][1], lat,lon);
-    if(d<migliorDist){ migliorDist=d; migliorIdx=i; }
-  }
-  // Se la ricerca localizzata non trova nulla di vicino (es. primo punto,
-  // o il percorso devia parecchio), riprova su tutto il tracciato una volta.
-  if(migliorDist>0.08 && ultimoIndice>=0){
-    for(let i=0;i<puntiRif.length;i++){
-      const d = haversineKm(puntiRif[i][0],puntiRif[i][1], lat,lon);
-      if(d<migliorDist){ migliorDist=d; migliorIdx=i; }
-    }
-  }
-  return migliorIdx;
-}
-
-// Confronta un giro "nuovo" con un giro di riferimento, punto per punto,
-// allineando per posizione lungo il tracciato (non per tempo trascorso).
-function confrontaGiri(giroRif, giroNuovo){
-  const cumDistRif = distanzaCumulativa(giroRif.punti);
-  const risultato=[];
-  let ultimoIdx=-1;
-  for(const p of giroNuovo.punti){
-    const idx = trovaIndiceVicino(giroRif.punti, ultimoIdx, p[0], p[1]);
-    ultimoIdx = idx;
-    risultato.push({
-      lat:p[0], lon:p[1], idxRif:idx,
-      distRif: cumDistRif[idx],
-      vRif: giroRif.punti[idx][2]||0,
-      vNuovo: p[2]||0,
-      accel: p[3]||0,
-      roll: p[4]||0,
-      pitch: p[5]||0
-    });
-  }
-  return {punti:risultato, cumDistRif};
-}
-
-// Rileva le curve analizzando come cambia la direzione di marcia lungo il
-// tracciato di riferimento: dove la direzione ruota parecchio in poco spazio,
-// c'è una curva. Numerate nell'ordine in cui si incontrano lungo il giro.
-function rilevaCurve(puntiRif){
-  const STEP=3; // confronta punti distanziati, per non farsi ingannare dal rumore GPS punto-per-punto
-  const SOGLIA_CURVA_DEG=50;   // rotazione totale minima per contare come curva
-  const n=puntiRif.length;
-  if(n<STEP*4) return [];
-  const cumDist = distanzaCumulativa(puntiRif);
-
-  function bearing(a,b){
-    const toRad=d=>d*Math.PI/180, toDeg=r=>r*180/Math.PI;
-    const y=Math.sin(toRad(b[1]-a[1]))*Math.cos(toRad(b[0]));
-    const x=Math.cos(toRad(a[0]))*Math.sin(toRad(b[0])) - Math.sin(toRad(a[0]))*Math.cos(toRad(b[0]))*Math.cos(toRad(b[1]-a[1]));
-    return (toDeg(Math.atan2(y,x))+360)%360;
-  }
-  function diffAngolo(a,b){ let d=b-a; while(d>180)d-=360; while(d<-180)d+=360; return d; }
-
-  const turn=new Array(n).fill(0);
-  for(let i=STEP; i<n-STEP; i++){
-    const b1=bearing(puntiRif[i-STEP], puntiRif[i]);
-    const b2=bearing(puntiRif[i], puntiRif[i+STEP]);
-    turn[i]=diffAngolo(b1,b2);
-  }
-
-  // Accumula la rotazione in una finestra scorrevole di circa 40 metri
-  const curve=[];
-  let inCurva=false, inizioIdx=0, accumulo=0;
-  for(let i=STEP;i<n-STEP;i++){
-    const finestraInizio = Math.max(0, i-6);
-    let somma=0; for(let k=finestraInizio;k<=i;k++) somma+=turn[k];
-    if(Math.abs(somma)>22 && !inCurva){ inCurva=true; inizioIdx=finestraInizio; accumulo=0; }
-    if(inCurva) accumulo += Math.abs(turn[i]);
-    if(inCurva && Math.abs(somma)<8){
-      inCurva=false;
-      if(accumulo>SOGLIA_CURVA_DEG && (cumDist[i]-cumDist[inizioIdx])>0.015){
-        curve.push({distInizio:cumDist[inizioIdx], distFine:cumDist[i], idxCentro: Math.floor((inizioIdx+i)/2)});
-      }
-    }
-  }
-  // Numera e unisce curve troppo vicine tra loro (probabile stessa curva spezzata dal rumore)
-  const unite=[];
-  for(const c of curve){
-    const ultima = unite[unite.length-1];
-    if(ultima && (c.distInizio - ultima.distFine) < 0.02){
-      ultima.distFine = c.distFine;
-      ultima.idxCentro = Math.floor((ultima.idxCentro + c.idxCentro)/2);
-    } else {
-      unite.push({...c});
-    }
-  }
-  unite.forEach((c,i)=> c.numero=i+1);
-  return unite;
-}
-
-// Per ogni punto del giro di riferimento, trova la velocità più alta mai
-// registrata li' da QUALSIASI giro salvato su questo circuito — e' il
-// "viola": il meglio di sempre in quel punto esatto del tracciato.
-function calcolaMigliorStoricoPerPunto(circuito, puntiRif){
-  const migliore = new Array(puntiRif.length).fill(0);
-  circuito.giri.forEach(giro=>{
-    let ultimoIdx=-1;
-    for(const p of giro.punti){
-      const idx = trovaIndiceVicino(puntiRif, ultimoIdx, p[0], p[1]);
-      ultimoIdx=idx;
-      const v=p[2]||0;
-      if(v>migliore[idx]) migliore[idx]=v;
-    }
-  });
-  return migliore;
-}
-
-// Stima il delta di tempo totale sul giro, sommando contributo per contributo
-// lungo ogni tratto (lunghezza del tratto diviso velocità media li').
-function stimaDeltaTotale(confronto){
-  let deltaSec=0;
-  for(let i=1;i<confronto.length;i++){
-    const segKm = confronto[i].distRif - confronto[i-1].distRif;
-    if(segKm<=0 || segKm>0.05) continue; // salta sfasamenti/rumore
-    const vRif = Math.max(5, (confronto[i].vRif+confronto[i-1].vRif)/2);
-    const vNuovo = Math.max(5, (confronto[i].vNuovo+confronto[i-1].vNuovo)/2);
-    deltaSec += segKm/vNuovo*3600 - segKm/vRif*3600;
-  }
-  return deltaSec;
-}
-
-function generaResocontoCurve(curve, confronto){
-  return curve.map(c=>{
-    const puntiCurva = confronto.filter(p=>p.distRif>=c.distInizio && p.distRif<=c.distFine);
-    if(puntiCurva.length===0) return {numero:c.numero, deltaSec:0, classificazione:'uguale', idxCentro:c.idxCentro};
-    const vMediaRif = puntiCurva.reduce((s,p)=>s+p.vRif,0)/puntiCurva.length;
-    const vMediaNuovo = puntiCurva.reduce((s,p)=>s+p.vNuovo,0)/puntiCurva.length;
-    const lunghezza = c.distFine-c.distInizio;
-    const tRif = lunghezza/Math.max(5,vMediaRif)*3600;
-    const tNuovo = lunghezza/Math.max(5,vMediaNuovo)*3600;
-    const deltaSec = tNuovo-tRif;
-    const classificazione = deltaSec<-0.08 ? 'guadagnato' : (deltaSec>0.08 ? 'perso' : 'uguale');
-    return {numero:c.numero, deltaSec, classificazione, idxCentro:c.idxCentro};
-  });
-}
-
-function trovaMiglioreGiroPerConfronto(nomeCircuito, escludiData){
-  const circuiti = leggiCircuiti();
-  const circuito = circuiti[nomeCircuito];
-  if(!circuito || circuito.giri.length<1) return null;
-  const candidati = circuito.giri.filter(g=>g.data!==escludiData);
-  if(candidati.length===0) return null;
-  return candidati.reduce((migliore,g)=> (g.durataSec<migliore.durataSec ? g : migliore), candidati[0]);
-}
-
-/* ---- Visualizzatore percorso salvato, a schermo intero ----
-   Due modalita' di colorazione del tracciato, selezionabili dall'alto:
-   - 'confronto': rispetto al miglior giro storico sullo stesso circuito
-     (richiede un giro di riferimento, come prima)
-   - 'accel': verde dove si accelera, rosso dove si frena, in base
-     all'accelerazione longitudinale calcolata punto per punto — disponibile
-     SEMPRE, anche su un percorso normale senza circuito/confronto.
-   In entrambe le modalita', toccando un punto del tracciato si apre il
-   pannello in basso con velocita', accelerazione, g stimate, piega e
-   impennata esattamente in quel punto. ---- */
-let fullMap=null;
-let mappaTripCorrente=null, mappaConfrontoCorrente=null, mappaModalitaCorrente='accel';
-
-function coloreSegmentoAccel(accel, accentColor, okColor, dangerColor){
-  if(accel > 0.6) return okColor;      // sta accelerando
-  if(accel < -0.6) return dangerColor; // sta frenando
-  return accentColor;                   // velocita' pressoche' costante
-}
-
-function apriMappaPercorso(indice){
-  const trips = JSON.parse(localStorage.getItem('qs_trips')||'[]');
-  const trip = trips[indice];
-  if(!trip){ return; }
-  if(!trip.punti || trip.punti.length<2){
-    toast('Nessun tracciato GPS disponibile per questo percorso','error');
-    return;
-  }
-  mappaTripCorrente = trip;
-  const {leanMax, leanAvg} = (trip.leanMax!==undefined) ? trip : calcolaStatistichePiega(trip.punti);
-  const d = new Date(trip.data);
-  let statsTxt = d.toLocaleDateString('it-IT',{day:'2-digit',month:'short'})+' · '+trip.km.toFixed(1)+' km · max '+Math.round(trip.maxSpeed)+' km/h';
-  if(leanMax>1) statsTxt += ' · piega max '+Math.round(leanMax)+'° (media '+Math.round(leanAvg)+'°)';
-  document.getElementById('tripMapStats').textContent = statsTxt;
-  document.getElementById('tripMapOverlay').classList.add('show');
-  chiudiDettaglioPunto();
-
-  const stripEl = document.getElementById('tripMapCurveStrip');
-  stripEl.style.display='none'; stripEl.innerHTML='';
-
-  const giroRiferimento = trip.circuito ? trovaMiglioreGiroPerConfronto(trip.circuito, trip.data) : null;
-  mappaConfrontoCorrente = giroRiferimento;
-
-  const switchEl = document.getElementById('mapModeSwitch');
-  if(giroRiferimento){
-    switchEl.style.display='flex';
-    mappaModalitaCorrente = 'confronto';
-  } else {
-    switchEl.style.display='none';
-    mappaModalitaCorrente = 'accel';
-  }
-
-  setTimeout(()=>{
-    if(fullMap){ fullMap.remove(); fullMap=null; }
-    fullMap = L.map('tripMapFull', {attributionControl:true}).setView(trip.punti[0], 14);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap', maxZoom:19}).addTo(fullMap);
-    disegnaTracciatoMappa();
-  }, 60);
-}
-
-// Ridisegna il tracciato nella modalita' di colorazione corrente, senza
-// ricreare la mappa (chiamata sia all'apertura sia quando si cambia modalita').
-function disegnaTracciatoMappa(){
-  if(!fullMap || !mappaTripCorrente) return;
-  fullMap.eachLayer(l=>{ if(l instanceof L.Polyline || l instanceof L.Marker) fullMap.removeLayer(l); });
-
-  const trip = mappaTripCorrente;
-  const giroRiferimento = mappaConfrontoCorrente;
-  const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#F2A33C';
-  const okColor = getComputedStyle(document.documentElement).getPropertyValue('--ok').trim() || '#4CC38A';
-  const dangerColor = getComputedStyle(document.documentElement).getPropertyValue('--danger').trim() || '#E0545C';
-  const vigliaColor = '#B07CF2';
-  const stripEl = document.getElementById('tripMapCurveStrip');
-
-  document.getElementById('modeBtnConfronto').classList.toggle('active', mappaModalitaCorrente==='confronto');
-  document.getElementById('modeBtnAccel').classList.toggle('active', mappaModalitaCorrente==='accel');
-
-  if(mappaModalitaCorrente==='confronto' && giroRiferimento){
-    // --- Percorso colorato per confronto settori (velocita' vs riferimento) ---
-    const {punti:confronto} = confrontaGiri(giroRiferimento, trip);
-    const curve = rilevaCurve(giroRiferimento.punti);
-    const resoconto = generaResocontoCurve(curve, confronto);
-    const circuiti = leggiCircuiti();
-    const storico = calcolaMigliorStoricoPerPunto(circuiti[trip.circuito], giroRiferimento.punti);
-    const totale = stimaDeltaTotale(confronto);
-
-    for(let i=1;i<confronto.length;i++){
-      const p0=confronto[i-1], p1=confronto[i];
-      const delta = p1.vNuovo - p1.vRif;
-      const vMax = storico[p1.idxRif]||0;
-      let colore = accentColor;
-      if(vMax>8 && p1.vNuovo >= vMax*0.98) colore = vigliaColor;
-      else if(delta > 2) colore = okColor;
-      else if(delta < -2) colore = dangerColor;
-
-      const seg = L.polyline([[p0.lat,p0.lon],[p1.lat,p1.lon]], {color:colore, weight:5});
-      seg.on('click', ()=> mostraDettaglioPunto(p1, p1.vRif));
-      seg.addTo(fullMap);
-    }
-    L.marker([trip.punti[0][0],trip.punti[0][1]], {icon: iconaPunto(okColor)}).addTo(fullMap);
-    L.marker([trip.punti[trip.punti.length-1][0],trip.punti[trip.punti.length-1][1]], {icon: iconaPunto(dangerColor)}).addTo(fullMap);
-    fullMap.fitBounds(L.polyline(trip.punti.map(p=>[p[0],p[1]])).getBounds(), {padding:[30,30]});
-
-    let html = '<div class="trip-map-total" style="color:'+(totale<=0?okColor:dangerColor)+'">'+
-               (totale<=0?'▲ ':'▼ ')+Math.abs(totale).toFixed(2)+'s<div style="font-size:9px;color:var(--text-muted);font-weight:400;">TOTALE</div></div>';
-    resoconto.forEach(r=>{
-      const freccia = r.classificazione==='guadagnato' ? '▲' : (r.classificazione==='perso' ? '▼' : '—');
-      html += '<div class="curva-chip '+r.classificazione+'" onclick="vaiACurva('+r.idxCentro+')">'+
-              '<span class="num">C'+r.numero+'</span>'+
-              '<span class="delta">'+freccia+' '+Math.abs(r.deltaSec).toFixed(2)+'s</span></div>';
-    });
-    stripEl.innerHTML = html;
-    stripEl.style.display='flex';
-    window._curvePuntiRiferimento = giroRiferimento.punti; // usato da vaiACurva()
-  } else {
-    // --- Modalita' accelerazione/frenata: disponibile su qualsiasi percorso ---
-    stripEl.style.display='none'; stripEl.innerHTML='';
-    const punti = trip.punti;
-    for(let i=1;i<punti.length;i++){
-      const p0=punti[i-1], p1=punti[i];
-      const accel = p1[3]||0;
-      const colore = coloreSegmentoAccel(accel, accentColor, okColor, dangerColor);
-      const seg = L.polyline([[p0[0],p0[1]],[p1[0],p1[1]]], {color:colore, weight:5});
-      seg.on('click', ()=> mostraDettaglioPunto({lat:p1[0], lon:p1[1], vNuovo:p1[2]||0, accel:p1[3]||0, roll:p1[4]||0, pitch:p1[5]||0}, null));
-      seg.addTo(fullMap);
-    }
-    L.marker([punti[0][0],punti[0][1]], {icon: iconaPunto(okColor)}).addTo(fullMap);
-    L.marker([punti[punti.length-1][0],punti[punti.length-1][1]], {icon: iconaPunto(dangerColor)}).addTo(fullMap);
-    fullMap.fitBounds(L.polyline(punti.map(p=>[p[0],p[1]])).getBounds(), {padding:[30,30]});
-    if(trip.circuito && mappaModalitaCorrente==='confronto'){
-      stripEl.innerHTML = '<div style="padding:4px 8px; font-size:12px; color:var(--text-muted);">Primo giro registrato su questo tracciato: registra un altro giro per vedere il confronto.</div>';
-      stripEl.style.display='flex';
-    }
-  }
-}
-
-function impostaModalitaMappa(modo){
-  mappaModalitaCorrente = modo;
-  chiudiDettaglioPunto();
-  disegnaTracciatoMappa();
-}
-
-// Pannello dettaglio: velocita', accelerazione, g stimate, piega e impennata
-// nell'esatto punto del tracciato toccato dall'utente.
-function mostraDettaglioPunto(p, vRif){
-  const accel = p.accel||0;               // m/s^2
-  const gLong = accel/9.81;                // g longitudinale, dalla stessa accelerazione
-  const gLat = Math.tan((p.roll||0)*Math.PI/180); // g laterale stimata dall'angolo di piega (ipotesi curva in equilibrio: tan(piega) = g_laterale/g)
-
-  document.getElementById('pdTitle').textContent = vRif!==null && vRif!==undefined
-    ? Math.round(p.vNuovo)+' km/h (rif. '+Math.round(vRif)+' km/h)'
-    : Math.round(p.vNuovo)+' km/h';
-  document.getElementById('pdSpeed').textContent = Math.round(p.vNuovo)+' km/h';
-
-  const elAccel = document.getElementById('pdAccel');
-  elAccel.textContent = (accel>=0?'+':'')+accel.toFixed(2)+' m/s²';
-  elAccel.className = 'pd-val '+(accel>0.3?'accel-pos':(accel<-0.3?'accel-neg':''));
-
-  document.getElementById('pdGLat').textContent = Math.abs(gLat).toFixed(2)+' g';
-  const elGLong = document.getElementById('pdGLong');
-  elGLong.textContent = (gLong>=0?'+':'')+gLong.toFixed(2)+' g';
-  elGLong.className = 'pd-val '+(gLong>0.03?'accel-pos':(gLong<-0.03?'accel-neg':''));
-
-  document.getElementById('pdRoll').textContent = Math.abs(Math.round(p.roll||0))+'°'+((p.roll||0)!==0?((p.roll||0)>0?' DX':' SX'):'');
-  document.getElementById('pdPitch').textContent = Math.round(p.pitch||0)+'°';
-
-  document.getElementById('tripPointDetail').classList.add('show');
-}
-function chiudiDettaglioPunto(){
-  const el = document.getElementById('tripPointDetail');
-  if(el) el.classList.remove('show');
-}
-
-function vaiACurva(idx){
-  if(!fullMap || !window._curvePuntiRiferimento) return;
-  const p = window._curvePuntiRiferimento[idx];
-  if(!p) return;
-  fullMap.setView([p[0],p[1]], 17);
-}
-function chiudiMappaPercorso(){
-  document.getElementById('tripMapOverlay').classList.remove('show');
-  chiudiDettaglioPunto();
-  if(fullMap){ fullMap.remove(); fullMap=null; }
-}
 
 /* ===========================================================================
    NOME MOTO
@@ -2030,33 +1858,1087 @@ function modificaOdometro(){
 }
 
 /* ===========================================================================
-   MAPPA DASHBOARD (pannello a scomparsa, stile Android Auto)
-   =========================================================================== */
-let dashMap=null, dashMapPolyline=null, dashMapMarker=null, dashMapAperta=false;
-function toggleDashMap(){
-  dashMapAperta = !dashMapAperta;
-  document.getElementById('dashMapPanel').classList.toggle('open', dashMapAperta);
-  if(dashMapAperta){
-    setTimeout(()=>{
-      if(!dashMap && !isDemo){
-        dashMap = L.map('dashMapInner', {zoomControl:false, attributionControl:false}).setView([45.0,9.0], 15);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19}).addTo(dashMap);
-        dashMapPolyline = L.polyline(recording ? puntiPercorso.map(p=>[p.lat,p.lon]) : [], {
-          color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#F2A33C', weight:4
-        }).addTo(dashMap);
-      }
-      if(dashMap) dashMap.invalidateSize();
-    }, 240); // aspetta la fine della transizione di apertura del pannello
-  }
-}
-
-/* ===========================================================================
    INIZIALIZZAZIONE
    =========================================================================== */
-renderTripLog();
 aggiornaGauge(0);
 aggiornaOrologioDashboard();
 aggiornaOdometroUI();
+
+
+</script>
+<script>
+
+/* ===========================================================================
+   TELEMETRIA — MOTORE
+   Geometria in metri (proiezione locale), cancelli di traguardo/settore con
+   verso di marcia, rilevamento giri con interpolazione sub-campione,
+   allineamento per DISTANZA lungo il tracciato (non per tempo) per delta e
+   confronti, canali derivati (accelerazione longitudinale, G laterale).
+   =========================================================================== */
+const TC=(()=>{
+  const R=6371008.8, D=Math.PI/180, MIN_LAP=15000;
+  const hav=(a,b)=>{const dLa=(b[0]-a[0])*D, dLo=(b[1]-a[1])*D; const s=Math.sin(dLa/2)**2+Math.cos(a[0]*D)*Math.cos(b[0]*D)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.min(1,Math.sqrt(s)));};
+  function P(o){const k=Math.cos(o[0]*D); return {to:(la,lo)=>[(lo-o[1])*D*R*k,(la-o[0])*D*R], from:(x,y)=>[o[0]+y/(R*D), o[1]+x/(R*D*k)]};}
+  function bearing(a,b){const y=Math.sin((b[1]-a[1])*D)*Math.cos(b[0]*D), x=Math.cos(a[0]*D)*Math.sin(b[0]*D)-Math.sin(a[0]*D)*Math.cos(b[0]*D)*Math.cos((b[1]-a[1])*D); return (Math.atan2(y,x)/D+360)%360;}
+  const angDiff=(a,b)=>{let d=b-a; while(d>180)d-=360; while(d<-180)d+=360; return d;};
+
+  // Linea di riferimento (centro pista o traiettoria): punti, xy in metri, distanza cumulativa
+  function line(path, closed){
+    const pts=closed? path.concat([path[0]]) : path.slice();
+    const pr=P(pts[0]); const xy=pts.map(p=>pr.to(p[0],p[1]));
+    const c=[0]; for(let i=1;i<xy.length;i++) c.push(c[i-1]+Math.hypot(xy[i][0]-xy[i-1][0], xy[i][1]-xy[i-1][1]));
+    return {pts, xy, cum:c, L:c[c.length-1], closed, pr, n:xy.length};
+  }
+  // Proiezione di un punto sulla linea -> distanza lungo la linea (s), distanza laterale (d), segmento (i)
+  function project(ln, la, lo, hint, back=4, fwd=30){
+    const q=ln.pr.to(la,lo), nseg=ln.n-1; let best={d:Infinity,s:0,i:0};
+    const scan=(i0,i1)=>{ for(let k=i0;k<=i1;k++){ let i=k; if(ln.closed) i=((k%nseg)+nseg)%nseg; else if(i<0||i>=nseg) continue;
+      const a=ln.xy[i], b=ln.xy[i+1], dx=b[0]-a[0], dy=b[1]-a[1], l2=dx*dx+dy*dy||1e-9;
+      let t=((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l2; t=t<0?0:t>1?1:t;
+      const d=Math.hypot(q[0]-a[0]-t*dx, q[1]-a[1]-t*dy);
+      if(d<best.d) best={d, s:ln.cum[i]+t*Math.sqrt(l2), i}; } };
+    if(hint!=null && hint>=0){ scan(hint-back, hint+fwd); if(best.d>60){ best={d:Infinity,s:0,i:0}; scan(0,nseg-1); } }
+    else scan(0,nseg-1);
+    return best;
+  }
+  function at(ln, s){
+    if(ln.closed) s=((s%ln.L)+ln.L)%ln.L; else s=Math.max(0,Math.min(ln.L,s));
+    let lo=0, hi=ln.n-1; while(hi-lo>1){const m=(lo+hi)>>1; if(ln.cum[m]<=s) lo=m; else hi=m;}
+    const a=ln.xy[lo], b=ln.xy[hi], seg=(ln.cum[hi]-ln.cum[lo])||1e-9, t=(s-ln.cum[lo])/seg;
+    const x=a[0]+(b[0]-a[0])*t, y=a[1]+(b[1]-a[1])*t;
+    return {ll:ln.pr.from(x,y), xy:[x,y], h:Math.atan2(b[0]-a[0], b[1]-a[1])};
+  }
+  // Cancello perpendicolare alla linea nel punto s, largo w metri
+  function gate(ln, s, w){ const p=at(ln,s); return {xy:p.xy, ll:p.ll, h:p.h, w:w||40, s}; }
+  function gateEnds(ln, g){ const nx=Math.cos(g.h), ny=-Math.sin(g.h), hw=g.w/2; return [ln.pr.from(g.xy[0]-nx*hw, g.xy[1]-ny*hw), ln.pr.from(g.xy[0]+nx*hw, g.xy[1]+ny*hw)]; }
+  // Attraversamento nel verso di marcia: frazione u (0..1) lungo p0->p1, oppure -1
+  function cross(g, p0, p1){
+    const fx=Math.sin(g.h), fy=Math.cos(g.h);
+    const d0=(p0[0]-g.xy[0])*fx+(p0[1]-g.xy[1])*fy, d1=(p1[0]-g.xy[0])*fx+(p1[1]-g.xy[1])*fy;
+    if(!(d0<0 && d1>=0)) return -1;
+    if(Math.hypot(p1[0]-p0[0],p1[1]-p0[1])>300) return -1;
+    const u=d0/(d0-d1), cx=p0[0]+(p1[0]-p0[0])*u-g.xy[0], cy=p0[1]+(p1[1]-p0[1])*u-g.xy[1];
+    if(Math.abs(cx*fy-cy*fx)>g.w/2) return -1;
+    return u;
+  }
+  // Geometria di una pista nel verso normale (rev=false) o opposto: traguardo in path[0], settori a 1/3 e 2/3
+  function geom(track, rev){
+    const path=rev? [track.path[0]].concat(track.path.slice(1).reverse()) : track.path;
+    const ln=line(path,true), w=track.gateW||40;
+    return {ln, rev:!!rev, sf:gate(ln,0,w), sec:[gate(ln,ln.L/3,w), gate(ln,2*ln.L/3,w)]};
+  }
+  function simplify(path, tol){
+    if(path.length<3) return path.slice();
+    const pr=P(path[0]), xy=path.map(p=>pr.to(p[0],p[1])), keep=new Uint8Array(path.length);
+    keep[0]=keep[path.length-1]=1; const st=[[0,path.length-1]];
+    while(st.length){ const [a,b]=st.pop(); let md=0, mi=-1; const ax=xy[a][0], ay=xy[a][1], dx=xy[b][0]-ax, dy=xy[b][1]-ay, l=Math.hypot(dx,dy);
+      for(let i=a+1;i<b;i++){ const d= l<1e-6 ? Math.hypot(xy[i][0]-ax, xy[i][1]-ay) : Math.abs(dy*(xy[i][0]-ax)-dx*(xy[i][1]-ay))/l; if(d>md){md=d; mi=i;} }
+      if(md>tol && mi>0){ keep[mi]=1; st.push([a,mi],[mi,b]); } }
+    return path.filter((_,i)=>keep[i]);
+  }
+  function chaikin(path, closed){
+    const out=[], n=path.length, m=closed?n:n-1; if(!closed) out.push(path[0]);
+    for(let i=0;i<m;i++){ const a=path[i], b=path[(i+1)%n]; out.push([a[0]*.75+b[0]*.25, a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75, a[1]*.25+b[1]*.75]); }
+    if(!closed) out.push(path[n-1]); return out;
+  }
+  // Ruota un tracciato chiuso in modo che inizi nel punto (proiettato) ll: e' li' il traguardo
+  function rotateTo(path, ll){
+    const ln=line(path,true), pj=project(ln, ll[0], ll[1]), p=at(ln,pj.s).ll, n=path.length;
+    const out=[p]; for(let k=1;k<=n;k++) out.push(path[(pj.i+k)%n]);
+    const f=out.filter((q,j)=> j===0 || hav(q,out[j-1])>0.5);
+    if(f.length>2 && hav(f[f.length-1],f[0])<0.5) f.pop();
+    return f;
+  }
+  function bbox(arr, o=0){ let a=90,b=180,c=-90,d=-180; for(const p of arr){ const la=p[o], lo=p[o+1]; if(la<a)a=la; if(la>c)c=la; if(lo<b)b=lo; if(lo>d)d=lo; } return [a,b,c,d]; }
+  const bboxHit=(A,B,m)=>{ const dl=m/111320, dk=m/(111320*Math.cos(A[0]*D)); return !(A[2]+dl<B[0]||B[2]+dl<A[0]||A[3]+dk<B[1]||B[3]+dk<A[1]); };
+
+  // pts: [t(ms), lat, lon, v, ax, ay, roll, pitch]
+  function detectLaps(pts, track){
+    let best=null;
+    for(const rev of [false,true]){
+      const g=geom(track,rev); const cr=[], sc=[]; let p0=g.ln.pr.to(pts[0][1],pts[0][2]);
+      for(let i=1;i<pts.length;i++){
+        const p1=g.ln.pr.to(pts[i][1],pts[i][2]), dt=pts[i][0]-pts[i-1][0];
+        const u=cross(g.sf,p0,p1);
+        if(u>=0){ const t=pts[i-1][0]+dt*u; if(!cr.length || t-cr[cr.length-1].t>MIN_LAP) cr.push({i,t}); }
+        for(let k=0;k<2;k++){ const u2=cross(g.sec[k],p0,p1); if(u2>=0) sc.push({k, t:pts[i-1][0]+dt*u2}); }
+        p0=p1;
+      }
+      if(!best || cr.length>best.cr.length) best={rev,g,cr,sc};
+    }
+    const laps=[];
+    for(let j=1;j<best.cr.length;j++){
+      const a=best.cr[j-1], b=best.cr[j], ms=b.t-a.t;
+      const s1=best.sc.find(c=>c.k===0 && c.t>a.t && c.t<b.t), s2=s1 && best.sc.find(c=>c.k===1 && c.t>s1.t && c.t<b.t);
+      let d=0; for(let i=a.i;i<b.i;i++) d+=hav([pts[i-1][1],pts[i-1][2]],[pts[i][1],pts[i][2]]);
+      const L=best.g.ln.L, valid= d>L*0.75 && d<L*1.6;
+      laps.push({n:j, ms:Math.round(ms), t0:a.t, t1:b.t, i0:a.i, i1:b.i, km:d/1000, valid, sectors:(s1&&s2)?[Math.round(s1.t-a.t), Math.round(s2.t-s1.t), Math.round(b.t-s2.t)]:null});
+    }
+    return {rev:best.rev, laps};
+  }
+  // Traccia di un giro (o di un tratto) parametrizzata per distanza lungo la linea:
+  // righe [s, t, v, ax, ay, lat, lon, roll], s strettamente crescente
+  function trace(pts, i0, i1, t0, ln, opt={}){
+    const out=[], L=ln.L, ms=opt.ms; let hint=-1, last=-Infinity;
+    if(opt.lap){ const p=pts[Math.max(0,i0-1)]; out.push([0,0,p[3],p[4],p[5],ln.pts[0][0],ln.pts[0][1],p[6]]); last=0; }
+    for(let i=i0;i<i1 && i<pts.length;i++){
+      const p=pts[i], pj=project(ln,p[1],p[2],hint,6,60);
+      if(opt.maxD && pj.d>opt.maxD) continue;
+      const tt=p[0]-t0, s=pj.s;
+      if(opt.lap){ if(tt<0||tt>ms) continue; if(Math.abs(s-tt/ms*L)>0.35*L) continue; }
+      hint=pj.i;
+      if(s<=last) continue;
+      out.push([s,tt,p[3],p[4],p[5],p[1],p[2],p[6]]); last=s;
+    }
+    if(opt.lap && last<L){ const p=pts[Math.min(i1,pts.length-1)]; out.push([L,ms,p[3],p[4],p[5],ln.pts[0][0],ln.pts[0][1],p[6]]); }
+    return out;
+  }
+  function refAt(ref, s, c=1){
+    const n=ref.length; if(!n) return 0; if(s<=ref[0][0]) return ref[0][c]; if(s>=ref[n-1][0]) return ref[n-1][c];
+    let lo=0,hi=n-1; while(hi-lo>1){const m=(lo+hi)>>1; if(ref[m][0]<=s) lo=m; else hi=m;}
+    const a=ref[lo], b=ref[hi], f=(s-a[0])/((b[0]-a[0])||1e-9); return a[c]+(b[c]-a[c])*f;
+  }
+  // Confronto A (riferimento) vs B a parita' di posizione, tempi azzerati in s0
+  function compare(A, B, s0, s1){
+    const N=Math.min(800, Math.max(60, Math.round((s1-s0)/3))), step=(s1-s0)/N, g=[];
+    const tA0=refAt(A,s0), tB0=refAt(B,s0);
+    for(let k=0;k<=N;k++){ const s=s0+k*step, tA=refAt(A,s)-tA0, tB=refAt(B,s)-tB0;
+      g.push({s, tA, tB, d:tB-tA, vA:refAt(A,s,2), vB:refAt(B,s,2), la:refAt(B,s,5), lo:refAt(B,s,6), laA:refAt(A,s,5), loA:refAt(A,s,6)}); }
+    // leggera media mobile sul delta (rumore GPS), estremi esatti
+    const r=3, dd=g.map(q=>q.d); for(let k=1;k<g.length-1;k++){ let s=0,c=0; for(let j=Math.max(0,k-r);j<=Math.min(g.length-1,k+r);j++){ s+=dd[j]; c++; } g[k].d=s/c; }
+    return g;
+  }
+  const sm=(arr,r)=>{ const n=arr.length, o=new Float64Array(n); for(let i=0;i<n;i++){ let s=0,c=0; for(let k=Math.max(0,i-r);k<=Math.min(n-1,i+r);k++){ s+=arr[k]; c++; } o[i]=s/c; } return o; };
+  // raw: [t, lat, lon, v|null, roll, pitch] -> [t, lat, lon, v, ax(m/s2), ay(m/s2), roll, pitch]
+  function process(raw){
+    const n=raw.length; if(n<2) return raw.map(r=>[r[0],r[1],r[2],r[3]||0,0,0,r[4]||0,r[5]||0]);
+    const T=raw.map(r=>r[0]), LL=raw.map(r=>[r[1],r[2]]);
+    const dts=[]; for(let i=1;i<n;i++) dts.push(T[i]-T[i-1]); dts.sort((a,b)=>a-b);
+    const rate=1000/Math.max(50,dts[dts.length>>1]); const kv=Math.max(1,Math.round(rate*.35)), ka=Math.max(1,Math.round(rate*.5)), kh=Math.max(1,Math.round(rate*.5));
+    const v=new Float64Array(n);
+    for(let i=0;i<n;i++){ const r=raw[i][3];
+      if(r!=null && r>=0) v[i]=r;
+      else { const a=Math.max(0,i-1), b=Math.min(n-1,i+1), dt=(T[b]-T[a])/1000; v[i]= dt>0 ? hav(LL[a],LL[b])/dt*3.6 : (i?v[i-1]:0); } }
+    const vs=sm(v,kv), ax=new Float64Array(n), ay=new Float64Array(n), hd=new Float64Array(n);
+    for(let i=0;i<n;i++){ const a=Math.max(0,i-ka), b=Math.min(n-1,i+ka), dt=(T[b]-T[a])/1000; ax[i]= dt>0 ? (vs[b]-vs[a])/3.6/dt : 0; }
+    let lastH=null;
+    for(let i=0;i<n;i++){ const a=Math.max(0,i-1), b=Math.min(n-1,i+1); if(hav(LL[a],LL[b])>1.5 || lastH==null) lastH=bearing(LL[a],LL[b]); hd[i]=lastH; }
+    for(let i=0;i<n;i++){ const a=Math.max(0,i-kh), b=Math.min(n-1,i+kh), dt=(T[b]-T[a])/1000;
+      ay[i]= (dt>0 && vs[i]>6) ? (vs[i]/3.6)*(angDiff(hd[a],hd[b])*D/dt) : 0; }
+    const axs=sm(ax,1), ays=sm(ay,1), cl=(x,m)=>Math.max(-m,Math.min(m,x));
+    return raw.map((r,i)=>[r[0], r[1], r[2], Math.round(vs[i]*10)/10, Math.round(cl(axs[i],14)*100)/100, Math.round(cl(ays[i],19)*100)/100, r[4]||0, r[5]||0]);
+  }
+  function stats(pts, i0=0, i1=pts.length-1){
+    let m=0, mov=0, vmax=0, axM=0, axm=0, ayM=0, lean=0, gM=0, vsum=0;
+    for(let i=i0;i<=i1;i++){ const p=pts[i];
+      if(i>i0){ const d=hav([pts[i-1][1],pts[i-1][2]],[p[1],p[2]]), dt=(p[0]-pts[i-1][0])/1000; m+=d; if(p[3]>4 && dt<30) mov+=dt; }
+      if(p[3]>vmax) vmax=p[3]; if(p[4]>axM) axM=p[4]; if(p[4]<axm) axm=p[4]; if(Math.abs(p[5])>ayM) ayM=Math.abs(p[5]);
+      if(Math.abs(p[6])>lean) lean=Math.abs(p[6]); const g=Math.hypot(p[4],p[5]); if(g>gM) gM=g; }
+    const dur=(pts[i1][0]-pts[i0][0])/1000, km=m/1000;
+    return {km, dur, mov, avg: dur>0? km/(dur/3600):0, movAvg: mov>0? km/(mov/3600):0, vmax, gAcc:axM/9.81, gBrk:-axm/9.81, gLat:ayM/9.81, gMax:gM/9.81, lean};
+  }
+  function splits(pts){
+    const n=pts.length; let tot=0; for(let i=1;i<n;i++) tot+=hav([pts[i-1][1],pts[i-1][2]],[pts[i][1],pts[i][2]]);
+    const step=[200,500,1000,2000,5000,10000,20000,50000].find(s=>tot/s<=14)||100000;
+    const out=[]; let acc=0, i0=0, target=step;
+    for(let i=1;i<n;i++){ acc+=hav([pts[i-1][1],pts[i-1][2]],[pts[i][1],pts[i][2]]);
+      if(acc>=target || i===n-1){ const st=stats(pts,i0,i); out.push({i0,i1:i, from:target-step, to:Math.min(acc,target), avg:st.avg, vmax:st.vmax, gLat:st.gLat, gBrk:st.gBrk}); i0=i; target+=step; } }
+    return {step, rows:out};
+  }
+  return {hav,P,bearing,angDiff,line,project,at,gate,gateEnds,cross,geom,simplify,chaikin,rotateTo,bbox,bboxHit,detectLaps,trace,refAt,compare,process,stats,splits,MIN_LAP};
+})();
+
+/* ---------------- Archivio (IndexedDB, con ripiego su localStorage) ---------------- */
+const Store=(()=>{
+  let db=null;
+  function open(){ return new Promise(res=>{ try{ const r=indexedDB.open('qs_telemetria',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>{db=r.result; res(true);}; r.onerror=()=>res(false); r.onblocked=()=>res(false);}catch(e){res(false);} }); }
+  function get(k){ return new Promise(res=>{ if(!db){ try{ res(JSON.parse(localStorage.getItem('qsT_'+k)||'null')); }catch(e){res(null);} return; }
+    try{ const rq=db.transaction('kv','readonly').objectStore('kv').get(k); rq.onsuccess=()=>res(rq.result===undefined?null:rq.result); rq.onerror=()=>res(null);}catch(e){res(null);} }); }
+  function set(k,v){ return new Promise(res=>{ if(!db){ try{ localStorage.setItem('qsT_'+k, JSON.stringify(v)); res(true);}catch(e){ toast('Memoria piena: elimina qualche tragitto','error'); res(false);} return; }
+    try{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(v,k); tx.oncomplete=()=>res(true); tx.onerror=()=>{ toast('Errore di salvataggio','error'); res(false); }; }catch(e){res(false);} }); }
+  return {open,get,set};
+})();
+
+/* ---------------- Simulatore (modalita' demo) ----------------
+   Una moto virtuale gira sul "Circuito Demo" con un profilo di velocita'
+   realistico (frenate prima delle curve, accelerazioni in uscita) e una
+   variazione casuale per giro, cosi' delta, settori e confronti si vedono. */
+const Sim=(()=>{
+  const C0=[45.52047, 9.98623];
+  let ln=null, path=null, prof=null, seed=7, timer=null, live=null;
+  const rnd=()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; };
+  function build(){
+    if(ln) return;
+    const pr=TC.P(C0); path=[];
+    for(let i=0;i<150;i++){ const th=-i/150*Math.PI*2, r=270*(1+0.28*Math.sin(2*th)+0.12*Math.cos(3*th+0.6)+0.05*Math.sin(5*th+1));
+      const p=pr.from(r*Math.cos(th)*1.45, r*Math.sin(th)); path.push([+p[0].toFixed(7), +p[1].toFixed(7)]); }
+    ln=TC.line(path,true);
+    const ds=4, n=Math.ceil(ln.L/ds), k=new Float64Array(n), v=new Float64Array(n);
+    for(let i=0;i<n;i++){ let dh=TC.at(ln,(i+3)*ds).h-TC.at(ln,(i-3)*ds).h; while(dh>Math.PI)dh-=2*Math.PI; while(dh<-Math.PI)dh+=2*Math.PI; k[i]=dh/(6*ds); }
+    for(let i=0;i<n;i++) v[i]=Math.min(60, Math.sqrt(9.6/Math.max(Math.abs(k[i]),1e-4)));
+    for(let pass=0;pass<3;pass++){
+      for(let i=1;i<=n;i++){ const a=v[(i-1)%n], acc=Math.max(1.2, 7.8*(1-a/72)); v[i%n]=Math.min(v[i%n], Math.sqrt(a*a+2*acc*ds)); }
+      for(let i=n-1;i>=0;i--){ const b=v[(i+1)%n]; v[i]=Math.min(v[i], Math.sqrt(b*b+2*10.8*ds)); } }
+    prof={ds,n,v,k};
+  }
+  const pAt=(arr,s)=>{ const L=ln.L; s=((s%L)+L)%L; const x=s/prof.ds, i=Math.floor(x)%prof.n, f=x-Math.floor(x); return arr[i]+(arr[(i+1)%prof.n]-arr[i])*f; };
+  const facs=()=>Array.from({length:8},()=>0.955+rnd()*0.075);
+  function state(s){ return {s, fac:facs(), li:Math.floor(s/ln.L), gear:1, cnt:0, roll:0, v:0}; }
+  function facAt(st,s){ const u=((s%ln.L)+ln.L)%ln.L/ln.L*8, i=Math.floor(u), f=u-i, a=st.fac[i%8], b=st.fac[(i+1)%8]; return a+(b-a)*f*f*(3-2*f); }
+  function step(st, dt){
+    const v=pAt(prof.v,st.s)*facAt(st,st.s); st.v=v; st.s+=v*dt;
+    const li=Math.floor(st.s/ln.L); if(li!==st.li){ st.li=li; st.fac=facs(); }
+    const p=TC.at(ln,st.s), ll=ln.pr.from(p.xy[0]+(rnd()-.5)*1.4, p.xy[1]+(rnd()-.5)*1.4);
+    st.roll=Math.atan(v*v*pAt(prof.k,st.s)/9.81)*180/Math.PI;
+    return {lat:ll[0], lon:ll[1], v:Math.max(0,v*3.6+(rnd()-.5)*.6), roll:st.roll};
+  }
+  const GEARS=[0,58,88,118,148,178,999];
+  function gearOf(kmh){ let g=1; while(g<6 && kmh>GEARS[g]) g++; return g; }
+  function start(){
+    build(); if(timer) return; live=state(ln.L-140);
+    let rollMax=0;
+    timer=setInterval(()=>{
+      const f=step(live,0.2);
+      Tele.onFix({t:Date.now(), lat:f.lat, lon:f.lon, v:f.v, acc:3, doppler:true});
+      const g=gearOf(f.v); if(g>live.gear){ live.cnt++; const c=+document.getElementById('cutSlider').value; smistaPacchetto({contatore:live.cnt, cutTime: popState ? c+(+document.getElementById('pd1Slider').value)+(+document.getElementById('pd2Slider').value) : c}); }
+      live.gear=g; const lo=GEARS[g-1], hi=Math.min(GEARS[g],200);
+      smistaPacchetto({rpm: Math.round(Math.min(11800, 4200+(f.v-lo)/(hi-lo)*7300))});
+      rollMax=Math.max(rollMax,Math.abs(f.roll));
+      smistaPacchetto({roll:Math.round(f.roll), pitch:Math.round(Math.max(0,live.v>0?(pAt(prof.v,live.s+40)-live.v)*0.35:0)), rollMax:Math.round(rollMax), pitchMax:6});
+    },200);
+  }
+  // Sessioni registrate "finte" per riempire l'archivio la prima volta (marcate demo)
+  function session(laps, sd){
+    build(); seed=sd; const st=state(ln.L-180), raw=[]; let t=0;
+    while(st.s < ln.L*(laps+0.15)){ const f=step(st,0.2); raw.push([t, +f.lat.toFixed(7), +f.lon.toFixed(7), +f.v.toFixed(1), 3, Math.round(f.roll), 0]); t+=200; }
+    seed=Date.now()%100000+3; return raw;
+  }
+  return {start, session, path:()=>{build(); return path;}, running:()=>!!timer};
+})();
+
+/* ---------------- Grafici su canvas (linea con cursore, diagramma G-G) ---------------- */
+function niceTicks(a,b,n){ const span=b-a; if(!(span>0)) return [a]; const s0=span/n, mag=Math.pow(10,Math.floor(Math.log10(s0))), r=s0/mag, step=(r<1.5?1:r<3?2:r<7?5:10)*mag; const out=[]; for(let v=Math.ceil(a/step)*step; v<=b+1e-9; v+=step) out.push(+v.toFixed(10)); return out; }
+const cssv=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+class TChart{
+  constructor(cv, o={}){
+    this.cv=cv; this.o=o; this.d=null; this.cur=null; this.ctx=cv.getContext('2d'); this.pl=40; this.pr=10;
+    if(window.ResizeObserver) new ResizeObserver(()=>this.draw()).observe(cv);
+    const h=e=>{ if(!this.d) return; const r=cv.getBoundingClientRect(); const xv=this.inv(e.clientX-r.left); if(o.onScrub) o.onScrub(Math.max(this.d.x0,Math.min(this.d.x1,xv))); };
+    cv.addEventListener('pointerdown',e=>{ this.drag=true; h(e); });
+    cv.addEventListener('pointermove',e=>{ if(this.drag||e.pointerType==='mouse') h(e); });
+    const up=()=>this.drag=false; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up); cv.addEventListener('pointerleave',up);
+  }
+  set(d){ this.d=d; this.draw(); }
+  cursor(x){ this.cur=x; this.draw(); }
+  inv(px){ const d=this.d; return d.x0+(px-this.pl)/((this.w-this.pl-this.pr)||1)*(d.x1-d.x0); }
+  static at(xs,ys,x){ let lo=0,hi=xs.length-1; if(x<=xs[0]) return ys[0]; if(x>=xs[hi]) return ys[hi]; while(hi-lo>1){const m=(lo+hi)>>1; if(xs[m]<=x) lo=m; else hi=m;} const f=(x-xs[lo])/((xs[hi]-xs[lo])||1e-9); return ys[lo]+(ys[hi]-ys[lo])*f; }
+  draw(){
+    const cv=this.cv, d=this.d, dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight; if(!w||!h) return;
+    if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); }
+    const c=this.ctx; c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,h); this.w=w; if(!d) return;
+    const pt=8, pb=20, X=v=>this.pl+(v-d.x0)/((d.x1-d.x0)||1)*(w-this.pl-this.pr), Y=v=>pt+(1-(v-d.y0)/((d.y1-d.y0)||1))*(h-pt-pb);
+    c.font='600 10px Inter, sans-serif'; c.fillStyle=cssv('--text-faint'); c.strokeStyle=cssv('--line'); c.lineWidth=1;
+    niceTicks(d.y0,d.y1,4).forEach(v=>{ const y=Math.round(Y(v))+.5; c.beginPath(); c.moveTo(this.pl,y); c.lineTo(w-this.pr,y); c.stroke(); c.textAlign='right'; c.fillText(d.yf?d.yf(v):v, this.pl-6, y+3); });
+    niceTicks(d.x0,d.x1,5).forEach(v=>{ c.textAlign='center'; c.fillText(d.xf?d.xf(v):v, X(v), h-5); });
+    (d.marks||[]).forEach(m=>{ const x=Math.round(X(m.x))+.5; c.save(); c.setLineDash([3,4]); c.strokeStyle=cssv('--text-faint'); c.beginPath(); c.moveTo(x,pt); c.lineTo(x,h-pb); c.stroke(); c.restore(); c.textAlign='left'; c.fillStyle=cssv('--text-muted'); c.fillText(m.l, x+3, pt+9); });
+    if(d.y0<0 && d.y1>0){ c.strokeStyle=cssv('--text-faint'); const y=Math.round(Y(0))+.5; c.beginPath(); c.moveTo(this.pl,y); c.lineTo(w-this.pr,y); c.stroke(); }
+    d.series.forEach(s=>{
+      const xs=s.x||d.x, ys=s.y; if(!ys||ys.length<2) return;
+      const path=new Path2D(); for(let i=0;i<ys.length;i++){ const x=X(xs[i]), y=Y(ys[i]); i?path.lineTo(x,y):path.moveTo(x,y); }
+      if(s.posneg){ const y0=Y(0), area=new Path2D(path); area.lineTo(X(xs[xs.length-1]),y0); area.lineTo(X(xs[0]),y0); area.closePath();
+        c.save(); c.beginPath(); c.rect(0,0,w,y0); c.clip(); c.fillStyle='rgba(255,59,48,.22)'; c.fill(area); c.restore();
+        c.save(); c.beginPath(); c.rect(0,y0,w,h); c.clip(); c.fillStyle='rgba(176,107,255,.25)'; c.fill(area); c.restore(); }
+      else if(s.area){ const area=new Path2D(path); area.lineTo(X(xs[xs.length-1]),h-pb); area.lineTo(X(xs[0]),h-pb); area.closePath(); const gr=c.createLinearGradient(0,pt,0,h-pb); gr.addColorStop(0,s.area); gr.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=gr; c.fill(area); }
+      c.strokeStyle=s.color; c.lineWidth=s.w||2; c.lineJoin='round'; c.lineCap='round'; if(s.dash) c.setLineDash(s.dash); c.stroke(path); c.setLineDash([]);
+    });
+    if(this.cur!=null){ const x=X(this.cur); c.strokeStyle=cssv('--text'); c.lineWidth=1; c.beginPath(); c.moveTo(x,pt); c.lineTo(x,h-pb); c.stroke();
+      d.series.forEach(s=>{ const xs=s.x||d.x; if(!s.y||s.y.length<2) return; const y=Y(TChart.at(xs,s.y,this.cur)); c.beginPath(); c.arc(x,y,4.5,0,Math.PI*2); c.fillStyle=s.color; c.fill(); c.lineWidth=2; c.strokeStyle=cssv('--card'); c.stroke(); }); }
+  }
+}
+function drawGG(cv, ax, ay, cur){
+  const dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight; if(!w||!h) return;
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,h);
+  let m=0.6; for(let i=0;i<ax.length;i++) m=Math.max(m, Math.abs(ax[i]), Math.abs(ay[i])); m=Math.ceil(m*1.15/0.25)*0.25;
+  const cx=w/2, cy=h/2, R=Math.min(w,h)/2-16, S=v=>v/m*R;
+  c.strokeStyle=cssv('--line'); c.fillStyle=cssv('--text-faint'); c.font='600 10px Inter, sans-serif'; c.textAlign='left';
+  for(let g=0.25; g<=m+1e-9; g+=0.25){ if(Math.abs(g*4-Math.round(g*4))>1e-6) continue; c.beginPath(); c.arc(cx,cy,S(g),0,Math.PI*2); c.lineWidth= (Math.abs(g-Math.round(g))<1e-6)?1.6:.8; c.stroke(); if(Math.abs(g*2-Math.round(g*2))<1e-6) c.fillText(g.toFixed(1)+'g', cx+S(g)*.71+3, cy-S(g)*.71-3); }
+  c.beginPath(); c.moveTo(cx-R,cy); c.lineTo(cx+R,cy); c.moveTo(cx,cy-R); c.lineTo(cx,cy+R); c.lineWidth=1; c.stroke();
+  c.fillStyle=cssv('--text-muted'); c.textAlign='center'; c.fillText('ACCEL',cx,10); c.fillText('FRENATA',cx,h-3); c.textAlign='left'; c.fillText('SX',2,cy-4); c.textAlign='right'; c.fillText('DX',w-2,cy-4);
+  for(let i=0;i<ax.length;i++){ const x=cx+S(ay[i]), y=cy-S(ax[i]); c.beginPath(); c.arc(x,y,2.4,0,Math.PI*2); c.fillStyle= ax[i]>0.08?'rgba(47,211,107,.55)': ax[i]<-0.08?'rgba(255,59,48,.55)':'rgba(255,165,61,.45)'; c.fill(); }
+  if(cur!=null && ax[cur]!=null){ const x=cx+S(ay[cur]), y=cy-S(ax[cur]); c.beginPath(); c.arc(x,y,7,0,Math.PI*2); c.fillStyle='#fff'; c.fill(); c.lineWidth=3; c.strokeStyle='#ff6b1a'; c.stroke(); }
+}
+
+
+/* ===========================================================================
+   TELEMETRIA — INTERFACCIA
+   =========================================================================== */
+window.Tele=(()=>{
+  const $=id=>document.getElementById(id);
+  const DB={trips:[], tracks:[]};
+  const COL={pur:'#b06bff', ok:'#2fd36b', red:'#ff3b30', A:'#4fc3ff', B:'#ff6b1a', gray:'#8c8c96'};
+  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const vib=ms=>{ try{ if(navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(ms); }catch(e){} };
+  const fmtLap=ms=>{ if(ms==null||!isFinite(ms)) return '—'; ms=Math.max(0,ms); const m=Math.floor(ms/60000), s=(ms%60000)/1000; return m+':'+s.toFixed(2).padStart(5,'0'); };
+  const fmtSec=ms=>{ if(ms==null||!isFinite(ms)) return '—'; return (ms/1000).toFixed(2); };
+  const fmtD=ms=>{ if(ms==null||!isFinite(ms)) return '—'; return (ms<0?'−':'+')+Math.abs(ms/1000).toFixed(2); };
+  const fmtDur=sec=>{ sec=Math.max(0,Math.round(sec)); const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60; return h? h+'h '+String(m).padStart(2,'0')+'m' : String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); };
+  const fmtDate=iso=>{ const d=new Date(iso); return d.toLocaleDateString('it-IT',{day:'2-digit',month:'short'})+' · '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}); };
+  const dCls=ms=> ms==null ? '' : ms<-50 ? 'p' : ms>50 ? 'r' : 'g';
+  const tripById=id=>DB.trips.find(t=>t.id===id), trackById=id=>DB.tracks.find(t=>t.id===id);
+  const validLaps=t=>(t.laps||[]).filter(l=>l.valid);
+  const isLight=()=>{ const t=document.documentElement.getAttribute('data-theme'); if(t) return t==='light'; return !!(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches); };
+
+  /* ---------------- Salvataggio ---------------- */
+  const saveTrips=()=>Store.set('trips', DB.trips);
+  const saveTracks=()=>Store.set('tracks', DB.tracks.map(t=>({id:t.id, nome:t.nome, path:t.path, fonte:t.fonte, creata:t.creata, gateW:t.gateW||40})));
+
+  /* ---------------- Record delle piste ---------------- */
+  function updRecords(track){
+    if(!track) return;
+    track.best={fw:null, rv:null}; track.sb={fw:[null,null,null], rv:[null,null,null]}; track.nLaps=0; track.nSess=0;
+    for(const tr of DB.trips){ if(tr.trackId!==track.id) continue; track.nSess++; const dir=tr.rev?'rv':'fw';
+      for(const lap of validLaps(tr)){ track.nLaps++;
+        if(!track.best[dir] || lap.ms<track.best[dir].ms) track.best[dir]={ms:lap.ms, tripId:tr.id, lap:lap.n, data:tr.data};
+        if(lap.sectors) lap.sectors.forEach((v,k)=>{ if(track.sb[dir][k]==null || v<track.sb[dir][k]) track.sb[dir][k]=v; }); } }
+    for(const dir of ['fw','rv']){ const b=track.best[dir]; if(!b) continue; const tr=tripById(b.tripId), lap=tr.laps.find(l=>l.n===b.lap), g=TC.geom(track,dir==='rv');
+      b.ref=TC.trace(tr.pts, lap.i0, lap.i1, lap.t0, g.ln, {lap:true, ms:lap.ms}).map(r=>[r[0],r[1]]); }
+  }
+  const updAll=()=>DB.tracks.forEach(updRecords);
+  const bestOf=t=>{ if(!t||!t.best) return null; const a=t.best.fw, b=t.best.rv; return !a?b:!b?a:(a.ms<=b.ms?a:b); };
+
+  function analyzeTrip(trip, want){
+    trip.trackId=null; trip.laps=null; trip.rev=false; trip.bestLap=null;
+    if(trip.pts.length<5) return;
+    let cands=DB.tracks.filter(t=>TC.bboxHit(TC.bbox(t.path), trip.bb, 300));
+    if(want){ const w=cands.find(t=>t.id===want); if(w) cands=[w].concat(cands.filter(t=>t!==w)); }
+    let best=null;
+    for(const t of cands){ const r=TC.detectLaps(trip.pts,t), nv=r.laps.filter(l=>l.valid).length; if(nv>0 && (!best || nv>best.nv)) best={t,r,nv}; }
+    if(best){ trip.trackId=best.t.id; trip.laps=best.r.laps; trip.rev=best.r.rev; trip.bestLap=Math.min(...validLaps(trip).map(l=>l.ms)); }
+  }
+  function autoName(trip){
+    const tr=trip.trackId && trackById(trip.trackId); if(tr) return tr.nome;
+    const h=new Date(trip.data).getHours();
+    return 'Uscita '+(h<5?'notturna':h<12?'del mattino':h<18?'del pomeriggio':h<22?'serale':'notturna');
+  }
+  function buildTrip(raw, kind, want, opt={}){
+    const t0=raw[0][0];
+    const pts=TC.process(raw.map(r=>[r[0]-t0, r[1], r[2], r[3]>=0?r[3]:null, r[5]||0, r[6]||0]));
+    const trip={id:uid(), data:new Date(opt.start||t0).toISOString(), kind, pts, demo:!!opt.demo};
+    trip.st=TC.stats(pts); trip.bb=TC.bbox(pts,1); analyzeTrip(trip, want);
+    trip.nome=opt.nome || autoName(trip);
+    return trip;
+  }
+  function reanalyzeAll(){ for(const t of DB.trips) analyzeTrip(t, t.trackId); updAll(); }
+
+  /* ---------------- Mappe ---------------- */
+  const maps={};
+  const SAT='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  function baseFor(kind){
+    if(kind==='sat') return L.tileLayer(SAT,{maxZoom:21, maxNativeZoom:19, attribution:'Tiles © Esri'});
+    const light= kind==='dark' ? false : isLight();
+    return L.tileLayer('https://{s}.basemaps.cartocdn.com/'+(light?'light_all':'dark_all')+'/{z}/{x}/{y}{r}.png',{subdomains:'abcd', maxZoom:21, maxNativeZoom:20, attribution:'© OpenStreetMap © CARTO'});
+  }
+  function mkMap(key, el, kind, onClick){
+    if(maps[key]){ maps[key].m.invalidateSize(); return maps[key]; }
+    const m=L.map(el,{zoomControl:false, preferCanvas:true, attributionControl:true, tap:false}); m.attributionControl.setPrefix(false);
+    m.setView([45.5,9.9],13);
+    const st={m, kind, tile:baseFor(kind).addTo(m), lg:L.layerGroup().addTo(m)}; maps[key]=st;
+    if(onClick) m.on('click', onClick);
+    return st;
+  }
+  function cycleLayer(key){ const st=maps[key]; if(!st) return; st.kind= st.kind==='sat' ? (key==='dash'?'dark':'auto') : 'sat'; st.m.removeLayer(st.tile); st.tile=baseFor(st.kind).addTo(st.m); st.tile.bringToBack(); vib(8); }
+  new MutationObserver(()=>{ Object.values(maps).forEach(st=>{ if(st.kind==='auto'){ st.m.removeLayer(st.tile); st.tile=baseFor('auto').addTo(st.m); st.tile.bringToBack(); } }); }).observe(document.documentElement,{attributes:true, attributeFilter:['data-theme']});
+  const divI=(cls,size)=>L.divIcon({className:'', html:'<div class="'+cls+'"></div>', iconSize:[size||0,size||0], iconAnchor:[(size||0)/2,(size||0)/2]});
+  // polilinea a colori: raggruppa i segmenti consecutivi dello stesso colore
+  function colored(lg, ll, cols, w){ let s=0; for(let i=1;i<=ll.length;i++){ if(i===ll.length || cols[i]!==cols[s] ){ const seg=ll.slice(s, Math.min(i+1, ll.length)); if(seg.length>1) L.polyline(seg,{color:cols[s], weight:w||5, opacity:.95, lineCap:'round', lineJoin:'round', interactive:false}).addTo(lg); s=i; } } }
+  function drawTrackOn(lg, track, o={}){
+    const g=TC.geom(track,!!o.rev), pl=track.path.concat([track.path[0]]);
+    L.polyline(pl,{color:o.color||'#ffffff', weight:o.w||3, opacity:o.op||.35, dashArray:o.dash||'6 8', interactive:false}).addTo(lg);
+    if(o.gates!==false){ const e=TC.gateEnds(g.ln,g.sf); L.polyline(e,{color:'#fff', weight:4, opacity:.95, interactive:false}).addTo(lg); L.marker(g.sf.ll,{icon:divI('sf-flag'), interactive:false}).addTo(lg);
+      g.sec.forEach((sg,k)=>{ const e2=TC.gateEnds(g.ln,sg); L.polyline(e2,{color:'#4fc3ff', weight:3, opacity:.9, interactive:false}).addTo(lg); L.marker(sg.ll,{icon:L.divIcon({className:'', html:'<div class="gate-lbl">S'+(k+2)+'</div>', iconSize:[0,0]}), interactive:false}).addTo(lg); }); }
+    return g;
+  }
+  // rampe colore
+  const lerpC=(a,b,f)=>{ const pa=[1,3,5].map(i=>parseInt(a.substr(i,2),16)), pb=[1,3,5].map(i=>parseInt(b.substr(i,2),16)); return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*f).toString(16).padStart(2,'0')).join(''); };
+  const ramp=(stops,f)=>{ f=Math.max(0,Math.min(1,f)); const n=stops.length-1, i=Math.min(n-1,Math.floor(f*n)); return lerpC(stops[i],stops[i+1],f*n-i); };
+  const SPD=['#5a1e08','#b33c0c','#ff6b1a','#ffa53d','#ffe2a8'], GLAT=['#123a55','#1f7fb8','#4fc3ff','#bfe9ff'];
+  const accCol=ax=>{ const g=ax/9.81; return g<-0.35?'#ff3b30': g<-0.08?'#ff8a80': g>0.25?'#2fd36b': g>0.08?'#8ff0b5':'#8c8c96'; };
+  // colore per tratto: quanto tempo si guadagna/perde su una finestra di ~60 m (ms per metro)
+  function perfCols(g){ const n=g.length, step=(g[n-1].s-g[0].s)/Math.max(1,n-1), w=Math.max(2,Math.round(30/Math.max(step,0.5)));
+    const raw=g.map((q,i)=>{ const a=g[Math.max(0,i-w)], b=g[Math.min(n-1,i+w)]; return (b.d-a.d)/Math.max(1,b.s-a.s); });
+    const cols=raw.map(r=> r<-0.12?COL.pur: r>0.12?COL.red:COL.ok);
+    for(let i=1;i<n-1;i++) if(cols[i-1]===cols[i+1] && cols[i]!==cols[i-1]) cols[i]=cols[i-1];
+    return cols; }
+  const perfCol=(vB,vA)=>{ const r=vB/Math.max(5,vA); return r>1.02?COL.pur: r<0.98?COL.red:COL.ok; };
+
+  /* ---------------- Forme SVG (anteprime tracciati) ---------------- */
+  function shapeSVG(path, o={}){
+    if(!path || path.length<2) return '<svg class="shape" viewBox="0 0 100 100"></svg>';
+    const st=Math.max(1,Math.ceil(path.length/160)), pp=path.filter((_,i)=>i%st===0||i===path.length-1);
+    const pr=TC.P(pp[0]), xy=pp.map(p=>pr.to(p[0],p[1]));
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity; xy.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+    const pad=o.pad||9, sc=(100-2*pad)/Math.max(x1-x0,y1-y0,1), ox=(100-(x1-x0)*sc)/2, oy=(100-(y1-y0)*sc)/2;
+    const P=p=>[(ox+(p[0]-x0)*sc).toFixed(1), (100-(oy+(p[1]-y0)*sc)).toFixed(1)];
+    const d='M'+xy.map(p=>P(p).join(' ')).join('L')+(o.closed?'Z':'');
+    let extra='';
+    if(o.sectors && o.closed){ const ln=TC.line(pp,true), cols=['#ff6b1a','#4fc3ff','#b06bff'];
+      for(let k=0;k<3;k++){ const pts=[]; for(let j=0;j<=40;j++) pts.push(TC.at(ln, ln.L*(k+j/40)/3).ll); const q=pts.map(p=>P(pr.to(p[0],p[1])).join(' ')); extra+='<path class="sh-sec" pathLength="1" style="stroke:'+cols[k]+'; animation-delay:'+(.3+k*.35)+'s" d="M'+q.join('L')+'"/>'; } }
+    const sf=o.sf? '<circle class="sh-sf" r="'+(o.sfr||4.5)+'" cx="'+P(xy[0])[0]+'" cy="'+P(xy[0])[1]+'"/>' : '';
+    return '<svg class="shape" viewBox="0 0 100 100" style="--d:'+(o.delay||.1)+'s"><path class="sh-bg" d="'+d+'"/>'+(o.sectors?extra:'<path class="sh-fg" pathLength="1" d="'+d+'"/>')+sf+'</svg>';
+  }
+  const tripPath=t=>t.pts.map(p=>[p[1],p[2]]);
+
+  /* ===================== LIVE ===================== */
+  const S={rec:false, kind:'strada', prevKind:'strada', trackSel:null, raw:[], km:0, vmax:0, t0:0, track:null, geoms:null, g:null, lap:null, laps:[], sessBest:null, delta:null, last:null, axL:0, ayL:0, hdg:null, clockOff:0, axMax:0, brkMax:0, timer:null, autosave:null, wake:null, follow:true};
+  function onGeo(pos){ if(isDemo) return; const c=pos.coords, ok=c.speed!=null && !isNaN(c.speed) && c.speed>=0;
+    onFix({t:pos.timestamp||Date.now(), lat:c.latitude, lon:c.longitude, v: ok? c.speed*3.6 : null, acc:c.accuracy||0, doppler:ok}); }
+  function onFix(f){
+    const off=Date.now()-f.t; S.clockOff= S.last ? S.clockOff*0.8+off*0.2 : off;
+    const L0=S.last; let v=f.v;
+    if(L0){ const dt=(f.t-L0.t)/1000; if(dt<=0) return; const d=TC.hav([L0.lat,L0.lon],[f.lat,f.lon]);
+      if(v==null) v= dt>0.3 ? d/dt*3.6 : L0.v;
+      if(dt<5){ if(d>1.2){ const h=TC.bearing([L0.lat,L0.lon],[f.lat,f.lon]); if(S.hdg!=null && v>6){ const ay=(v/3.6)*(TC.angDiff(S.hdg,h)*Math.PI/180/dt); S.ayL=S.ayL*.55+Math.max(-19,Math.min(19,ay))*.45; } S.hdg=h; }
+        const ax=((v-L0.v)/3.6)/dt; S.axL=S.axL*.55+Math.max(-14,Math.min(14,ax))*.45; } }
+    if(v==null) v=0; f.v=v; S.last=f;
+    aggiornaGauge(v); gMeter(); liveMapFix(f);
+    if(!S.rec) return;
+    if(!isDemo && f.acc>40) return;
+    const prev=S.raw[S.raw.length-1];
+    if(prev){ const d=TC.hav([prev[1],prev[2]],[f.lat,f.lon]), dt=(f.t-prev[0])/1000; if(dt<=0) return; if(d/dt>110) return; S.km+=d/1000; }
+    const row=[f.t, +f.lat.toFixed(7), +f.lon.toFixed(7), f.doppler? Math.round(v*10)/10 : -1, Math.round(f.acc||0), Math.round(imuLive.roll||0), Math.round(imuLive.pitch||0)];
+    S.raw.push(row);
+    if(v>S.vmax) S.vmax=v;
+    S.axMax=Math.max(S.axMax,S.axL/9.81); S.brkMax=Math.max(S.brkMax,-S.axL/9.81);
+    if(S.kind==='pista' && prev) lapStep(prev,row);
+    if(S.kind==='rilievo') rilievoStep(row);
+    liveStats(); dashMapFix();
+  }
+  function gMeter(){
+    const lat=S.ayL/9.81, lon=S.axL/9.81, dot=$('gmDot'); if(!dot) return;
+    const R=(dot.parentNode.offsetWidth||150)/2-9, sc=R/1.5, cl=v=>Math.max(-1.5,Math.min(1.5,v));
+    dot.style.transform='translate('+(cl(lat)*sc)+'px,'+(-cl(lon)*sc)+'px)';
+    $('gmLat').textContent=Math.abs(lat).toFixed(2); $('gmLong').textContent=(lon>=0?'+':'')+lon.toFixed(2);
+    const fill=$('accFill'), p=Math.min(1,Math.abs(lon)/1)*50;
+    if(lon>=0){ fill.style.bottom='50%'; fill.style.top=''; fill.style.height=p+'%'; fill.style.background=COL.ok; } else { fill.style.top='50%'; fill.style.bottom=''; fill.style.height=p+'%'; fill.style.background=COL.red; }
+    $('gmMaxAcc').textContent='+'+S.axMax.toFixed(2); $('gmMaxBrk').textContent='−'+S.brkMax.toFixed(2);
+  }
+  function liveStats(){
+    $('tripDist').innerHTML=S.km.toFixed(S.km<10?2:1)+'<small>km</small>';
+    $('homeTripKm').textContent=S.km.toFixed(1); $('dashTripKm').textContent=S.km.toFixed(1);
+    const h=(Date.now()-S.t0)/3600000; $('tripAvg').textContent=Math.round(h>0?S.km/h:0);
+    $('tripMax').textContent=Math.round(S.vmax); $('homeMaxSpeed').textContent=Math.round(S.vmax);
+  }
+  function tick(){
+    if(!S.rec) return;
+    const sec=Math.floor((Date.now()-S.t0)/1000); $('tripDur').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+    if(S.kind==='pista') lapUI(true);
+  }
+
+  /* ---- giri e delta in tempo reale ---- */
+  function refFor(dir){ const tb=S.track && S.track.best && S.track.best[dir]; let r= tb&&tb.ref ? {ms:tb.ms, ref:tb.ref} : null; if(S.sessBest && S.sessBest.dir===dir && (!r || S.sessBest.ms<r.ms)) r=S.sessBest; return r; }
+  function lapStep(prev, cur){
+    if(!S.track) return;
+    for(const g of (S.g?[S.g]:S.geoms)){
+      const p0=g.ln.pr.to(prev[1],prev[2]), p1=g.ln.pr.to(cur[1],cur[2]), u=TC.cross(g.sf,p0,p1);
+      if(u>=0){ S.g=g; onSF(prev[0]+(cur[0]-prev[0])*u); break; }
+    }
+    const g=S.g, lp=S.lap; if(!g||!lp) return;
+    const p0=g.ln.pr.to(prev[1],prev[2]), p1=g.ln.pr.to(cur[1],cur[2]);
+    if(lp.sec<2){ const u=TC.cross(g.sec[lp.sec],p0,p1); if(u>=0){ const tc=prev[0]+(cur[0]-prev[0])*u, el=tc-lp.t0, ms=el-lp.secT.reduce((a,b)=>a+b,0); lp.secT.push(ms); lp.sec++; secUI(lp.sec, ms); } }
+    const pj=TC.project(g.ln,cur[1],cur[2],lp.hint,4,40), el=cur[0]-lp.t0; let s=pj.s; const L=g.ln.L;
+    const rf=refFor(g.rev?'rv':'fw'), expT=rf?rf.ms:90000;
+    if(el<Math.min(8000,expT*.15) && s>L*.6) s=0; else if(el>expT*.5 && s<L*.15) s=L;
+    if(Math.abs(s-(lp.s||0))<L*.4 || el<5000) lp.hint=pj.i;
+    if(s>lp.lastS && s<L){ lp.ref.push([s,el]); lp.lastS=s; }
+    lp.s=s; S.delta= rf ? el-TC.refAt(rf.ref, s) : null;
+    lapUI(false);
+  }
+  function onSF(tc){
+    const lp=S.lap, dir=S.g.rev?'rv':'fw';
+    if(lp && tc-lp.t0>TC.MIN_LAP){
+      const ms=tc-lp.t0, secs= lp.secT.length===2 ? [lp.secT[0], lp.secT[1], ms-lp.secT[0]-lp.secT[1]] : null;
+      const rf=refFor(dir), tb=S.track.best&&S.track.best[dir];
+      const isBest=!rf || ms<rf.ms, isRec=!tb || ms<tb.ms;
+      S.laps.push({n:lp.n, ms, secs, best:isBest});
+      if(isBest) S.sessBest={ms, dir, ref:lp.ref.concat([[S.g.ln.L, ms]])};
+      lapPop(lp.n, ms, rf? ms-rf.ms : null, isBest, isRec);
+    }
+    if(!lp || tc-lp.t0>TC.MIN_LAP) S.lap={n: lp? lp.n+1 : 1, t0:tc, hint:0, sec:0, secT:[], ref:[[0,0]], lastS:0, s:0};
+    S.delta=0; lapUI(false);
+  }
+  function deltaClass(d){ return d==null ? '' : d<-50 ? 'neg' : d>50 ? 'pos' : 'eq'; }
+  function setDbar(el, d){ if(!el) return; const f=el.querySelector('.dbar-fill'); if(d==null){ f.style.width='0'; return; } const w=Math.min(1,Math.abs(d)/2000)*50; f.style.left=(d<0?50-w:50)+'%'; f.style.width=w+'%'; f.style.background= d<-50?COL.pur: d>50?COL.red:COL.ok; }
+  function lapUI(fromTimer){
+    const on=S.rec && S.kind==='pista';
+    $('dashboard').classList.toggle('lapmode', on);
+    const lp=S.lap, dir=S.g? (S.g.rev?'rv':'fw') : 'fw';
+    const now=Date.now()-S.clockOff, el= lp ? now-lp.t0 : 0;
+    const tTxt= lp ? fmtLap(el) : '0:00.00';
+    $('lcTime').textContent=tTxt; $('dashLapTime').textContent=tTxt;
+    if(fromTimer) return;
+    $('lcLapN').textContent= lp ? 'GIRO '+lp.n : (S.track? 'PASSA SUL TRAGUARDO · '+S.track.nome.toUpperCase() : 'IN ATTESA DEL VIA');
+    $('dashLapN').textContent= lp ? lp.n : '—';
+    const rf=refFor(dir), d= lp && rf ? S.delta : null, cls=deltaClass(d);
+    const de=$('lcDelta'); de.className='lc-delta '+cls; de.innerHTML=(d==null?'—':fmtD(d))+'<small>'+(rf?'VS MIGLIORE':'NESSUN RIFERIMENTO')+'</small>';
+    const dd=$('dashDelta'); dd.className='tach-delta '+cls+(d!=null?' on':''); dd.querySelector('b').textContent= d==null?'':fmtD(d);
+    setDbar($('lcDbar'),d); setDbar($('dashDbar'),d);
+    const last=S.laps[S.laps.length-1];
+    $('lcLast').textContent= last? fmtLap(last.ms):'—'; $('dashLastLap').textContent= last? fmtLap(last.ms):'—';
+    $('lcBest').textContent= rf? fmtLap(rf.ms):'—'; $('dashBestLap').textContent= rf? fmtLap(rf.ms):'—';
+    $('lcPred').textContent= rf && d!=null ? fmtLap(rf.ms+d) : '—';
+    $('lcLaps').innerHTML=S.laps.slice().reverse().map(l=>'<em class="'+(l.best?'best':'')+'"><small>G'+l.n+'</small>'+fmtLap(l.ms)+'</em>').join('');
+  }
+  function secUI(k, ms){ const sb=S.track && S.track.sb && S.track.sb[S.g.rev?'rv':'fw'][k-1]; const el=$('lcSec'); el.textContent='S'+k+' '+fmtSec(ms); el.style.color= sb==null||ms<=sb ? COL.pur : ms<=sb*1.015 ? COL.ok : COL.red; }
+  let popT=null;
+  function lapPop(n, ms, d, best, rec){
+    const p=$('lapPop'); p.className='lap-pop'+(best?' best':''); $('lapPopLbl').textContent=(rec?'RECORD PISTA · ':best?'GIRO VELOCE · ':'')+'GIRO '+n;
+    $('lapPopTime').textContent=fmtLap(ms); const e=$('lapPopDelta'); e.textContent= d==null?'primo giro':fmtD(d); e.className= d==null?'': d<0?'g':'r';
+    requestAnimationFrame(()=>p.classList.add('show')); vib(best?[60,40,60,40,120]:40);
+    clearTimeout(popT); popT=setTimeout(()=>p.classList.remove('show'), 4200);
+  }
+
+  /* ---- rilievo pista col GPS ---- */
+  function rilievoStep(row){ const r=S.raw; if(r.length<8) return; if(S.km>0.4 && row[0]-r[0][0]>20000 && TC.hav([r[0][1],r[0][2]],[row[1],row[2]])<25) finishRilievo(true); }
+  function finishRilievo(auto){
+    if(S.kind!=='rilievo') return;
+    const latlon=S.raw.map(r=>[r[1],r[2]]);
+    stopRec(true);
+    S.kind=S.prevKind||'pista'; kindUI();
+    if(latlon.length<8){ toast('Troppo pochi punti: riprova facendo un giro intero','error'); return; }
+    const path=TC.simplify(latlon,1.5);
+    toast(auto?'Giro chiuso! Controlla il tracciato e salva':'Rilievo concluso','success');
+    openEditor(null, path, 'gps');
+  }
+  function startRilievo(){
+    if(S.rec){ toast('Ferma prima la registrazione in corso','error'); return; }
+    S.prevKind=S.kind==='rilievo'?'pista':S.kind; S.kind='rilievo'; kindUI();
+    goPane('trip'); tab('live'); startRec();
+  }
+
+  /* ---- registrazione ---- */
+  async function wakeOn(){ if(!('wakeLock' in navigator)) return; try{ S.wake=await navigator.wakeLock.request('screen'); }catch(e){} }
+  document.addEventListener('visibilitychange',()=>{ if(S.rec && document.visibilityState==='visible') wakeOn(); });
+  function nearestTrack(){
+    if(!DB.tracks.length) return null; if(!S.last) return DB.tracks.length===1? DB.tracks[0] : null;
+    let best=null, bd=Infinity; for(const t of DB.tracks){ for(let i=0;i<t.path.length;i+=Math.max(1,t.path.length>>5)){ const d=TC.hav(t.path[i],[S.last.lat,S.last.lon]); if(d<bd){bd=d; best=t;} } }
+    return bd<5000? best : null;
+  }
+  function startRec(){
+    if(S.rec) return;
+    if(!isDemo && !navigator.geolocation){ toast('GPS non disponibile su questo browser','error'); return; }
+    S.track=null; S.geoms=null; S.g=null;
+    if(S.kind==='pista'){ const tr= S.trackSel? trackById(S.trackSel) : nearestTrack();
+      if(!tr){ toast(DB.tracks.length?'Nessuna pista vicina: sceglila dall\'elenco':'Crea prima una pista (scheda Piste)','error'); pickTrack(); return; }
+      S.track=tr; S.geoms=[TC.geom(tr,false), TC.geom(tr,true)]; }
+    S.raw=[]; S.km=0; S.vmax=0; S.lap=null; S.laps=[]; S.sessBest=null; S.delta=null; S.axMax=0; S.brkMax=0; S.t0=Date.now();
+    S.rec=true; recording=true;
+    S.timer=setInterval(tick,100); S.autosave=setInterval(autosave,8000); wakeOn();
+    if(!isDemo) avviaTracciamentoContinuo();
+    recUI(); liveTrackLayer(); lapUI(false); liveStats();
+    const tr=S.track; toast(S.kind==='rilievo'?'Rilievo avviato: percorri un giro completo': tr?'Registrazione su '+tr.nome+': il cronometro parte al traguardo':'Registrazione avviata','success');
+    vib(30);
+  }
+  async function stopRec(discard){
+    if(!S.rec) return;
+    S.rec=false; recording=false; clearInterval(S.timer); clearInterval(S.autosave); Store.set('wip',null);
+    if(S.wake){ S.wake.release().catch(()=>{}); S.wake=null; }
+    recUI(); lapUI(false);
+    if(discard){ S.raw=[]; return; }
+    if(S.raw.length<5 || S.km<0.05){ toast('Tragitto troppo corto: non salvato','error'); return; }
+    const trip=buildTrip(S.raw, S.kind, S.track && S.track.id);
+    DB.trips.unshift(trip); if(DB.trips.length>120) DB.trips.length=120;
+    if(trip.trackId) updRecords(trackById(trip.trackId));
+    await saveTrips();
+    aggiungiKmAOdometro(trip.st.km);
+    const nl=validLaps(trip).length;
+    toast('Salvato: '+trip.st.km.toFixed(1)+' km'+(nl?' · '+nl+' giri · migliore '+fmtLap(trip.bestLap):''),'success');
+    renderAll(); tab('trips');
+  }
+  function autosave(){ if(S.rec) Store.set('wip',{raw:S.raw, kind:S.kind, track:S.track&&S.track.id, km:S.km, vmax:S.vmax, t0:S.t0}); }
+  async function checkResume(){
+    const w=await Store.get('wip'); if(!w || !w.raw || w.raw.length<5 || S.rec) return;
+    if(confirm('È stata trovata una registrazione interrotta ('+w.km.toFixed(1)+' km). Vuoi riprenderla?')){
+      S.kind=w.kind==='rilievo'?'strada':w.kind; S.trackSel=w.track||null; kindUI(); startRec();
+      if(S.rec){ S.raw=w.raw; S.km=w.km; S.vmax=w.vmax; S.t0=w.t0; liveStats(); toast('Registrazione ripresa','success'); }
+    } else Store.set('wip',null);
+  }
+  function recUI(){
+    const b=$('recBtn'); b.textContent= S.rec ? (S.kind==='rilievo'?'Annulla rilievo':'Ferma e salva') : 'Avvia registrazione'; b.classList.toggle('recording',S.rec);
+    $('kindSw').style.opacity= S.rec?.4:1; $('kindSw').style.pointerEvents= S.rec?'none':'';
+    $('rilievoBanner').classList.toggle('show', S.rec && S.kind==='rilievo');
+    $('lapCard').classList.toggle('show', S.kind==='pista');
+    trackPickUI();
+  }
+  function toggleRec(){ if(!S.rec) startRec(); else if(S.kind==='rilievo'){ stopRec(true); S.kind=S.prevKind||'pista'; kindUI(); toast('Rilievo annullato'); } else stopRec(); }
+  function setKind(k){ if(S.rec) return; S.kind=k; kindUI(); vib(8); }
+  function kindUI(){ document.querySelectorAll('#kindSw button').forEach(b=>b.classList.toggle('active', b.dataset.k===S.kind)); recUI(); liveTrackLayer(); }
+  function trackPickUI(){
+    const tp=$('trackPick'); tp.classList.toggle('off', S.kind!=='pista' || S.rec);
+    const tr=S.trackSel && trackById(S.trackSel), show=tr || (S.rec && S.track);
+    const t=show? (tr||S.track) : null;
+    $('tpName').textContent= t? t.nome : 'Pista automatica';
+    const b=t&&bestOf(t); $('tpSub').textContent= t? (TC.line(t.path,true).L/1000).toFixed(2)+' km'+(b?' · record '+fmtLap(b.ms):'') : (DB.tracks.length? 'la più vicina a te' : 'nessuna pista salvata');
+    $('tpShape').innerHTML= t? shapeSVG(t.path,{closed:true}) : '<svg viewBox="0 0 24 24" style="width:100%;height:100%;color:var(--accent);padding:4px"><use href="#i-gps"/></svg>';
+  }
+
+  /* ---- mappa live ---- */
+  let liveMe=null, liveLine=null, liveFollowT=0;
+  function ensureLive(){
+    const fresh=!maps.live, st=mkMap('live','liveMap','auto');
+    if(fresh) st.m.on('dragstart',()=>{ if(S.follow){ S.follow=false; $('liveFollow').classList.remove('on'); } });
+    if(!liveLine){ liveLine=L.polyline([],{color:'#ff6b1a', weight:5, opacity:.95, lineCap:'round'}).addTo(st.m); liveMe=L.marker([0,0],{icon:divI('me-dot',18), interactive:false}); }
+    if(S.last){ st.m.setView([S.last.lat,S.last.lon], 16); liveMe.setLatLng([S.last.lat,S.last.lon]).addTo(st.m); }
+    else st.m.setView([42.5,12.5],5);
+    liveTrackLayer(); setTimeout(()=>st.m.invalidateSize(),120);
+  }
+  function liveTrackLayer(){ const st=maps.live; if(!st) return; st.lg.clearLayers();
+    const t= S.rec? S.track : (S.kind==='pista' && (S.trackSel? trackById(S.trackSel) : nearestTrack()));
+    if(t) drawTrackOn(st.lg, t, {rev: S.g? S.g.rev:false});
+    if(liveLine) liveLine.setLatLngs(S.rec? S.raw.map(r=>[r[1],r[2]]) : []);
+    if(t && !S.rec && !S.last) st.m.fitBounds(L.polyline(t.path).getBounds(),{padding:[30,30]}); }
+  function liveMapFix(f){
+    const st=maps.live; if(!st || !liveMe) return;
+    if(!st.m.hasLayer(liveMe)){ liveMe.addTo(st.m); st.m.setView([f.lat,f.lon],16); }
+    liveMe.setLatLng([f.lat,f.lon]);
+    if(S.rec) liveLine.addLatLng([f.lat,f.lon]);
+    const now=Date.now(); if(S.follow && now-liveFollowT>700 && $('pane-trip').classList.contains('active')){ liveFollowT=now; st.m.panTo([f.lat,f.lon],{animate:true, duration:.6}); }
+  }
+  function toggleFollow(){ S.follow=!S.follow; $('liveFollow').classList.toggle('on',S.follow); if(S.follow && S.last && maps.live) maps.live.m.setView([S.last.lat,S.last.lon], Math.max(16,maps.live.m.getZoom())); vib(8); }
+
+  /* ---- mappa nel cruscotto ---- */
+  let dashOpen=false, dashLine=null, dashMe=null;
+  function toggleDashMap(){
+    dashOpen=!dashOpen; $('dashMapPanel').classList.toggle('open',dashOpen);
+    if(dashOpen) setTimeout(()=>{ const st=mkMap('dash','dashMapInner','dark'); if(!dashLine){ dashLine=L.polyline([],{color:'#ff6b1a',weight:4}).addTo(st.m); dashMe=L.marker([0,0],{icon:divI('me-dot',18)}); }
+      st.lg.clearLayers(); if(S.track) drawTrackOn(st.lg,S.track,{gates:true}); dashLine.setLatLngs(S.raw.map(r=>[r[1],r[2]]));
+      if(S.last){ dashMe.setLatLng([S.last.lat,S.last.lon]).addTo(st.m); st.m.setView([S.last.lat,S.last.lon],16); } st.m.invalidateSize(); },460);
+  }
+  function dashMapFix(){ if(!dashOpen||!dashLine||!S.last) return; dashLine.addLatLng([S.last.lat,S.last.lon]); dashMe.setLatLng([S.last.lat,S.last.lon]); if(!maps.dash.m.hasLayer(dashMe)) dashMe.addTo(maps.dash.m); maps.dash.m.panTo([S.last.lat,S.last.lon],{animate:false}); }
+
+  /* ===================== SCHEDE ===================== */
+  let curTab='live';
+  function tab(t){
+    curTab=t; const order=['live','trips','tracks'], i=order.indexOf(t);
+    document.querySelectorAll('#teleTabs button').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
+    $('teleTabInd').style.transform='translateX('+(i*100)+'%)';
+    document.querySelectorAll('.tsub').forEach(s=>s.classList.toggle('active', s.id==='tsub-'+t));
+    if(t==='live') setTimeout(ensureLive,30);
+    if(t==='trips') renderTrips(); if(t==='tracks') renderTracks();
+    if(t!=='trips' && sel.on) toggleSelect();
+    vib(6);
+  }
+  function onPane(id){ if(id==='trip'){ if(curTab==='live') setTimeout(ensureLive,60); } else if(sel.on) toggleSelect(); }
+
+  /* ---- elenco tragitti ---- */
+  const sel={on:false, ids:[]};
+  function renderTrips(){
+    const host=$('tripList'); $('tripsCount').textContent=DB.trips.length+(DB.trips.length===1?' tragitto':' tragitti');
+    host.classList.toggle('selmode',sel.on);
+    if(!DB.trips.length){ host.innerHTML='<div class="card empty-state">Nessun tragitto registrato.<br>Vai su <b>Live</b> e premi <b>Avvia registrazione</b>.</div>'; return; }
+    host.innerHTML=DB.trips.map((t,k)=>{
+      const tr=t.trackId&&trackById(t.trackId), nl=validLaps(t).length, b=tr&&bestOf(tr), isRec=b && b.tripId===t.id;
+      const tags=(tr?'<em class="tag pur">🏁 '+nl+' giri · '+fmtLap(t.bestLap)+(isRec?' ★':'')+'</em>':'')+(t.demo?'<em class="tag">demo</em>':'')+'<em class="tag">'+Math.round(t.st.movAvg||t.st.avg)+' km/h media</em>';
+      const si=sel.ids.indexOf(t.id);
+      return '<div class="trip-card pop-in'+(si>=0?' sel':'')+'" style="--i:'+Math.min(k,10)+'" onclick="Tele.tripClick(\''+t.id+'\')">'+
+        '<div class="tc-shape">'+shapeSVG(tripPath(t),{sf:true,sfr:5,delay:.1+Math.min(k,10)*.05})+'</div>'+
+        '<div class="tc-main"><b>'+esc(t.nome)+'</b><span>'+fmtDate(t.data)+' · '+fmtDur(t.st.dur)+'</span><div class="tc-tags">'+tags+'</div></div>'+
+        '<div class="tc-num"><b>'+t.st.km.toFixed(1)+'</b><span>km</span><small>max '+Math.round(t.st.vmax)+'</small></div>'+
+        '<i class="tc-check">'+(si>=0?si+1:'')+'</i></div>';
+    }).join('');
+  }
+  function tripClick(id){
+    if(!sel.on) return openTrip(id);
+    const i=sel.ids.indexOf(id); if(i>=0) sel.ids.splice(i,1); else { if(sel.ids.length>=2) sel.ids.shift(); sel.ids.push(id); }
+    vib(8); renderTrips(); selBar();
+  }
+  function toggleSelect(){ sel.on=!sel.on; sel.ids=[]; $('cmpToggle').classList.toggle('active',sel.on); $('cmpToggle').textContent=sel.on?'Annulla':'Confronta'; renderTrips(); selBar(); }
+  function selBar(){ const b=$('cmpGo'); $('cmpBar').classList.toggle('show',sel.on); b.disabled=sel.ids.length<2; b.textContent= sel.ids.length<2 ? 'Seleziona '+(2-sel.ids.length)+' tragitt'+(sel.ids.length?'o':'i') : 'Confronta i 2 tragitti'; }
+  function compareSelected(){ if(sel.ids.length<2) return; const [a,b]=sel.ids; toggleSelect(); openCompare(a,b); }
+
+  /* ---- elenco piste ---- */
+  function renderTracks(){
+    const host=$('trackGrid');
+    if(!DB.tracks.length){ host.innerHTML='<div class="card empty-state" style="grid-column:1/-1">Nessuna pista salvata.<br>Disegnane una sul satellite o registrala facendo un giro.</div>'; return; }
+    host.innerHTML=DB.tracks.map((t,k)=>{ const b=bestOf(t), L=TC.line(t.path,true).L;
+      return '<div class="track-card pop-in" style="--i:'+k+'" onclick="Tele.openTrack(\''+t.id+'\')"><div class="tk-shape">'+shapeSVG(t.path,{closed:true, sf:true, delay:.15+k*.08})+'</div>'+
+        '<em class="tag tk-src '+(t.fonte==='gps'?'acc':'')+'">'+(t.fonte==='gps'?'GPS':t.fonte==='demo'?'DEMO':'DISEGNO')+'</em>'+
+        '<b>'+esc(t.nome)+'</b><span>'+(L/1000).toFixed(2)+' km · '+(t.nLaps||0)+' giri</span><div class="tk-best">'+(b?fmtLap(b.ms):'—')+'</div></div>'; }).join('');
+  }
+  function homeSess(){
+    const el=$('homeSess'); if(!el) return; const t=DB.trips[0];
+    if(!t){ el.innerHTML='<div class="hs-shape" style="display:grid;place-items:center;color:var(--accent)"><svg style="width:28px;height:28px"><use href="#i-gps"/></svg></div><div class="hs-main"><small>TELEMETRIA</small><b>Nessuna sessione</b><span>Registra un tragitto o un turno in pista</span></div><span class="hs-go">›</span>'; return; }
+    el.innerHTML='<div class="hs-shape">'+shapeSVG(tripPath(t),{sf:true,sfr:5})+'</div><div class="hs-main"><small>ULTIMA SESSIONE</small><b>'+esc(t.nome)+'</b><span>'+t.st.km.toFixed(1)+' km · max '+Math.round(t.st.vmax)+' km/h'+(t.bestLap?' · giro '+fmtLap(t.bestLap):'')+'</span></div><span class="hs-go">›</span>';
+  }
+  function openLastTrip(){ if(DB.trips[0]) openTrip(DB.trips[0].id); else { goPane('trip'); tab('live'); } }
+  function renderAll(){ renderTrips(); renderTracks(); homeSess(); trackPickUI(); }
+
+  /* ---- overlay ---- */
+  function showOv(id){ $(id).classList.add('show'); vib(10); }
+  function closeOv(id){ $(id).classList.remove('show'); if(id==='ana'||id==='cmp') $(id+'Pt').classList.remove('show'); }
+
+  /* ---- selettore a lista ---- */
+  let pickItems=[];
+  function pick(title, sub, items){ pickItems=items; $('pickTitle').textContent=title; $('pickSub').textContent=sub||''; $('pickSub').style.display=sub?'block':'none';
+    $('pickList').innerHTML=items.map((it,i)=>'<button class="pick-item'+(it.on?' on':'')+'" onclick="Tele._pick('+i+')"><span class="pi-ic'+(it.ico?' ico':'')+'">'+(it.ico||it.shape||'')+'</span><span style="min-width:0"><b>'+esc(it.t)+'</b><span>'+esc(it.s||'')+'</span></span></button>').join('');
+    $('pickOv').classList.add('show'); $('pick').classList.add('show'); }
+  function closePick(){ $('pickOv').classList.remove('show'); $('pick').classList.remove('show'); }
+  function _pick(i){ const it=pickItems[i]; closePick(); if(it && it.fn) setTimeout(it.fn,180); }
+  const ICO=n=>'<svg><use href="#i-'+n+'"/></svg>';
+  function pickTrack(){
+    const items=[{t:'Automatica', s:'Usa la pista più vicina alla tua posizione', ico:ICO('gps'), on:!S.trackSel, fn:()=>{ S.trackSel=null; trackPickUI(); liveTrackLayer(); }}];
+    DB.tracks.forEach(t=>{ const b=bestOf(t); items.push({t:t.nome, s:(TC.line(t.path,true).L/1000).toFixed(2)+' km'+(b?' · record '+fmtLap(b.ms):''), shape:shapeSVG(t.path,{closed:true}), on:S.trackSel===t.id, fn:()=>{ S.trackSel=t.id; trackPickUI(); liveTrackLayer(); if(maps.live) maps.live.m.fitBounds(L.polyline(t.path).getBounds(),{padding:[30,30]}); }}); });
+    items.push({t:'Nuova pista…', s:'Disegnala o registrala col GPS', ico:'<b style="font-size:22px">＋</b>', fn:newTrack});
+    pick('Scegli la pista', 'Il cronometro parte quando attraversi il traguardo', items);
+  }
+  function newTrack(){
+    const items=[
+      {t:'Disegna sul satellite', s:'Punti, mano libera, sposta, traguardo', ico:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 17c3-6 5 2 8-3s4-8 7-6 1 7-3 9"/></svg>', fn:()=>openEditor(null,null,'disegno')},
+      {t:'Registra col GPS', s:'Fai un giro: si chiude da solo al ritorno sul via', ico:ICO('gps'), fn:startRilievo}];
+    if(DB.trips.length) items.push({t:'Da un tragitto salvato', s:'Ricava la pista da un giro già registrato', ico:ICO('map'), fn:()=>pick('Scegli il tragitto','',DB.trips.slice(0,30).map(t=>({t:t.nome, s:fmtDate(t.data)+' · '+t.st.km.toFixed(1)+' km', shape:shapeSVG(tripPath(t)), fn:()=>openEditor(null, loopFrom(tripPath(t)), 'gps')})))});
+    pick('Nuova pista','',items);
+  }
+  function loopFrom(ll){ // primo anello chiuso del tragitto, altrimenti tutto
+    let acc=0; for(let i=1;i<ll.length;i++){ acc+=TC.hav(ll[i-1],ll[i]); if(acc>400 && TC.hav(ll[0],ll[i])<30) return TC.simplify(ll.slice(0,i),1.5); }
+    return TC.simplify(ll,2);
+  }
+
+  /* ===================== ANALISI TRAGITTO ===================== */
+  const A={trip:null, lap:null, mode:'speed', chan:'v', cur:null, chart:null, x:[], i0:0, i1:0, cmp:null, sp:null, hl:null, me:null};
+  function findRefLap(track, rev, tripId, lapN){ let best=null;
+    for(const tr of DB.trips){ if(tr.trackId!==track.id || !!tr.rev!==!!rev) continue; for(const l of validLaps(tr)){ if(tr.id===tripId && l.n===lapN) continue; if(!best || l.ms<best.lap.ms) best={trip:tr, lap:l}; } }
+    return best; }
+  function openTrip(id, lapN){ const t=tripById(id); if(!t) return; closePick();
+    A.trip=t; A.lap= lapN!=null ? lapN : null; A.mode= lapN!=null ? 'delta':'speed'; A.chan= lapN!=null ? 'd':'v'; A.cur=null;
+    showOv('ana'); $('anaPt').classList.remove('show');
+    setTimeout(()=>{ mkMap('ana','anaMap','auto', e=>anaMapClick(e)); renderAna(); setTimeout(()=>{ maps.ana.m.invalidateSize(); fitAna(); },520); },40); }
+  function renderAna(){
+    const t=A.trip, P=t.pts, track=t.trackId&&trackById(t.trackId), laps=t.laps||[];
+    let i0=0, i1=P.length-1, lap=null;
+    if(A.lap!=null){ lap=laps.find(l=>l.n===A.lap); if(lap){ i0=Math.max(0,lap.i0-1); i1=Math.min(P.length-1,lap.i1); } else A.lap=null; }
+    A.i0=i0; A.i1=i1; A.x=[0]; for(let i=i0+1;i<=i1;i++) A.x.push(A.x[A.x.length-1]+TC.hav([P[i-1][1],P[i-1][2]],[P[i][1],P[i][2]])/1000);
+    A.cmp=null;
+    if(lap && track){ const rf=findRefLap(track,t.rev,t.id,lap.n); if(rf){ const g=TC.geom(track,t.rev);
+      const tB=TC.trace(P,lap.i0,lap.i1,lap.t0,g.ln,{lap:true,ms:lap.ms}), tA=TC.trace(rf.trip.pts,rf.lap.i0,rf.lap.i1,rf.lap.t0,g.ln,{lap:true,ms:rf.lap.ms});
+      A.cmp={rf, grid:TC.compare(tA,tB,0,g.ln.L), L:g.ln.L}; } }
+    if(A.mode==='delta' && !A.cmp) A.mode='speed'; if(A.chan==='d' && !A.cmp) A.chan='v';
+    $('anaTitle').textContent=t.nome; $('anaSub').textContent=fmtDate(t.data)+(lap?' · Giro '+lap.n+' · '+fmtLap(lap.ms):'');
+    const modes=[['speed','Velocità'],['accel','Accel / Frenata'],['glat','G laterale']]; if(A.cmp) modes.push(['delta','Delta giro']);
+    $('anaModes').innerHTML=modes.map(m=>'<button class="chip'+(A.mode===m[0]?' active':'')+'" onclick="Tele.anaMode(\''+m[0]+'\')">'+m[1]+'</button>').join('');
+    const st=TC.stats(P,i0,i1), vl=validLaps(t), bestN=vl.length? vl.reduce((a,b)=>b.ms<a.ms?b:a).n : null, tb=track&&track.best&&track.best[t.rev?'rv':'fw'];
+    let h='';
+    if(laps.length) h+='<div class="lapsel pop-in" style="--i:0"><button class="chip'+(A.lap==null?' active':'')+'" onclick="Tele.anaLap(null)">Sessione intera</button>'+laps.map(l=>'<button class="chip'+(A.lap===l.n?' active':'')+(l.n===bestN?' best':'')+'" onclick="Tele.anaLap('+l.n+')">G'+l.n+' · '+fmtLap(l.ms)+(l.valid?'':' ⚠')+'</button>').join('')+'</div>';
+    const k=(l,v,u,c)=>'<div class="kpi '+(c||'')+'"><span>'+l+'</span><b>'+v+(u?'<small>'+u+'</small>':'')+'</b></div>';
+    h+='<div class="kpis pop-in" style="--i:1">'+
+      (lap? k('Tempo giro',fmtLap(lap.ms),'', lap.n===bestN?'pu':'hl') : k('Distanza',st.km.toFixed(2),'km','hl'))+
+      (lap? k('Distanza',(st.km*1000).toFixed(0),'m') : k('Durata',fmtDur(st.dur),''))+
+      k('Vel. max',Math.round(st.vmax),'km/h')+
+      k(lap?'Media':'Media totale',Math.round(st.avg),'km/h')+
+      (lap? k('vs record', tb&&tb.ms!==lap.ms?fmtD(lap.ms-tb.ms):(tb?'record':'—'),'') : k('Media in moto',Math.round(st.movAvg),'km/h'))+
+      k('G laterale',st.gLat.toFixed(2),'g')+k('Accel max',st.gAcc.toFixed(2),'g')+k('Frenata max',st.gBrk.toFixed(2),'g')+
+      (st.lean>1? k('Piega max',Math.round(st.lean),'°') : k('G combinata',st.gMax.toFixed(2),'g'))+'</div>';
+    if(A.cmp){ const g=A.cmp.grid, tot=g[g.length-1].d, rf=A.cmp.rf, cls=dCls(tot);
+      h+='<div class="card pop-in" style="--i:2"><div class="card-head"><b>Delta sul giro</b><small>vs '+(rf.trip.id===t.id?'giro '+rf.lap.n+' di questa sessione':'giro '+rf.lap.n+' del '+new Date(rf.trip.data).toLocaleDateString('it-IT',{day:'2-digit',month:'short'}))+' · '+fmtLap(rf.lap.ms)+'</small></div>'+
+        '<div style="display:flex;align-items:baseline;gap:10px"><b class="digi" style="font-size:40px;color:'+(cls==='p'?COL.pur:cls==='r'?COL.red:COL.ok)+'">'+fmtD(tot)+'</b><span style="color:var(--text-muted);font-size:13px;font-weight:600">'+(tot<-50?'più veloce del riferimento':tot>50?'più lento del riferimento':'in linea col riferimento')+'</span></div>'+
+        microHTML(g)+sectorsHTML(g, lap.sectors, rf.lap.sectors, A.cmp.L)+legendMini()+'</div>'; }
+    h+='<div class="card pop-in" style="--i:3"><div class="card-head"><b>Telemetria</b><div class="seg-mini" id="anaChan">'+
+      [['v','km/h'],['ax','Long g'],['ay','Lat g']].concat(A.cmp?[['d','Δ s']]:[]).map(c=>'<button class="'+(A.chan===c[0]?'active':'')+'" onclick="Tele.anaChan(\''+c[0]+'\')">'+c[1]+'</button>').join('')+'</div></div>'+
+      '<canvas class="chart" id="anaChart"></canvas><div class="chart-read" id="anaRead">Trascina sul grafico o tocca la traiettoria per leggere i valori</div></div>';
+    if(vl.length || laps.length) h+=lapsTableHTML(t, track);
+    h+='<div class="card pop-in" style="--i:5"><div class="card-head"><b>Diagramma G-G</b><small>accelerazioni combinate</small></div><canvas class="gg" id="anaGG"></canvas></div>';
+    if(!lap){ A.sp=TC.splits(P); h+='<div class="card pop-in" style="--i:6"><div class="card-head"><b>Tratti</b><small>ogni '+(A.sp.step>=1000?(A.sp.step/1000)+' km':A.sp.step+' m')+' · tocca per evidenziare</small></div><div class="split-head"><span>TRATTO</span><span>MEDIA</span><span>MEDIA</span><span>MAX</span></div>'+
+      A.sp.rows.map((r,j)=>{ const vm=Math.max(...A.sp.rows.map(x=>x.avg))||1; return '<div class="split-row" id="spl'+j+'" onclick="Tele.anaSplit('+j+')"><span class="sl">'+fmtKm(r.from)+'–'+fmtKm(r.to)+'</span><span class="sb"><i style="width:'+(r.avg/vm*100).toFixed(1)+'%; animation-delay:'+(j*40)+'ms"></i></span><span class="sv">'+Math.round(r.avg)+'</span><span class="sm">'+Math.round(r.vmax)+'</span></div>'; }).join('')+'</div>'; }
+    $('anaBody').innerHTML=h; $('anaBody').scrollTop=0;
+    A.chart=new TChart($('anaChart'),{onScrub:xv=>anaCursor(idxAt(A.x,xv)+A.i0, xv)});
+    anaChart(); drawAnaMap(); drawGG($('anaGG'), P.slice(i0,i1+1).map(p=>p[4]/9.81), P.slice(i0,i1+1).map(p=>p[5]/9.81), null);
+  }
+  const fmtKm=m=> m>=1000 ? (m/1000).toFixed(m%1000?1:0) : m+'m';
+  const idxAt=(xs,x)=>{ let lo=0,hi=xs.length-1; while(hi-lo>1){ const m=(lo+hi)>>1; if(xs[m]<=x) lo=m; else hi=m; } return Math.abs(xs[hi]-x)<Math.abs(xs[lo]-x)?hi:lo; };
+  function microHTML(g){ const N=20, L=g.length-1; let h='<div class="micro">'; for(let k=0;k<N;k++){ const a=g[Math.round(k*L/N)], b=g[Math.round((k+1)*L/N)], dd=b.d-a.d; h+='<i class="'+dCls(dd*2.5)+'" style="animation-delay:'+(k*25)+'ms" title="'+fmtD(dd)+'"></i>'; } return h+'</div>'; }
+  function sectorsHTML(g, sB, sA, Lm){ let h='<div class="sec-row" style="margin-top:10px">';
+    for(let k=0;k<3;k++){ let dd; if(sB&&sA) dd=sB[k]-sA[k]; else { const a=g[idxAt(g.map(x=>x.s),Lm*k/3)], b=g[idxAt(g.map(x=>x.s),Lm*(k+1)/3)]; dd=b.d-a.d; }
+      h+='<div class="sec-box '+dCls(dd)+'"><span>SETTORE '+(k+1)+'</span><b>'+fmtD(dd)+'</b>'+(sB?'<span style="margin-top:2px">'+fmtSec(sB[k])+'</span>':'')+'</div>'; }
+    return h+'</div>'; }
+  const legendMini=()=>'<div class="leg-mini"><span><i style="background:'+COL.pur+'"></i>meglio</span><span><i style="background:'+COL.ok+'"></i>simile</span><span><i style="background:'+COL.red+'"></i>peggio</span></div>';
+  function lapsTableHTML(t, track){
+    const dir=t.rev?'rv':'fw', tb=track&&track.best&&track.best[dir], sb=track&&track.sb?track.sb[dir]:[null,null,null], ref=tb?tb.ms:null;
+    const cls=(v,b)=> v==null||b==null ? 'x' : v<=b+0.5 ? 'p' : v<=b*1.015 ? 'g' : 'r';
+    let h='<div class="card pop-in" style="--i:4"><div class="card-head"><b>Giri</b><small>'+esc(track?track.nome:'')+(t.rev?' · senso inverso':'')+'</small></div><div style="overflow-x:auto"><table class="laptable"><thead><tr><th>GIRO</th><th>TEMPO</th><th>Δ REC</th><th>S1</th><th>S2</th><th>S3</th></tr></thead><tbody>';
+    (t.laps||[]).forEach(l=>{ const c=l.valid?cls(l.ms,ref):'x';
+      h+='<tr class="'+(A.lap===l.n?'cur':'')+'" onclick="Tele.anaLap('+l.n+')"><td class="n">'+l.n+(l.valid?'':' ⚠')+'</td><td class="'+(c==='p'?'t-best':'')+'">'+fmtLap(l.ms)+'</td><td><span class="dl '+c+'">'+(ref&&l.valid?(l.ms===ref?'REC':fmtD(l.ms-ref)):'—')+'</span></td>'+
+        [0,1,2].map(k=>'<td><span class="sc '+(l.sectors&&l.valid?cls(l.sectors[k],sb[k]):'x')+'">'+(l.sectors?fmtSec(l.sectors[k]):'—')+'</span></td>').join('')+'</tr>'; });
+    const ideal= sb && sb.every(v=>v!=null) ? sb.reduce((a,b)=>a+b,0) : null;
+    h+='</tbody></table></div><div class="leg-mini"><span><i style="background:'+COL.pur+'"></i>record pista</span><span><i style="background:'+COL.ok+'"></i>entro 1,5%</span><span><i style="background:'+COL.red+'"></i>più lento</span>'+(ideal?'<span>Giro ideale <b class="digi" style="color:var(--pur)">'+fmtLap(ideal)+'</b></span>':'')+'</div></div>';
+    return h;
+  }
+  function anaChart(){
+    const P=A.trip.pts, sub=P.slice(A.i0,A.i1+1), d={x:A.x, x0:0, x1:A.x[A.x.length-1]||1, xf:v=>(v<1? Math.round(v*1000)+'m' : v.toFixed(v<10?1:0)+'km'), series:[]};
+    if(A.chan==='v'){ const y=sub.map(p=>p[3]); d.series.push({y, color:COL.B, w:2, area:'rgba(255,107,26,.25)'});
+      if(A.cmp){ const g=A.cmp.grid; d.series.unshift({x:g.map(q=>q.s/1000), y:g.map(q=>q.vA), color:COL.A, w:2}); }
+      const all=d.series.flatMap(s=>s.y); d.y0=0; d.y1=Math.max(40,Math.ceil(Math.max(...all)/20)*20); d.yf=v=>v; }
+    else if(A.chan==='ax'||A.chan==='ay'){ const c=A.chan==='ax'?4:5, y=sub.map(p=>p[c]/9.81); d.series.push({y, color:A.chan==='ax'?COL.ok:COL.A, w:2}); const m=Math.max(0.5,Math.ceil(Math.max(...y.map(Math.abs))*4)/4); d.y0=-m; d.y1=m; d.yf=v=>v.toFixed(2); }
+    else { const g=A.cmp.grid, y=g.map(q=>q.d/1000), m=Math.max(0.2,Math.ceil(Math.max(...y.map(Math.abs))*10)/10); d.series.push({x:g.map(q=>q.s/1000), y, color:cssv('--text'), w:2, posneg:true}); d.y0=-m; d.y1=m; d.yf=v=>(v>0?'+':'')+v.toFixed(1); }
+    if(A.cmp){ const Lk=A.cmp.L/1000; d.marks=[{x:Lk/3,l:'S2'},{x:2*Lk/3,l:'S3'}]; }
+    A.chart.set(d); if(A.cur!=null) A.chart.cursor(A.x[A.cur-A.i0]);
+  }
+  function fitAna(){ const st=maps.ana; if(!st||!A.trip) return; const P=A.trip.pts.slice(A.i0,A.i1+1).map(p=>[p[1],p[2]]); if(P.length>1) st.m.fitBounds(L.latLngBounds(P),{padding:[40,40]}); }
+  function drawAnaMap(){
+    const st=maps.ana; st.lg.clearLayers(); A.hl=null; const t=A.trip, P=t.pts, track=t.trackId&&trackById(t.trackId);
+    if(track) drawTrackOn(st.lg, track, {rev:t.rev, gates:A.lap!=null});
+    const sub=P.slice(A.i0,A.i1+1), ll=sub.map(p=>[p[1],p[2]]); let leg='';
+    if(A.mode==='delta' && A.cmp){ const g=A.cmp.grid;
+      L.polyline(g.map(q=>[q.laA,q.loA]),{color:COL.A, weight:3, opacity:.55, interactive:false}).addTo(st.lg);
+      colored(st.lg, g.map(q=>[q.la,q.lo]), perfCols(g), 6);
+      leg='<span><i style="background:'+COL.pur+'"></i>guadagni</span><span><i style="background:'+COL.ok+'"></i>pari</span><span><i style="background:'+COL.red+'"></i>perdi</span><span><i style="background:'+COL.A+'"></i>riferimento</span>';
+    } else if(A.mode==='accel'){ colored(st.lg, ll, sub.map(p=>accCol(p[4])), 5);
+      leg='<span><i style="background:#ff3b30"></i>frenata forte</span><span><i style="background:#ff8a80"></i>frena</span><span><i style="background:#8c8c96"></i>costante</span><span><i style="background:#8ff0b5"></i>accelera</span><span><i style="background:#2fd36b"></i>a fondo</span>';
+    } else if(A.mode==='glat'){ const m=Math.max(0.3,...sub.map(p=>Math.abs(p[5])/9.81)); colored(st.lg, ll, sub.map(p=>ramp(GLAT, Math.round(Math.abs(p[5])/9.81/m*7)/7)), 5);
+      leg='0 g<span class="ramp" style="background:linear-gradient(90deg,'+GLAT.join(',')+')"></span>'+m.toFixed(2)+' g';
+    } else { const vmax=Math.max(20,...sub.map(p=>p[3])); colored(st.lg, ll, sub.map(p=>ramp(SPD, Math.round(p[3]/vmax*9)/9)), 5);
+      leg='0<span class="ramp" style="background:linear-gradient(90deg,'+SPD.join(',')+')"></span>'+Math.round(vmax)+' km/h'; }
+    if(ll.length){ L.circleMarker(ll[0],{radius:7, color:'#fff', weight:3, fillColor:COL.ok, fillOpacity:1, interactive:false}).addTo(st.lg); L.circleMarker(ll[ll.length-1],{radius:7, color:'#fff', weight:3, fillColor:COL.red, fillOpacity:1, interactive:false}).addTo(st.lg); }
+    A.me=L.circleMarker([0,0],{radius:9, color:'#fff', weight:3, fillColor:COL.B, fillOpacity:1, interactive:false});
+    $('anaLegend').innerHTML=leg;
+  }
+  function anaMapClick(e){ if(!A.trip) return; const st=maps.ana, P=A.trip.pts, c=st.m.latLngToContainerPoint(e.latlng); let bi=-1, bd=40;
+    for(let i=A.i0;i<=A.i1;i++){ const q=st.m.latLngToContainerPoint([P[i][1],P[i][2]]), d=Math.hypot(q.x-c.x,q.y-c.y); if(d<bd){bd=d;bi=i;} }
+    if(bi>=0) anaCursor(bi); }
+  function anaCursor(i, xv){
+    const P=A.trip.pts, p=P[i]; if(!p) return; A.cur=i; const st=maps.ana;
+    A.me.setLatLng([p[1],p[2]]); if(!st.lg.hasLayer(A.me)) A.me.addTo(st.lg);
+    const x=A.x[i-A.i0]; A.chart.cursor(xv!=null?xv:x);
+    let dTxt=''; if(A.cmp){ const g=A.cmp.grid, q=g[idxAt(g.map(z=>z.s/1000), x)]; dTxt='<div><span>DELTA</span><b style="color:'+(q.d<-50?COL.pur:q.d>50?COL.red:COL.ok)+'">'+fmtD(q.d)+'</b></div>'; }
+    const pc=$('anaPt'); pc.innerHTML='<button class="x" onclick="this.parentNode.classList.remove(\'show\')">✕</button><div><span>VELOCITÀ</span><b>'+Math.round(p[3])+'<small style="font-size:10px"> km/h</small></b></div><div><span>LONG</span><b style="color:'+(p[4]>0.8?COL.ok:p[4]<-0.8?COL.red:'inherit')+'">'+(p[4]>=0?'+':'')+(p[4]/9.81).toFixed(2)+'g</b></div><div><span>LATERALE</span><b>'+(Math.abs(p[5])/9.81).toFixed(2)+'g</b></div>'+
+      (dTxt || (Math.abs(p[6])>0? '<div><span>PIEGA</span><b>'+Math.abs(p[6])+'° '+(p[6]>0?'DX':'SX')+'</b></div>' : '<div><span>DISTANZA</span><b>'+(x<1?Math.round(x*1000)+'m':x.toFixed(2)+'km')+'</b></div>'));
+    pc.classList.add('show');
+    const sub=P.slice(A.i0,A.i1+1); drawGG($('anaGG'), sub.map(q=>q[4]/9.81), sub.map(q=>q[5]/9.81), i-A.i0);
+    $('anaRead').innerHTML='<span>'+(x<1?Math.round(x*1000)+' m':x.toFixed(2)+' km')+'</span><span>t <b>'+fmtLap(p[0]-P[A.i0][0])+'</b></span><span><i style="background:'+COL.B+'"></i><b>'+Math.round(p[3])+'</b> km/h</span>'+(A.cmp?'<span><i style="background:'+COL.A+'"></i>rif. <b>'+Math.round(A.cmp.grid[idxAt(A.cmp.grid.map(z=>z.s/1000),x)].vA)+'</b> km/h</span>':'');
+  }
+  function anaMode(m){ A.mode=m; if(m==='delta') A.chan='d'; vib(8); drawAnaMap(); anaChart(); document.querySelectorAll('#anaModes .chip').forEach(b=>b.classList.toggle('active', b.getAttribute('onclick').includes("'"+m+"'"))); if(A.cur!=null) anaCursor(A.cur); }
+  function anaChan(c){ A.chan=c; document.querySelectorAll('#anaChan button').forEach(b=>b.classList.toggle('active', b.getAttribute('onclick').includes("'"+c+"'"))); anaChart(); vib(6); }
+  function anaLap(n){ A.lap=n; A.cur=null; if(n!=null && A.mode!=='delta') A.mode='delta', A.chan='d'; $('anaPt').classList.remove('show'); renderAna(); fitAna(); vib(10); }
+  function anaSplit(j){ const r=A.sp.rows[j], st=maps.ana, P=A.trip.pts; document.querySelectorAll('.split-row').forEach((e,k)=>e.classList.toggle('cur',k===j));
+    if(A.hl) st.lg.removeLayer(A.hl); const ll=P.slice(r.i0,r.i1+1).map(p=>[p[1],p[2]]); A.hl=L.polyline(ll,{color:'#fff', weight:10, opacity:.55, interactive:false}).addTo(st.lg);
+    st.m.fitBounds(L.latLngBounds(ll),{padding:[50,50], maxZoom:17}); document.querySelector('#ana .ov-body').scrollTo({top:0, behavior:'smooth'}); }
+  function anaMenu(){ const t=A.trip; pick(t.nome, fmtDate(t.data), [
+    {t:'Rinomina', ico:'<b>Aa</b>', fn:()=>{ const n=prompt('Nome del tragitto:', t.nome); if(n && n.trim()){ t.nome=n.trim().slice(0,50); saveTrips(); $('anaTitle').textContent=t.nome; renderAll(); } }},
+    {t:'Confronta con…', s:'Scegli un altro tragitto', ico:ICO('map'), fn:()=>pick('Confronta con','', DB.trips.filter(x=>x.id!==t.id).slice(0,40).map(x=>({t:x.nome, s:fmtDate(x.data)+' · '+x.st.km.toFixed(1)+' km'+(x.bestLap?' · '+fmtLap(x.bestLap):''), shape:shapeSVG(tripPath(x)), fn:()=>{ closeOv('ana'); openCompare(x.id,t.id); }})))},
+    {t:'Esporta GPX', s:'File per altre app di telemetria', ico:ICO('gps'), fn:()=>exportGPX(t)},
+    {t:'Elimina tragitto', s:'Non si può annullare', ico:'<b style="color:var(--danger)">✕</b>', fn:()=>{ if(!confirm('Eliminare "'+t.nome+'"?')) return; DB.trips=DB.trips.filter(x=>x!==t); if(t.trackId) updRecords(trackById(t.trackId)); saveTrips(); closeOv('ana'); renderAll(); toast('Tragitto eliminato'); }}]); }
+  function exportGPX(t){
+    const t0=new Date(t.data).getTime();
+    const x='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="QuickShifter" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>'+esc(t.nome)+'</name><trkseg>\n'+
+      t.pts.map(p=>'<trkpt lat="'+p[1]+'" lon="'+p[2]+'"><time>'+new Date(t0+p[0]).toISOString()+'</time><extensions><speed>'+(p[3]/3.6).toFixed(2)+'</speed></extensions></trkpt>').join('\n')+'\n</trkseg></trk></gpx>';
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([x],{type:'application/gpx+xml'})); a.download=(t.nome.replace(/[^\w\- ]+/g,'').trim()||'tragitto')+'.gpx'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+  }
+
+  /* ===================== CONFRONTO ===================== */
+  const K={a:null,b:null,la:null,lb:null,type:null,grid:null,chart:null,dchart:null,me:null,meA:null};
+  function openCompare(ida, idb){ K.a=tripById(ida); K.b=tripById(idb); K.la=K.lb=null; if(!K.a||!K.b) return;
+    showOv('cmp'); setTimeout(()=>{ mkMap('cmp','cmpMap','auto', e=>cmpMapClick(e)); renderCmp(); setTimeout(()=>{ maps.cmp.m.invalidateSize(); fitCmp(); },520); },40); }
+  const bestLapOf=t=>validLaps(t).reduce((a,b)=>!a||b.ms<a.ms?b:a,null);
+  function routeOverlap(a,b){
+    const path=TC.simplify(tripPath(a),2); if(path.length<2) return null;
+    const ln=TC.line(path,false), tA=TC.trace(a.pts,0,a.pts.length,a.pts[0][0],ln,{maxD:35}), tB=TC.trace(b.pts,0,b.pts.length,b.pts[0][0],ln,{maxD:35});
+    if(tA.length<5||tB.length<5) return null;
+    const block=tr=>{ let best=[0,0], s=0; for(let i=1;i<=tr.length;i++){ if(i===tr.length || tr[i][0]-tr[i-1][0]>250){ if(tr[i-1][0]-tr[s][0] > tr[best[1]][0]-tr[best[0]][0]) best=[s,i-1]; s=i; } } return [tr[best[0]][0], tr[best[1]][0]]; };
+    const bA=block(tA), bB=block(tB), s0=Math.max(bA[0],bB[0]), s1=Math.min(bA[1],bB[1]);
+    if(s1-s0<300 || s1-s0<0.2*Math.min(a.st.km,b.st.km)*1000) return null;
+    return {grid:TC.compare(tA,tB,s0,s1), s0, s1, L:s1-s0};
+  }
+  function renderCmp(){
+    const a=K.a, b=K.b; K.type='stats'; K.grid=null; let info=null;
+    if(a.trackId && a.trackId===b.trackId && !!a.rev===!!b.rev && validLaps(a).length && validLaps(b).length){
+      const track=trackById(a.trackId), g=TC.geom(track,a.rev);
+      const la= K.la!=null? a.laps.find(l=>l.n===K.la) : bestLapOf(a), lb= K.lb!=null? b.laps.find(l=>l.n===K.lb) : bestLapOf(b);
+      K.la=la.n; K.lb=lb.n; K.type='giri';
+      K.grid=TC.compare(TC.trace(a.pts,la.i0,la.i1,la.t0,g.ln,{lap:true,ms:la.ms}), TC.trace(b.pts,lb.i0,lb.i1,lb.t0,g.ln,{lap:true,ms:lb.ms}), 0, g.ln.L);
+      info={track, la, lb, L:g.ln.L};
+    } else { const ov=routeOverlap(a,b); if(ov){ K.type='percorso'; K.grid=ov.grid; info=ov; } }
+    $('cmpSub').textContent= K.type==='giri' ? 'Miglior giro · '+info.track.nome : K.type==='percorso' ? 'Tratto in comune · '+(info.L/1000).toFixed(2)+' km' : 'Percorsi diversi · statistiche';
+    const lapSel=(t,cur,side)=>'<select onchange="Tele.cmpLap(\''+side+'\',+this.value)">'+validLaps(t).map(l=>'<option value="'+l.n+'"'+(l.n===cur?' selected':'')+'>Giro '+l.n+' · '+fmtLap(l.ms)+'</option>').join('')+'</select>';
+    let h='<div class="cmp-names pop-in" style="--i:0"><div class="cmp-name"><small><i style="background:'+COL.A+'"></i>RIFERIMENTO</small><b>'+esc(a.nome)+'</b><small style="letter-spacing:0;font-weight:600">'+fmtDate(a.data)+'</small>'+(K.type==='giri'?lapSel(a,K.la,'a'):'')+'</div>'+
+      '<button class="cmp-swap" onclick="Tele.cmpSwap()" aria-label="Scambia">⇄</button>'+
+      '<div class="cmp-name"><small><i style="background:'+COL.B+'"></i>CONFRONTO</small><b>'+esc(b.nome)+'</b><small style="letter-spacing:0;font-weight:600">'+fmtDate(b.data)+'</small>'+(K.type==='giri'?lapSel(b,K.lb,'b'):'')+'</div></div>';
+    if(K.grid){ const g=K.grid, tot=g[g.length-1].d, c=dCls(tot), hc=c==='p'?COL.pur:c==='r'?COL.red:COL.ok;
+      h+='<div class="cmp-hero pop-in" style="--i:1; --hc:'+hc+'"><div class="big">'+fmtD(tot)+'</div><p>'+esc(b.nome)+' è '+(c==='g'?'praticamente pari':(c==='p'?'più veloce':'più lento')+' di '+Math.abs(tot/1000).toFixed(2)+' s')+(K.type==='giri'?' sul giro':' sul tratto in comune')+'</p>'+
+        '<div class="lt"><div><span>RIFERIMENTO</span><b style="color:'+COL.A+'">'+fmtLap(g[g.length-1].tA)+'</b></div><div><span>CONFRONTO</span><b style="color:'+COL.B+'">'+fmtLap(g[g.length-1].tB)+'</b></div></div></div>';
+      h+='<div class="card pop-in" style="--i:2"><div class="card-head"><b>Dove guadagni e dove perdi</b><small>dal punto di vista del confronto</small></div>'+microHTML(g)+sectorsHTML(g, K.type==='giri'?info.lb.sectors:null, K.type==='giri'?info.la.sectors:null, K.type==='giri'?info.L:null)+legendMini()+'</div>';
+      h+='<div class="card pop-in" style="--i:3"><div class="card-head"><b>Velocità</b><small>a parità di posizione</small></div><canvas class="chart" id="cmpChart"></canvas><div class="chart-read" id="cmpRead"><span><i style="background:'+COL.A+'"></i>riferimento</span><span><i style="background:'+COL.B+'"></i>confronto</span></div></div>';
+      h+='<div class="card pop-in" style="--i:4"><div class="card-head"><b>Delta tempo</b><small>sotto lo zero = confronto più veloce</small></div><canvas class="chart" id="cmpDelta"></canvas></div>';
+    } else {
+      const dv=b.st.movAvg-a.st.movAvg, c=dv>1?'p':dv<-1?'r':'g', hc=c==='p'?COL.pur:c==='r'?COL.red:COL.ok;
+      h+='<div class="cmp-hero pop-in" style="--i:1; --hc:'+hc+'"><div class="big">'+(dv>=0?'+':'−')+Math.abs(dv).toFixed(1)+'</div><p>km/h di media in movimento rispetto al riferimento</p></div>';
+      h+='<p class="cmp-note pop-in" style="--i:2">I due tragitti non passano sulle stesse strade, quindi non si può fare un confronto punto per punto: ecco le statistiche a confronto.</p>';
+    }
+    const rows=[['Distanza',a.st.km,b.st.km,v=>v.toFixed(2)+' km',0],['Durata',a.st.dur,b.st.dur,fmtDur,0],['Media totale',a.st.avg,b.st.avg,v=>Math.round(v)+' km/h',1],['Media in moto',a.st.movAvg,b.st.movAvg,v=>Math.round(v)+' km/h',1],['Vel. max',a.st.vmax,b.st.vmax,v=>Math.round(v)+' km/h',1],['G laterale',a.st.gLat,b.st.gLat,v=>v.toFixed(2)+' g',1],['Frenata max',a.st.gBrk,b.st.gBrk,v=>v.toFixed(2)+' g',1],['Accel max',a.st.gAcc,b.st.gAcc,v=>v.toFixed(2)+' g',1]];
+    if(a.st.lean>1||b.st.lean>1) rows.push(['Piega max',a.st.lean,b.st.lean,v=>Math.round(v)+'°',1]);
+    if(a.bestLap&&b.bestLap) rows.unshift(['Miglior giro',a.bestLap,b.bestLap,fmtLap,-1]);
+    h+='<div class="card pop-in" style="--i:5"><div class="card-head"><b>Statistiche</b><small>barre in proporzione</small></div>'+rows.map(r=>{ const m=Math.max(r[1],r[2])||1, wa= r[4]===0?0:(r[1]>r[2]?(r[4]>0?'win':'lose'):r[1]<r[2]?(r[4]>0?'lose':'win'):''), wb= r[4]===0?0:(wa==='win'?'lose':wa==='lose'?'win':'');
+      return '<div class="vs-row"><div class="v a '+(wa||'')+'">'+r[3](r[1])+'<i style="width:'+(r[1]/m*100).toFixed(0)+'%"></i></div><div class="lab">'+r[0]+'</div><div class="v b '+(wb||'')+'">'+r[3](r[2])+'<i style="width:'+(r[2]/m*100).toFixed(0)+'%"></i></div></div>'; }).join('')+'</div>';
+    $('cmpBody').innerHTML=h; $('cmpBody').scrollTop=0;
+    if(K.grid){ const g=K.grid, x=g.map(q=>(q.s-g[0].s)/1000), vm=Math.max(40,...g.map(q=>Math.max(q.vA,q.vB))), dm=Math.max(0.2,...g.map(q=>Math.abs(q.d/1000))), marks= K.type==='giri'?[{x:info.L/3000,l:'S2'},{x:info.L/1500,l:'S3'}]:[];
+      const xf=v=>(v<1? Math.round(v*1000)+'m' : v.toFixed(v<10?1:0)+'km'), scrub=xv=>cmpCursor(idxAt(x,xv),xv);
+      K.chart=new TChart($('cmpChart'),{onScrub:scrub}); K.chart.set({x, x0:0, x1:x[x.length-1]||1, xf, y0:0, y1:Math.ceil(vm/20)*20, yf:v=>v, marks, series:[{y:g.map(q=>q.vA), color:COL.A, w:2},{y:g.map(q=>q.vB), color:COL.B, w:2}]});
+      K.dchart=new TChart($('cmpDelta'),{onScrub:scrub}); K.dchart.set({x, x0:0, x1:x[x.length-1]||1, xf, y0:-Math.ceil(dm*10)/10, y1:Math.ceil(dm*10)/10, yf:v=>(v>0?'+':'')+v.toFixed(1), marks, series:[{y:g.map(q=>q.d/1000), color:cssv('--text'), w:2, posneg:true}]});
+      K.x=x; }
+    drawCmpMap();
+  }
+  function drawCmpMap(){ const st=maps.cmp; st.lg.clearLayers(); let leg='';
+    if(K.type==='giri'){ drawTrackOn(st.lg, trackById(K.a.trackId), {rev:K.a.rev}); }
+    if(K.grid){ const g=K.grid; L.polyline(g.map(q=>[q.laA,q.loA]),{color:COL.A, weight:3, opacity:.7, interactive:false}).addTo(st.lg);
+      colored(st.lg, g.map(q=>[q.la,q.lo]), perfCols(g), 6);
+      leg='<span><i style="background:'+COL.pur+'"></i>meglio</span><span><i style="background:'+COL.ok+'"></i>simile</span><span><i style="background:'+COL.red+'"></i>peggio</span><span><i style="background:'+COL.A+'"></i>riferimento</span>'; }
+    else { L.polyline(tripPath(K.a),{color:COL.A, weight:4, opacity:.9, interactive:false}).addTo(st.lg); L.polyline(tripPath(K.b),{color:COL.B, weight:4, opacity:.9, interactive:false}).addTo(st.lg);
+      leg='<span><i style="background:'+COL.A+'"></i>'+esc(K.a.nome)+'</span><span><i style="background:'+COL.B+'"></i>'+esc(K.b.nome)+'</span>'; }
+    K.me=L.circleMarker([0,0],{radius:9,color:'#fff',weight:3,fillColor:COL.B,fillOpacity:1,interactive:false}); K.meA=L.circleMarker([0,0],{radius:6,color:'#fff',weight:2,fillColor:COL.A,fillOpacity:1,interactive:false});
+    $('cmpLegend').innerHTML=leg; }
+  function fitCmp(){ const st=maps.cmp; if(!st) return; const ll= K.grid? K.grid.map(q=>[q.la,q.lo]) : tripPath(K.a).concat(tripPath(K.b)); if(ll.length>1) st.m.fitBounds(L.latLngBounds(ll),{padding:[40,40]}); }
+  function cmpCursor(i, xv){ if(!K.grid) return; const q=K.grid[i]; if(!q) return; const st=maps.cmp;
+    K.me.setLatLng([q.la,q.lo]); K.meA.setLatLng([q.laA,q.loA]); if(!st.lg.hasLayer(K.me)){ K.meA.addTo(st.lg); K.me.addTo(st.lg); }
+    const x=xv!=null?xv:K.x[i]; K.chart.cursor(x); K.dchart.cursor(x);
+    const pc=$('cmpPt'); pc.innerHTML='<button class="x" onclick="this.parentNode.classList.remove(\'show\')">✕</button><div><span>POSIZIONE</span><b>'+(K.x[i]<1?Math.round(K.x[i]*1000)+'m':K.x[i].toFixed(2)+'km')+'</b></div><div><span>RIF.</span><b style="color:'+COL.A+'">'+Math.round(q.vA)+'</b></div><div><span>CONFR.</span><b style="color:'+COL.B+'">'+Math.round(q.vB)+'</b></div><div><span>DELTA</span><b style="color:'+(q.d<-50?COL.pur:q.d>50?COL.red:COL.ok)+'">'+fmtD(q.d)+'</b></div>';
+    pc.classList.add('show'); }
+  function cmpMapClick(e){ if(!K.grid) return; const st=maps.cmp, c=st.m.latLngToContainerPoint(e.latlng); let bi=-1, bd=40;
+    K.grid.forEach((q,i)=>{ const p=st.m.latLngToContainerPoint([q.la,q.lo]), d=Math.hypot(p.x-c.x,p.y-c.y); if(d<bd){bd=d;bi=i;} }); if(bi>=0) cmpCursor(bi); }
+  function cmpSwap(){ [K.a,K.b]=[K.b,K.a]; [K.la,K.lb]=[K.lb,K.la]; $('cmpPt').classList.remove('show'); renderCmp(); vib(10); }
+  function cmpLap(side,n){ if(side==='a') K.la=n; else K.lb=n; $('cmpPt').classList.remove('show'); renderCmp(); }
+
+  /* ===================== DETTAGLIO PISTA ===================== */
+  let TK=null;
+  function openTrack(id){ const t=trackById(id); if(!t) return; TK=t; renderTrack(); showOv('trk'); setTimeout(()=>{ const st=mkMap('trk','trkMap','sat'); st.lg.clearLayers(); drawTrackOn(st.lg,t,{color:'#ff6b1a', op:.95, dash:null, w:4}); st.m.invalidateSize(); st.m.fitBounds(L.polyline(t.path).getBounds(),{padding:[24,24]}); },560); }
+  function renderTrack(){
+    const t=TK, L0=TC.line(t.path,true).L, b=bestOf(t), dir=b&&t.best.rv===b?'rv':'fw', sb=t.sb?t.sb[dir]:[null,null,null], ideal= sb&&sb.every(v=>v!=null)? sb.reduce((x,y)=>x+y,0):null;
+    $('trkTitle').textContent=t.nome; $('trkSub').textContent=(L0/1000).toFixed(2)+' km · '+(t.fonte==='gps'?'rilevata col GPS':t.fonte==='demo'?'pista demo':'disegnata');
+    const laps=[]; DB.trips.forEach(tr=>{ if(tr.trackId===t.id) validLaps(tr).forEach(l=>laps.push({tr,l})); }); laps.sort((x,y)=>x.l.ms-y.l.ms);
+    $('trkBody').innerHTML=
+      '<div class="trk-hero pop-in" style="--i:0"><div class="big-shape">'+shapeSVG(t.path,{closed:true, sf:true, sectors:true, pad:8, sfr:3.6})+'</div><div class="sec-leg"><span><i style="background:#ff6b1a"></i>S1</span><span><i style="background:#4fc3ff"></i>S2</span><span><i style="background:#b06bff"></i>S3</span><span>▣ traguardo</span></div></div>'+
+      '<div class="kpis pop-in" style="--i:1"><div class="kpi pu"><span>Record</span><b>'+(b?fmtLap(b.ms):'—')+'</b></div><div class="kpi"><span>Giro ideale</span><b>'+(ideal?fmtLap(ideal):'—')+'</b></div><div class="kpi"><span>Giri</span><b>'+(t.nLaps||0)+'<small>in '+(t.nSess||0)+' sess.</small></b></div>'+
+      [0,1,2].map(k=>'<div class="kpi"><span>Miglior S'+(k+1)+'</span><b>'+(sb&&sb[k]!=null?fmtSec(sb[k]):'—')+'</b></div>').join('')+'</div>'+
+      '<div class="btn-row pop-in" style="--i:2"><button class="btn btn-primary" onclick="Tele.useTrack()">Usa in Live</button><button class="btn btn-ghost" onclick="Tele.editTrack()">Modifica</button></div>'+
+      '<div class="trk-map pop-in" style="--i:3"><div id="trkMap"></div><button class="map-btn" onclick="Tele.cycleLayer(\'trk\')"><svg><use href="#i-map"/></svg></button></div>'+
+      '<div class="card pop-in" style="--i:4"><div class="card-head"><b>Classifica giri</b><small>tocca per l\'analisi</small></div>'+
+        (laps.length? laps.slice(0,15).map((x,i)=>'<div class="lb-row" onclick="Tele.closeOv(\'trk\'); Tele.openTrip(\''+x.tr.id+'\','+x.l.n+')"><span class="pos">'+(i+1)+'</span><span class="who">'+esc(x.tr.nome)+'<span>'+fmtDate(x.tr.data)+' · giro '+x.l.n+(x.tr.rev?' · inverso':'')+'</span></span><span class="dl '+(i?'r':'p')+'">'+(i?fmtD(x.l.ms-laps[0].l.ms):'')+'</span><span class="tm">'+fmtLap(x.l.ms)+'</span></div>').join('') : '<div class="empty-state">Ancora nessun giro: registra in modalità Pista.</div>')+'</div>'+
+      '<button class="btn btn-danger pop-in" style="--i:5" onclick="Tele.deleteTrack()">Elimina pista</button>';
+    if(maps.trk){ maps.trk.m.remove(); delete maps.trk; }
+  }
+  function useTrack(){ S.trackSel=TK.id; if(!S.rec){ S.kind='pista'; kindUI(); } closeOv('trk'); tab('live'); trackPickUI(); setTimeout(()=>{ liveTrackLayer(); if(maps.live && !S.last) maps.live.m.fitBounds(L.polyline(TK.path).getBounds(),{padding:[30,30]}); },200); toast('Pista selezionata: '+TK.nome,'success'); }
+  function editTrack(){ closeOv('trk'); openEditor(TK); }
+  async function deleteTrack(){ if(!confirm('Eliminare la pista "'+TK.nome+'"? I tragitti restano, ma perdono i tempi sul giro.')) return;
+    DB.tracks=DB.tracks.filter(x=>x!==TK); if(S.trackSel===TK.id) S.trackSel=null; reanalyzeAll(); await saveTracks(); await saveTrips(); closeOv('trk'); renderAll(); toast('Pista eliminata'); }
+
+  /* ===================== EDITOR PISTA ===================== */
+  const E={pts:[], hist:[], tool:'points', track:null, fonte:'disegno', sel:-1, stroke:null, tmp:null, gateW:40};
+  const HINTS={points:'Tocca la mappa per aggiungere curve · vicino a un tratto lo spezza', draw:'Trascina il dito per disegnare il tracciato', move:'Trascina i punti · tocca un punto per selezionarlo', sf:'Tocca il tracciato dove vuoi il traguardo'};
+  function openEditor(track, path, fonte){
+    closePick(); E.track=track||null; E.pts=(track?track.path:(path||[])).map(p=>p.slice()); E.hist=[]; E.fonte=track?track.fonte:(fonte||'disegno'); E.sel=-1; E.gateW=track&&track.gateW||40;
+    $('edGate').value=String(E.gateW); $('edName').value= track? track.nome : (fonte==='gps'?'Pista rilevata ':'Pista ')+(DB.tracks.length+1);
+    showOv('ed');
+    setTimeout(()=>{ const first=!maps.ed; const st=mkMap('ed','edMap','sat', e=>edClick(e)); if(first){ edPointer(st); st.m.on('zoomend',()=>{ if(E.tool==='move') edRender(); }); } st.m.invalidateSize();
+      if(E.pts.length>1) st.m.fitBounds(L.latLngBounds(E.pts),{padding:[50,50]}); else if(S.last) st.m.setView([S.last.lat,S.last.lon],17); else if(isDemo) st.m.setView(Sim.path()[0],16); else edLocate(true);
+      edTool(E.pts.length>2?'move':'points'); },120);
+  }
+  function closeEditor(){ if(E.hist.length && !confirm('Uscire senza salvare le modifiche?')) return; closeOv('ed'); }
+  const pushH=()=>{ E.hist.push(JSON.stringify(E.pts)); if(E.hist.length>80) E.hist.shift(); };
+  function edTool(t){ E.tool=t; E.sel=-1; const st=maps.ed; if(!st) return;
+    document.querySelectorAll('#edTools button').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));
+    const ct=st.m.getContainer(); const draw=t==='draw'; ct.classList.toggle('drawing',draw);
+    if(draw){ st.m.dragging.disable(); st.m.touchZoom.disable(); st.m.doubleClickZoom.disable(); } else { st.m.dragging.enable(); st.m.touchZoom.enable(); st.m.doubleClickZoom.enable(); }
+    $('edHint').textContent=HINTS[t]; edRender(); vib(6); }
+  function edPointer(st){ const ct=st.m.getContainer();
+    ct.addEventListener('pointerdown',e=>{ if(E.tool!=='draw' || e.target.closest('.ed-search')) return; e.preventDefault(); e.stopPropagation(); E.stroke=[st.m.mouseEventToLatLng(e)]; try{ ct.setPointerCapture(e.pointerId);}catch(_){} E.tmp=L.polyline(E.stroke,{color:'#ffe2a8', weight:4, dashArray:'2 6', interactive:false}).addTo(st.m); },true);
+    ct.addEventListener('pointermove',e=>{ if(!E.stroke) return; const ll=st.m.mouseEventToLatLng(e), a=st.m.latLngToContainerPoint(E.stroke[E.stroke.length-1]), b=st.m.latLngToContainerPoint(ll); if(Math.hypot(a.x-b.x,a.y-b.y)>5){ E.stroke.push(ll); E.tmp.setLatLngs(E.stroke); } },true);
+    const end=()=>{ if(!E.stroke) return; const s=E.stroke.map(l=>[l.lat,l.lng]); E.stroke=null; st.m.removeLayer(E.tmp); E.tmp=null; if(s.length<2) return;
+      const mpp=40075016*Math.cos(s[0][0]*Math.PI/180)/Math.pow(2,st.m.getZoom()+8); const simp=TC.simplify(s, Math.max(1,mpp*2));
+      pushH(); E.pts= E.pts.length<3 ? simp : E.pts.concat(simp); edRender(); vib(10); };
+    ct.addEventListener('pointerup',end,true); ct.addEventListener('pointercancel',end,true); }
+  function edClick(e){ const ll=[e.latlng.lat,e.latlng.lng], st=maps.ed;
+    if(E.tool==='points'){ pushH(); if(E.pts.length>=3){ const c=st.m.latLngToContainerPoint(e.latlng), P=E.pts.map(q=>st.m.latLngToContainerPoint(q)); let bi=-1, bd=Infinity;
+        for(let i=0;i<P.length;i++){ const a=P[i], b=P[(i+1)%P.length], dx=b.x-a.x, dy=b.y-a.y, l2=dx*dx+dy*dy||1; let u=((c.x-a.x)*dx+(c.y-a.y)*dy)/l2; u=Math.max(0,Math.min(1,u)); const d=Math.hypot(c.x-a.x-u*dx, c.y-a.y-u*dy); if(d<bd){bd=d;bi=i;} }
+        if(bd<22){ E.pts.splice(bi+1,0,ll); edRender(); vib(6); return; } }
+      E.pts.push(ll); edRender(); vib(6); }
+    else if(E.tool==='sf'){ if(E.pts.length<3) return toast('Disegna prima il tracciato','error'); pushH(); E.pts=TC.rotateTo(E.pts,ll); edRender(); toast('Traguardo impostato','success'); vib(15); }
+    else if(E.tool==='move'){ E.sel=-1; edRender(); } }
+  function edRender(){
+    const st=maps.ed; if(!st) return; st.lg.clearLayers(); const n=E.pts.length;
+    E.pl=null; if(n>=2){ const pl=n>=3? E.pts.concat([E.pts[0]]) : E.pts; E.pl=[L.polyline(pl,{color:'#000', weight:9, opacity:.35, interactive:false}).addTo(st.lg), L.polyline(pl,{color:'#ff6b1a', weight:5, opacity:1, interactive:false}).addTo(st.lg)]; }
+    let Lm=0;
+    if(n>=3){ const tr={path:E.pts, gateW:E.gateW}, g=drawTrackOn(st.lg, tr, {op:0, gates:true}); Lm=g.ln.L;
+      const step=Math.max(40,Lm/14); for(let s=step/2; s<Lm; s+=step){ const p=TC.at(g.ln,s); L.marker(p.ll,{icon:L.divIcon({className:'', html:'<div class="ed-arrow" style="transform:translate(-6px,-6px) rotate('+(p.h*180/Math.PI)+'deg)"></div>', iconSize:[0,0]}), interactive:false}).addTo(st.lg); } }
+    else if(n===2) Lm=TC.hav(E.pts[0],E.pts[1]);
+    if(E.tool==='move' && n){
+      // maniglie solo dove distano almeno 26 px sullo schermo (zooma per vederne di piu')
+      const vis=[]; let lastP=null; E.pts.forEach((p,i)=>{ const q=st.m.latLngToContainerPoint(p); if(!lastP || Math.hypot(q.x-lastP.x,q.y-lastP.y)>=26 || i===E.sel){ vis.push(i); lastP=q; } });
+      if(vis.length>2){ const q0=st.m.latLngToContainerPoint(E.pts[vis[0]]), q1=st.m.latLngToContainerPoint(E.pts[vis[vis.length-1]]); if(Math.hypot(q0.x-q1.x,q0.y-q1.y)<26) vis.pop(); }
+      vis.forEach((i,j)=>{ const m=L.marker(E.pts[i],{draggable:true, icon:L.divIcon({className:'', html:'<div class="ed-h'+(i===E.sel?' sel':'')+'"></div>', iconSize:[0,0]})}).addTo(st.lg);
+        const prev= j>0? vis[j-1] : (n>=3? vis[vis.length-1]-n : i), next= j<vis.length-1? vis[j+1] : (n>=3? vis[0]+n : i); let orig=null;
+        m.on('dragstart',()=>{ pushH(); orig=E.pts.map(p=>p.slice()); });
+        m.on('drag',ev=>{ const l=ev.target.getLatLng(), dl=[l.lat-orig[i][0], l.lng-orig[i][1]];
+          for(let k=prev+1;k<next;k++){ const ix=((k%n)+n)%n, w= k===i?1 : k<i ? (k-prev)/(i-prev) : (next-k)/(next-i); E.pts[ix]=[orig[ix][0]+dl[0]*w, orig[ix][1]+dl[1]*w]; }
+          if(E.pl){ const pl=n>=3? E.pts.concat([E.pts[0]]) : E.pts; E.pl.forEach(x=>x.setLatLngs(pl)); } });
+        m.on('dragend',()=>{ E.sel=i; edRender(); }); m.on('click',()=>{ E.sel=i; edRender(); vib(6); }); }); }
+    else if(E.tool==='points') E.pts.forEach(p=>L.circleMarker(p,{radius:4, color:'#fff', weight:2, fillColor:'#ff6b1a', fillOpacity:1, interactive:false}).addTo(st.lg));
+    $('edInfo').innerHTML='<b>'+(Lm/1000).toFixed(2)+'</b> km<br>'+n+' punti';
+    $('edUndo').disabled=!E.hist.length; $('edDel').disabled=!(E.tool==='move' && E.sel>=0);
+  }
+  function edUndo(){ if(!E.hist.length) return; E.pts=JSON.parse(E.hist.pop()); E.sel=-1; edRender(); vib(8); }
+  function edDeletePoint(){ if(E.sel<0) return; pushH(); E.pts.splice(E.sel,1); E.sel=-1; edRender(); }
+  function edSmooth(){ if(E.pts.length<3) return; pushH(); const sf=E.pts[0]; E.pts=TC.rotateTo(TC.simplify(TC.chaikin(E.pts,true),0.6), sf); edRender(); toast('Tracciato levigato'); }
+  function edReverse(){ if(E.pts.length<3) return; pushH(); E.pts=[E.pts[0]].concat(E.pts.slice(1).reverse()); edRender(); toast('Senso di marcia invertito'); }
+  function edClear(){ if(!E.pts.length) return; pushH(); E.pts=[]; E.sel=-1; edRender(); }
+  function edGate(v){ E.gateW=+v; edRender(); }
+  async function edSearch(){ const q=$('edSearch').value.trim(); if(!q) return; $('edSearch').blur();
+    try{ const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q)); const j=await r.json();
+      if(j&&j[0]){ const bb=j[0].boundingbox; maps.ed.m.fitBounds([[+bb[0],+bb[2]],[+bb[1],+bb[3]]],{maxZoom:17}); } else toast('Nessun risultato','error'); }catch(e){ toast('Ricerca non disponibile offline','error'); } }
+  function edLocate(silent){ if(S.last){ maps.ed.m.setView([S.last.lat,S.last.lon],17); return; } if(!navigator.geolocation){ if(!silent) toast('Posizione non disponibile','error'); return; }
+    navigator.geolocation.getCurrentPosition(p=>maps.ed.m.setView([p.coords.latitude,p.coords.longitude],17), ()=>{ if(!silent) toast('Posizione non disponibile','error'); else maps.ed.m.setView([42.5,12.5],6); }, {enableHighAccuracy:true, timeout:8000}); }
+  async function saveEditor(){
+    if(E.pts.length<4) return toast('Servono almeno 4 punti','error');
+    const Lm=TC.line(E.pts,true).L; if(Lm<200) return toast('Tracciato troppo corto (minimo 200 m)','error');
+    const nome=($('edName').value.trim()||'Pista '+(DB.tracks.length+1)).slice(0,40);
+    if(E.track){ E.track.path=E.pts; E.track.nome=nome; E.track.gateW=E.gateW; }
+    else { const t={id:uid(), nome, path:E.pts, fonte:E.fonte, creata:new Date().toISOString(), gateW:E.gateW}; DB.tracks.unshift(t); E.track=t; }
+    reanalyzeAll(); await saveTracks(); await saveTrips();
+    E.hist=[]; closeOv('ed'); renderAll(); tab('tracks'); goPane('trip');
+    toast('Pista salvata · '+(Lm/1000).toFixed(2)+' km','success'); const id=E.track.id; setTimeout(()=>openTrack(id),350);
+  }
+
+  /* ===================== DEMO ===================== */
+  async function startDemo(){
+    await initP;
+    let dt=DB.tracks.find(t=>t.fonte==='demo');
+    if(!dt){ dt={id:'demo-track', nome:'Circuito Demo', path:Sim.path().map(p=>p.slice()), fonte:'demo', creata:new Date().toISOString(), gateW:40}; DB.tracks.push(dt); await saveTracks(); }
+    if(!DB.trips.some(t=>t.demo)){
+      const now=Date.now(), r1=Sim.session(4,11), r2=Sim.session(3,29);
+      const a=buildTrip(r1,'pista',dt.id,{demo:true, start:now-2*86400000, nome:'Circuito Demo · turno 1'}), b=buildTrip(r2,'pista',dt.id,{demo:true, start:now-86400000, nome:'Circuito Demo · turno 2'});
+      DB.trips.push(b,a); DB.trips.sort((x,y)=>y.data.localeCompare(x.data)); updRecords(dt); await saveTrips();
+    }
+    S.kind='pista'; S.trackSel=dt.id; kindUI(); renderAll();
+    Sim.start();
+  }
+
+  /* ===================== AVVIO ===================== */
+  async function migrate(){
+    if(localStorage.getItem('qsT_migrated')) return; localStorage.setItem('qsT_migrated','1');
+    let old=[]; try{ old=JSON.parse(localStorage.getItem('qs_trips')||'[]'); }catch(e){}
+    for(const o of old){ if(!o.punti || o.punti.length<3 || !Array.isArray(o.punti[0])) continue;
+      let t=0; const raw=[]; o.punti.forEach((p,i)=>{ if(i){ const q=o.punti[i-1], d=TC.hav([q[0],q[1]],[p[0],p[1]]), v=Math.max(3,((p[2]||0)+(q[2]||0))/2)/3.6; t+=Math.min(30000,d/v*1000); } raw.push([t,p[0],p[1],p[2]!=null?p[2]:-1,0,p[4]||0,p[5]||0]); });
+      const sc= o.durataSec && t>0 ? o.durataSec*1000/t : 1; raw.forEach(r=>r[0]=Math.round(r[0]*sc));
+      try{ const tr=buildTrip(raw,'strada',null,{start:new Date(o.data).getTime()}); DB.trips.push(tr); }catch(e){} }
+    if(DB.trips.length){ DB.trips.sort((x,y)=>y.data.localeCompare(x.data)); await saveTrips(); }
+  }
+  const initP=(async()=>{
+    await Store.open(); try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+    DB.tracks=(await Store.get('tracks'))||[]; DB.trips=(await Store.get('trips'))||[];
+    await migrate(); updAll(); renderAll();
+  })();
+
+  window.toggleRecording=toggleRec; window.toggleDashMap=toggleDashMap;
+  return {onGeo, onFix, checkResume, onPane, tab, setKind, pickTrack, toggleFollow, finishRilievo, newTrack, tripClick, toggleSelect, compareSelected, openTrip, openLastTrip, openTrack, openCompare, closeOv, cycleLayer,
+    anaMode, anaChan, anaLap, anaSplit, anaMenu, cmpSwap, cmpLap, useTrack, editTrack, deleteTrack, closePick, _pick,
+    edTool, edUndo, edDeletePoint, edSmooth, edReverse, edClear, edGate, edSearch, edLocate, saveEditor, closeEditor, startDemo,
+    _S:S, _DB:DB, _ready:initP};
+})();
 
 </script>
 <script>
@@ -2081,7 +2963,7 @@ window.qsUi = (function(){
   $('intro').addEventListener('click', skipIntro);
 
   /* ---------------- Navigazione ---------------- */
-  const titles = {home:'', shifter:'Cambio', trip:'Percorsi', more:'Altro'};
+  const titles = {home:'', shifter:'Cambio', trip:'Telemetria', more:'Altro'};
   function moveIndicator(){
     const act = document.querySelector('.nav-btn.active'), ind = $('navIndicator');
     if(!act || !ind) return;
@@ -2312,17 +3194,7 @@ window.qsUi = (function(){
   function demoExtra(){
     smistaPacchetto({lock:false, qs:true, aud:true, pop:1, cut:75, pd1:40, pd2:40, gap:180, rpmSoglia:2500, imu:true, antifurtoMov:true});
     smistaPacchetto({contatore:0});
-    let n=0, r=4500, t=0;
-    setInterval(()=>{ t+=0.15; smistaPacchetto({roll:Math.round(Math.sin(t*0.7)*42), pitch:Math.round(Math.max(0,Math.sin(t*0.31))*12-2), rollMax:42, pitchMax:10}); }, 150);
-    setInterval(()=>{
-      r += 260 + Math.random()*120;
-      if(r > 11300){
-        r = 7200; n++;
-        const c=+$('cutSlider').value;
-        smistaPacchetto({contatore:n, cutTime: popState ? c+(+$('pd1Slider').value)+(+$('pd2Slider').value) : c});
-      }
-      smistaPacchetto({rpm: Math.round(r)});
-    }, 200);
+    // giri, velocita', piega e cambiate arrivano dal simulatore GPS (Sim) in sincronia
   }
 
   bikeName(); refreshSliders();
