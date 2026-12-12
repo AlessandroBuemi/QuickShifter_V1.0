@@ -825,6 +825,15 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
 
 .track-card .tk-best{color:var(--pur);} .dm-lbl{color:#0a0a0c;}
 
+/* Traiettorie */
+.map-chips.c2{top:52px; right:10px;}
+.map-chips.c2 .chip{padding:5px 10px; font-size:11.5px;}
+.map-chips .chip small{font-size:10px; opacity:.75; font-weight:700;}
+.legend .lg-t{cursor:pointer; padding:2px 4px; border-radius:6px; transition:opacity .2s;}
+.legend .lg-t.off{opacity:.35; text-decoration:line-through;}
+.legend{pointer-events:auto;}
+.ov-map{flex-basis:46svh;}
+
 </style>
 </head>
 <body>
@@ -1280,6 +1289,7 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
   <div class="ov-map">
     <div id="anaMap" class="lmap"></div>
     <div class="map-chips" id="anaModes"></div>
+    <div class="map-chips c2" id="anaCorners"></div>
     <button class="map-btn" onclick="Tele.cycleLayer('ana')" aria-label="Cambia mappa"><svg><use href="#i-map"/></svg></button>
     <div class="legend" id="anaLegend"></div>
     <div class="pt-card" id="anaPt"></div>
@@ -1295,6 +1305,8 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
   </div>
   <div class="ov-map">
     <div id="cmpMap" class="lmap"></div>
+    <div class="map-chips" id="cmpModes"></div>
+    <div class="map-chips c2" id="cmpCorners"></div>
     <button class="map-btn" onclick="Tele.cycleLayer('cmp')" aria-label="Cambia mappa"><svg><use href="#i-map"/></svg></button>
     <div class="legend" id="cmpLegend"></div>
     <div class="pt-card" id="cmpPt"></div>
@@ -2115,6 +2127,17 @@ const TC=(()=>{
       out.push([r[0],r[1],r[2],r[3],r[4],r[5],r[6],0]); }
     return out;
   }
+  // Curve del tracciato: dove la direzione ruota (curvatura > 1/220 m) per almeno ~20°, numerate in ordine
+  function corners(ln){
+    const ds=5, n=Math.floor(ln.L/ds); if(n<12) return [];
+    const h=[]; for(let i=0;i<=n;i++) h.push(at(ln,i*ds).h);
+    const k=h.map((_,i)=>{ const a=Math.max(0,i-2), b=Math.min(n,i+2); let d=h[b]-h[a]; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; return d/(ds*Math.max(1,b-a)); });
+    const TH=1/220, raw=[]; let i=0;
+    while(i<=n){ if(Math.abs(k[i])>TH){ const sg=Math.sign(k[i]); let j=i, tot=0, ap=i, km=0; while(j<=n && Math.abs(k[j])>TH*.6 && Math.sign(k[j])===sg){ tot+=k[j]*ds; if(Math.abs(k[j])>km){ km=Math.abs(k[j]); ap=j; } j++; }
+        raw.push({s0:i*ds, s1:(j-1)*ds, sa:ap*ds, sg, tot}); i=j; } else i++; }
+    const m=[]; for(const c of raw){ const p=m[m.length-1]; if(p && p.sg===c.sg && c.s0-p.s1<25){ p.s1=c.s1; p.tot+=c.tot; if(Math.abs(c.tot)>Math.abs(p.tot-c.tot)) p.sa=c.sa; } else m.push({...c}); }
+    return m.filter(c=>Math.abs(c.tot)>0.35).map((c,j)=>({n:j+1, s0:c.s0, s1:c.s1, sa:c.sa, dir:c.sg>0?'dx':'sx', ang:Math.round(Math.abs(c.tot)*180/Math.PI)}));
+  }
   function stats(pts, i0=0, i1=pts.length-1){
     let m=0, mov=0, vmax=0, axM=0, axm=0, ayM=0, lean=0, gM=0, vsum=0;
     for(let i=i0;i<=i1;i++){ const p=pts[i];
@@ -2133,7 +2156,7 @@ const TC=(()=>{
       if(acc>=target || i===n-1){ const st=stats(pts,i0,i); out.push({i0,i1:i, from:target-step, to:Math.min(acc,target), avg:st.avg, vmax:st.vmax, gLat:st.gLat, gBrk:st.gBrk}); i0=i; target+=step; } }
     return {step, rows:out};
   }
-  return {fillGaps,hav,P,bearing,angDiff,line,project,at,gate,gateEnds,cross,geom,simplify,chaikin,rotateTo,bbox,bboxHit,detectLaps,trace,refAt,compare,process,stats,splits,MIN_LAP};
+  return {corners,fillGaps,hav,P,bearing,angDiff,line,project,at,gate,gateEnds,cross,geom,simplify,chaikin,rotateTo,bbox,bboxHit,detectLaps,trace,refAt,compare,process,stats,splits,MIN_LAP};
 })();
 
 /* ---------------- Filtro GPS (Kalman a velocita' costante) ----------------
@@ -2202,12 +2225,15 @@ const Sim=(()=>{
   }
   const pAt=(arr,s)=>{ const L=ln.L; s=((s%L)+L)%L; const x=s/prof.ds, i=Math.floor(x)%prof.n, f=x-Math.floor(x); return arr[i]+(arr[(i+1)%prof.n]-arr[i])*f; };
   const facs=()=>Array.from({length:8},()=>0.955+rnd()*0.075);
-  function state(s){ return {s, fac:facs(), li:Math.floor(s/ln.L), gear:1, cnt:0, roll:0, v:0}; }
+  // ogni giro prende una linea un po' diversa (scostamento laterale di qualche metro), come succede davvero
+  const lines=()=>[(rnd()-.5)*5, rnd()*6.28, (rnd()-.5)*3, rnd()*6.28];
+  function state(s){ return {s, fac:facs(), ofs:lines(), li:Math.floor(s/ln.L), gear:1, cnt:0, roll:0, v:0}; }
   function facAt(st,s){ const u=((s%ln.L)+ln.L)%ln.L/ln.L*8, i=Math.floor(u), f=u-i, a=st.fac[i%8], b=st.fac[(i+1)%8]; return a+(b-a)*f*f*(3-2*f); }
   function step(st, dt){
     const v=pAt(prof.v,st.s)*facAt(st,st.s); st.v=v; st.s+=v*dt;
-    const li=Math.floor(st.s/ln.L); if(li!==st.li){ st.li=li; st.fac=facs(); }
-    const p=TC.at(ln,st.s), ll=ln.pr.from(p.xy[0]+(rnd()-.5)*1.4, p.xy[1]+(rnd()-.5)*1.4);
+    const li=Math.floor(st.s/ln.L); if(li!==st.li){ st.li=li; st.fac=facs(); st.ofs=lines(); }
+    const u=((st.s%ln.L)+ln.L)%ln.L/ln.L, o=st.ofs, off=Math.sin(Math.PI*u)*(o[0]*Math.sin(6*Math.PI*u+o[1])+o[2]*Math.sin(14*Math.PI*u+o[3]));
+    const p=TC.at(ln,st.s), ll=ln.pr.from(p.xy[0]+Math.cos(p.h)*off+(rnd()-.5)*1.0, p.xy[1]-Math.sin(p.h)*off+(rnd()-.5)*1.0);
     st.roll=Math.atan(v*v*pAt(prof.k,st.s)/9.81)*180/Math.PI;
     return {lat:ll[0], lon:ll[1], v:Math.max(0,v*3.6+(rnd()-.5)*.6), roll:st.roll};
   }
@@ -2360,23 +2386,38 @@ window.Tele=(()=>{
   const maps={};
   const SAT='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   function baseFor(kind){
-    if(kind==='sat') return L.tileLayer(SAT,{maxZoom:21, maxNativeZoom:19, attribution:'Tiles © Esri'});
+    if(kind==='sat') return L.tileLayer(SAT,{maxZoom:22, maxNativeZoom:19, attribution:'Tiles © Esri'});
     const light= kind==='dark' ? false : isLight();
-    return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:21, maxNativeZoom:19, className: light?'':'tiles-dark', attribution:'© OpenStreetMap'});
+    return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:22, maxNativeZoom:19, className: light?'':'tiles-dark', attribution:'© OpenStreetMap'});
   }
   function mkMap(key, el, kind, onClick){
     if(maps[key]){ maps[key].m.invalidateSize(); return maps[key]; }
-    const m=L.map(el,{zoomControl:false, preferCanvas:true, attributionControl:true, tap:false}); m.attributionControl.setPrefix(false);
+    const m=L.map(el,{zoomControl:false, preferCanvas:true, attributionControl:true, tap:false, maxZoom:22, zoomSnap:0.25}); m.attributionControl.setPrefix(false);
     m.setView([45.5,9.9],13);
     const st={m, kind, tile:baseFor(kind).addTo(m), lg:L.layerGroup().addTo(m)}; maps[key]=st;
     if(onClick) m.on('click', onClick);
     return st;
   }
+  function setBase(key,kind){ const st=maps[key]; if(!st || st.kind===kind) return; st.kind=kind; st.m.removeLayer(st.tile); st.tile=baseFor(kind).addTo(st.m); st.tile.bringToBack(); }
   function cycleLayer(key){ const st=maps[key]; if(!st) return; st.kind= st.kind==='sat' ? (key==='dash'?'dark':'auto') : 'sat'; st.m.removeLayer(st.tile); st.tile=baseFor(st.kind).addTo(st.m); st.tile.bringToBack(); vib(8); }
   new MutationObserver(()=>{ Object.values(maps).forEach(st=>{ if(st.kind==='auto'){ st.m.removeLayer(st.tile); st.tile=baseFor('auto').addTo(st.m); st.tile.bringToBack(); } }); }).observe(document.documentElement,{attributes:true, attributeFilter:['data-theme']});
   const divI=(cls,size)=>L.divIcon({className:'', html:'<div class="'+cls+'"></div>', iconSize:[size||0,size||0], iconAnchor:[(size||0)/2,(size||0)/2]});
   // polilinea a colori: raggruppa i segmenti consecutivi dello stesso colore
-  function colored(lg, ll, cols, w){ let s=0; for(let i=1;i<=ll.length;i++){ if(i===ll.length || cols[i]!==cols[s] ){ const seg=ll.slice(s, Math.min(i+1, ll.length)); if(seg.length>1) L.polyline(seg,{color:cols[s], weight:w||5, opacity:.95, lineCap:'round', lineJoin:'round', interactive:false}).addTo(lg); s=i; } } }
+  // Traiettorie disegnate come curve morbide (spline Catmull-Rom tra i punti GPS) con un bordo scuro: si leggono bene anche sul satellite
+  function spline(ll, cols){
+    if(ll.length<3 || ll.length>7000) return {ll, cols};
+    const pr=TC.P(ll[0]), xy=ll.map(p=>pr.to(p[0],p[1])), o=[], oc=[], n=xy.length;
+    for(let i=0;i<n-1;i++){ const p0=xy[Math.max(0,i-1)], p1=xy[i], p2=xy[i+1], p3=xy[Math.min(n-1,i+2)], d=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);
+      const k= d>60 ? 1 : Math.min(6,Math.max(1,Math.ceil(d/2.5)));
+      for(let j=0;j<k;j++){ const u=j/k, u2=u*u, u3=u2*u, f=c=>0.5*(2*p1[c]+(-p0[c]+p2[c])*u+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*u2+(-p0[c]+3*p1[c]-3*p2[c]+p3[c])*u3);
+        o.push(k===1&&j===0? ll[i] : pr.from(f(0),f(1))); if(cols) oc.push(cols[i]); } }
+    o.push(ll[n-1]); if(cols) oc.push(cols[n-1]); return {ll:o, cols:cols?oc:null};
+  }
+  function colored(lg, ll0, cols0, w, o={}){ w=w||5; const sp=spline(ll0,cols0), ll=sp.ll, cols=sp.cols;
+    if(o.casing!==false && ll.length>1) L.polyline(ll,{color:'#050507', weight:w+3, opacity:o.op!=null?o.op*.5:.5, lineCap:'round', lineJoin:'round', interactive:false}).addTo(lg);
+    let s=0; for(let i=1;i<=ll.length;i++){ if(i===ll.length || cols[i]!==cols[s] ){ const seg=ll.slice(s, Math.min(i+1, ll.length)); if(seg.length>1) L.polyline(seg,{color:cols[s], weight:w, opacity:o.op!=null?o.op:.98, lineCap:'round', lineJoin:'round', interactive:false}).addTo(lg); s=i; } } }
+  const trajLine=(lg, ll, col, w, o={})=>colored(lg, ll, ll.map(()=>col), w, o);
+  const LAPC=['#ff6b1a','#4fc3ff','#ffd23f','#2fd36b','#ff5ca8','#00e5c3','#e8e8ec','#b06bff'];
   function drawTrackOn(lg, track, o={}){
     const g=TC.geom(track,!!o.rev), cl=track.closed!==false, pl= cl? track.path.concat([track.path[0]]) : track.path;
     L.polyline(pl,{color:o.color||'#ffffff', weight:o.w||3, opacity:o.op==null?.35:o.op, dashArray:o.dash===null?null:(o.dash||'6 8'), interactive:false}).addTo(lg);
@@ -2885,9 +2926,9 @@ window.Tele=(()=>{
     for(const tr of DB.trips){ if(tr.trackId!==track.id) continue; for(const l of validLaps(tr)){ if(lapRev(tr,l)!==!!rev || (tr.id===tripId && l.n===lapN)) continue; if(!best || l.ms<best.lap.ms) best={trip:tr, lap:l}; } }
     return best; }
   function openTrip(id, lapN){ const t=tripById(id); if(!t) return; closePick();
-    A.trip=t; A.lap= lapN!=null ? lapN : null; A.mode= lapN!=null ? 'delta':'speed'; A.chan= lapN!=null ? 'd':'v'; A.cur=null;
+    A.trip=t; A.lap= lapN!=null ? lapN : null; A.mode= validLaps(t).length ? 'traj' : 'speed'; A.chan= lapN!=null ? 'd':'v'; A.cur=null; A.hide=new Set();
     showOv('ana'); $('anaPt').classList.remove('show');
-    setTimeout(()=>{ mkMap('ana','anaMap','auto', e=>anaMapClick(e)); renderAna(); setTimeout(()=>{ maps.ana.m.invalidateSize(); fitAna(); },520); },40); }
+    setTimeout(()=>{ mkMap('ana','anaMap','auto', e=>anaMapClick(e)); setBase('ana', t.trackId?'sat':'auto'); renderAna(); setTimeout(()=>{ maps.ana.m.invalidateSize(); fitAna(); },520); },40); }
   function renderAna(){
     const t=A.trip, P=t.pts, track=t.trackId&&trackById(t.trackId), laps=t.laps||[];
     let i0=0, i1=P.length-1, lap=null;
@@ -2899,7 +2940,10 @@ window.Tele=(()=>{
       A.cmp={rf, grid:TC.compare(tA,tB,0,g.ln.L), L:g.ln.L}; } }
     if(A.mode==='delta' && !A.cmp) A.mode='speed'; if(A.chan==='d' && !A.cmp) A.chan='v';
     $('anaTitle').textContent=t.nome; $('anaSub').textContent=fmtDate(t.data)+(lap?' · Giro '+lap.n+' · '+fmtLap(lap.ms):'');
-    const modes=[['speed','Velocità'],['accel','Accel / Frenata'],['glat','G laterale']]; if(A.cmp) modes.push(['delta','Delta giro']);
+    const modes=[['speed','Velocità'],['accel','Accel / Frenata'],['glat','G laterale']]; if(validLaps(t).length) modes.unshift(['traj','Traiettorie']); if(A.cmp) modes.push(['delta','Delta giro']);
+    if(A.mode==='traj' && !validLaps(t).length) A.mode='speed';
+    A.corners= track? TC.corners(TC.geom(track, lap?lapRev(t,lap):!!t.rev).ln) : []; A.cg= track? TC.geom(track, lap?lapRev(t,lap):!!t.rev) : null;
+    $('anaCorners').innerHTML= A.corners.length ? '<button class="chip" onclick="Tele.anaCorner(0)">Tutto</button>'+A.corners.map(c=>'<button class="chip" onclick="Tele.anaCorner('+c.n+')">C'+c.n+' <small>'+(c.dir==='dx'?'↱':'↰')+' '+c.ang+'°</small></button>').join('') : '';
     $('anaModes').innerHTML=modes.map(m=>'<button class="chip'+(A.mode===m[0]?' active':'')+'" onclick="Tele.anaMode(\''+m[0]+'\')">'+m[1]+'</button>').join('');
     const st=TC.stats(P,i0,i1), vl=validLaps(t), bestN=vl.length? vl.reduce((a,b)=>b.ms<a.ms?b:a).n : null, tb=track&&track.best&&track.best[lapRev(t,lap)?'rv':'fw'];
     let h='';
@@ -2965,9 +3009,20 @@ window.Tele=(()=>{
     const alp=A.lap!=null && (t.laps||[]).find(l=>l.n===A.lap);
     if(track) drawTrackOn(st.lg, track, {rev:alp?lapRev(t,alp):t.rev, gates:A.lap!=null});
     const sub=P.slice(A.i0,A.i1+1), ll=sub.map(p=>[p[1],p[2]]); let leg='';
-    if(A.mode==='delta' && A.cmp){ const g=A.cmp.grid;
-      L.polyline(g.map(q=>[q.laA,q.loA]),{color:COL.A, weight:3, opacity:.55, interactive:false}).addTo(st.lg);
-      colored(st.lg, g.map(q=>[q.la,q.lo]), perfCols(g), 6);
+    const lapLL=(tr,l)=>tr.pts.slice(Math.max(0,l.i0-1), Math.min(tr.pts.length,l.i1+1)).map(p=>[p[1],p[2]]);
+    if(A.mode==='traj'){ const vl=validLaps(t), bestN=vl.length? vl.reduce((a,b)=>b.ms<a.ms?b:a).n : null;
+      if(alp){ const dir=lapRev(t,alp);
+        vl.forEach(l=>{ if(l.n!==alp.n && lapRev(t,l)===dir) trajLine(st.lg, lapLL(t,l), '#ffffff', 2, {op:.3, casing:false}); });
+        if(A.cmp) trajLine(st.lg, lapLL(A.cmp.rf.trip, A.cmp.rf.lap), COL.A, 8, {op:.85});
+        trajLine(st.lg, lapLL(t,alp), COL.B, 3, {casing:!A.cmp});
+        leg='<span><i style="background:'+COL.B+'"></i>giro '+alp.n+'</span>'+(A.cmp?'<span><i style="background:'+COL.A+'"></i>riferimento '+fmtLap(A.cmp.rf.lap.ms)+'</span>':'')+'<span><i style="background:rgba(255,255,255,.45)"></i>altri giri</span>';
+      } else {
+        vl.forEach((l,k)=>{ if(A.hide.has(l.n)) return; trajLine(st.lg, lapLL(t,l), LAPC[k%LAPC.length], l.n===bestN?3.5:2.5); });
+        leg=vl.map((l,k)=>'<span class="lg-t'+(A.hide.has(l.n)?' off':'')+'" onclick="Tele.anaToggleLap('+l.n+')"><i style="background:'+LAPC[k%LAPC.length]+'"></i>'+(lapW(track)==='RUN'?'R':'G')+l.n+(l.n===bestN?' ★':'')+'</span>').join('');
+      }
+    } else if(A.mode==='delta' && A.cmp){ const g=A.cmp.grid;
+      trajLine(st.lg, g.map(q=>[q.laA,q.loA]), COL.A, 3, {op:.7});
+      colored(st.lg, g.map(q=>[q.la,q.lo]), perfCols(g), 5);
       leg='<span><i style="background:'+COL.pur+'"></i>guadagni</span><span><i style="background:'+COL.ok+'"></i>pari</span><span><i style="background:'+COL.red+'"></i>perdi</span><span><i style="background:'+COL.A+'"></i>riferimento</span>';
     } else if(A.mode==='accel'){ colored(st.lg, ll, sub.map(p=>accCol(p[4])), 5);
       leg='<span><i style="background:#ff3b30"></i>frenata forte</span><span><i style="background:#ff8a80"></i>frena</span><span><i style="background:#8c8c96"></i>costante</span><span><i style="background:#8ff0b5"></i>accelera</span><span><i style="background:#2fd36b"></i>a fondo</span>';
@@ -2975,9 +3030,9 @@ window.Tele=(()=>{
       leg='0 g<span class="ramp" style="background:linear-gradient(90deg,'+GLAT.join(',')+')"></span>'+m.toFixed(2)+' g';
     } else { const vmax=Math.max(20,...sub.map(p=>p[3])); colored(st.lg, ll, sub.map(p=>ramp(SPD, Math.round(p[3]/vmax*9)/9)), 5);
       leg='0<span class="ramp" style="background:linear-gradient(90deg,'+SPD.join(',')+')"></span>'+Math.round(vmax)+' km/h'; }
-    sub.forEach((p,i)=>{ if(p[8] && i && !sub[i-1][8]){ let j=i; while(j<sub.length && sub[j][8]) j++; L.polyline(ll.slice(i-1,Math.min(j+1,ll.length)),{color:'#9a9aa3', weight:6, opacity:1, dashArray:'4 8', interactive:false}).addTo(st.lg); } });
+    if(A.mode!=='traj') sub.forEach((p,i)=>{ if(p[8] && i && !sub[i-1][8]){ let j=i; while(j<sub.length && sub[j][8]) j++; L.polyline(ll.slice(i-1,Math.min(j+1,ll.length)),{color:'#9a9aa3', weight:6, opacity:1, dashArray:'4 8', interactive:false}).addTo(st.lg); } });
     if(sub.some(p=>p[8])) leg+='<span><i style="background:repeating-linear-gradient(90deg,#9a9aa3 0 4px,transparent 4px 7px)"></i>ricostruito</span>';
-    if(ll.length){ L.circleMarker(ll[0],{radius:7, color:'#fff', weight:3, fillColor:COL.ok, fillOpacity:1, interactive:false}).addTo(st.lg); L.circleMarker(ll[ll.length-1],{radius:7, color:'#fff', weight:3, fillColor:COL.red, fillOpacity:1, interactive:false}).addTo(st.lg); }
+    if(ll.length && A.mode!=='traj'){ L.circleMarker(ll[0],{radius:7, color:'#fff', weight:3, fillColor:COL.ok, fillOpacity:1, interactive:false}).addTo(st.lg); L.circleMarker(ll[ll.length-1],{radius:7, color:'#fff', weight:3, fillColor:COL.red, fillOpacity:1, interactive:false}).addTo(st.lg); }
     A.me=L.circleMarker([0,0],{radius:9, color:'#fff', weight:3, fillColor:COL.B, fillOpacity:1, interactive:false});
     $('anaLegend').innerHTML=leg;
   }
@@ -2988,16 +3043,23 @@ window.Tele=(()=>{
     const P=A.trip.pts, p=P[i]; if(!p) return; A.cur=i; const st=maps.ana;
     A.me.setLatLng([p[1],p[2]]); if(!st.lg.hasLayer(A.me)) A.me.addTo(st.lg);
     const x=A.x[i-A.i0]; A.chart.cursor(xv!=null?xv:x);
-    let dTxt=''; if(A.cmp){ const g=A.cmp.grid, q=g[idxAt(g.map(z=>z.s/1000), x)]; dTxt='<div><span>DELTA</span><b style="color:'+(q.d<-50?COL.pur:q.d>50?COL.red:COL.ok)+'">'+fmtD(q.d)+'</b></div>'; }
-    const pc=$('anaPt'); pc.innerHTML='<button class="x" onclick="this.parentNode.classList.remove(\'show\')">✕</button><div><span>VELOCITÀ</span><b>'+Math.round(p[3])+'<small style="font-size:10px"> km/h</small></b></div><div><span>LONG</span><b style="color:'+(p[4]>0.8?COL.ok:p[4]<-0.8?COL.red:'inherit')+'">'+(p[4]>=0?'+':'')+(p[4]/9.81).toFixed(2)+'g</b></div><div><span>LATERALE</span><b>'+(Math.abs(p[5])/9.81).toFixed(2)+'g</b></div>'+
+    let dTxt='', gapTxt=''; if(A.cmp){ const g=A.cmp.grid, q=g[idxAt(g.map(z=>z.s/1000), x)]; dTxt='<div><span>DELTA</span><b style="color:'+(q.d<-50?COL.pur:q.d>50?COL.red:COL.ok)+'">'+fmtD(q.d)+'</b></div>';
+      if(A.mode==='traj'||A.mode==='delta'){ const dm=TC.hav([p[1],p[2]],nearestOn(A.cmp.rf.trip, A.cmp.rf.lap, [p[1],p[2]])); gapTxt='<div><span>DALLA LINEA RIF.</span><b>'+dm.toFixed(1)+' m</b></div>'; } }
+    const pc=$('anaPt'); pc.innerHTML='<button class="x" onclick="this.parentNode.classList.remove(\'show\')">✕</button><div><span>VELOCITÀ</span><b>'+Math.round(p[3])+'<small style="font-size:10px"> km/h</small></b></div>'+(gapTxt||'<div><span>LONG</span><b style="color:'+(p[4]>0.8?COL.ok:p[4]<-0.8?COL.red:'inherit')+'">'+(p[4]>=0?'+':'')+(p[4]/9.81).toFixed(2)+'g</b></div>')+'<div><span>LATERALE</span><b>'+(Math.abs(p[5])/9.81).toFixed(2)+'g</b></div>'+
       (dTxt || (Math.abs(p[6])>0? '<div><span>PIEGA</span><b>'+Math.abs(p[6])+'° '+(p[6]>0?'DX':'SX')+'</b></div>' : '<div><span>DISTANZA</span><b>'+(x<1?Math.round(x*1000)+'m':x.toFixed(2)+'km')+'</b></div>'));
     pc.classList.add('show');
     const sub=P.slice(A.i0,A.i1+1); drawGG($('anaGG'), sub.map(q=>q[4]/9.81), sub.map(q=>q[5]/9.81), i-A.i0);
     $('anaRead').innerHTML='<span>'+(x<1?Math.round(x*1000)+' m':x.toFixed(2)+' km')+'</span><span>t <b>'+fmtLap(p[0]-P[A.i0][0])+'</b></span><span><i style="background:'+COL.B+'"></i><b>'+Math.round(p[3])+'</b> km/h</span>'+(A.cmp?'<span><i style="background:'+COL.A+'"></i>rif. <b>'+Math.round(A.cmp.grid[idxAt(A.cmp.grid.map(z=>z.s/1000),x)].vA)+'</b> km/h</span>':'');
   }
   function anaMode(m){ A.mode=m; if(m==='delta') A.chan='d'; vib(8); drawAnaMap(); anaChart(); document.querySelectorAll('#anaModes .chip').forEach(b=>b.classList.toggle('active', b.getAttribute('onclick').includes("'"+m+"'"))); if(A.cur!=null) anaCursor(A.cur); }
+  // punto piu' vicino sulla traiettoria di un altro giro (per misurare lo scostamento tra le linee)
+  function nearestOn(tr, l, q){ const pts=tr.pts.slice(Math.max(0,l.i0-1), Math.min(tr.pts.length,l.i1+1)).map(p=>[p[1],p[2]]); if(pts.length<2) return pts[0]||q; const ln=TC.line(pts,false), pj=TC.project(ln,q[0],q[1]); return TC.at(ln,pj.s).ll; }
+  function anaToggleLap(n){ if(A.hide.has(n)) A.hide.delete(n); else A.hide.add(n); vib(6); drawAnaMap(); if(A.cur!=null) anaCursor(A.cur); }
+  function cornerBounds(g, c){ const h=Math.min(70, Math.max(40,(c.s1-c.s0)/2+15)), pts=[]; for(let s=c.sa-h; s<=c.sa+h; s+=4) pts.push(TC.at(g.ln,s).ll); return L.latLngBounds(pts); }
+  function anaCorner(n){ document.querySelectorAll('#anaCorners .chip').forEach((b,k)=>b.classList.toggle('active',k===n)); vib(6);
+    if(!n){ fitAna(); return; } const c=A.corners.find(x=>x.n===n); if(c && A.cg) maps.ana.m.flyToBounds(cornerBounds(A.cg,c),{padding:[20,20], maxZoom:21, duration:.8}); }
   function anaChan(c){ A.chan=c; document.querySelectorAll('#anaChan button').forEach(b=>b.classList.toggle('active', b.getAttribute('onclick').includes("'"+c+"'"))); anaChart(); vib(6); }
-  function anaLap(n){ A.lap=n; A.cur=null; if(n!=null && A.mode!=='delta') A.mode='delta', A.chan='d'; $('anaPt').classList.remove('show'); renderAna(); fitAna(); vib(10); }
+  function anaLap(n){ A.lap=n; A.cur=null; if(n!=null && A.mode!=='delta' && A.mode!=='traj') A.mode='traj'; if(n!=null) A.chan='d'; $('anaPt').classList.remove('show'); renderAna(); fitAna(); vib(10); }
   function anaSplit(j){ const r=A.sp.rows[j], st=maps.ana, P=A.trip.pts; document.querySelectorAll('.split-row').forEach((e,k)=>e.classList.toggle('cur',k===j));
     if(A.hl) st.lg.removeLayer(A.hl); const ll=P.slice(r.i0,r.i1+1).map(p=>[p[1],p[2]]); A.hl=L.polyline(ll,{color:'#fff', weight:10, opacity:.55, interactive:false}).addTo(st.lg);
     st.m.fitBounds(L.latLngBounds(ll),{padding:[50,50], maxZoom:17}); document.querySelector('#ana .ov-body').scrollTo({top:0, behavior:'smooth'}); }
@@ -3016,8 +3078,8 @@ window.Tele=(()=>{
   /* ===================== CONFRONTO ===================== */
   const K={a:null,b:null,la:null,lb:null,type:null,grid:null,chart:null,dchart:null,me:null,meA:null};
   function cmpDir(d){ K.dir=d; K.la=K.lb=null; $('cmpPt').classList.remove('show'); renderCmp(); setTimeout(fitCmp,50); vib(8); }
-  function openCompare(ida, idb){ K.a=tripById(ida); K.b=tripById(idb); K.la=K.lb=null; K.dir=null; if(!K.a||!K.b) return;
-    showOv('cmp'); setTimeout(()=>{ mkMap('cmp','cmpMap','auto', e=>cmpMapClick(e)); renderCmp(); setTimeout(()=>{ maps.cmp.m.invalidateSize(); fitCmp(); },520); },40); }
+  function openCompare(ida, idb){ K.a=tripById(ida); K.b=tripById(idb); K.la=K.lb=null; K.dir=null; K.mode='traj'; if(!K.a||!K.b) return;
+    showOv('cmp'); setTimeout(()=>{ mkMap('cmp','cmpMap','auto', e=>cmpMapClick(e)); setBase('cmp', K.a.trackId&&K.a.trackId===K.b.trackId?'sat':'auto'); renderCmp(); setTimeout(()=>{ maps.cmp.m.invalidateSize(); fitCmp(); },520); },40); }
   const bestLapOf=t=>validLaps(t).reduce((a,b)=>!a||b.ms<a.ms?b:a,null);
   function routeOverlap(a,b){
     const path=TC.simplify(tripPath(a),2); if(path.length<2) return null;
@@ -3071,11 +3133,16 @@ window.Tele=(()=>{
     drawCmpMap();
   }
   function drawCmpMap(){ const st=maps.cmp; st.lg.clearLayers(); let leg='';
-    if(K.type==='giri'){ drawTrackOn(st.lg, trackById(K.a.trackId), {rev:!!K.dir}); }
-    if(K.grid){ const g=K.grid; L.polyline(g.map(q=>[q.laA,q.loA]),{color:COL.A, weight:3, opacity:.7, interactive:false}).addTo(st.lg);
-      colored(st.lg, g.map(q=>[q.la,q.lo]), perfCols(g), 6);
+    const tr=K.type==='giri' && trackById(K.a.trackId); if(tr) drawTrackOn(st.lg, tr, {rev:!!K.dir});
+    K.cg= tr? TC.geom(tr,!!K.dir) : null; K.corners= K.cg? TC.corners(K.cg.ln) : [];
+    $('cmpModes').innerHTML= K.grid? [['traj','Traiettorie'],['perf','Dove guadagni']].map(m=>'<button class="chip'+(K.mode===m[0]?' active':'')+'" onclick="Tele.cmpMode(\''+m[0]+'\')">'+m[1]+'</button>').join('') : '';
+    $('cmpCorners').innerHTML= K.corners.length? '<button class="chip" onclick="Tele.cmpCorner(0)">Tutto</button>'+K.corners.map(c=>'<button class="chip" onclick="Tele.cmpCorner('+c.n+')">C'+c.n+' <small>'+(c.dir==='dx'?'↱':'↰')+' '+c.ang+'°</small></button>').join('') : '';
+    if(K.grid && K.mode==='traj'){ const g=K.grid; trajLine(st.lg, g.map(q=>[q.laA,q.loA]), COL.A, 8, {op:.85}); trajLine(st.lg, g.map(q=>[q.la,q.lo]), COL.B, 3, {casing:false});
+      leg='<span><i style="background:'+COL.A+'"></i>riferimento</span><span><i style="background:'+COL.B+'"></i>confronto</span><span style="opacity:.8">tocca la linea: distanza in metri</span>'; }
+    else if(K.grid){ const g=K.grid; trajLine(st.lg, g.map(q=>[q.laA,q.loA]), COL.A, 3, {op:.75});
+      colored(st.lg, g.map(q=>[q.la,q.lo]), perfCols(g), 5);
       leg='<span><i style="background:'+COL.pur+'"></i>meglio</span><span><i style="background:'+COL.ok+'"></i>simile</span><span><i style="background:'+COL.red+'"></i>peggio</span><span><i style="background:'+COL.A+'"></i>riferimento</span>'; }
-    else { L.polyline(tripPath(K.a),{color:COL.A, weight:4, opacity:.9, interactive:false}).addTo(st.lg); L.polyline(tripPath(K.b),{color:COL.B, weight:4, opacity:.9, interactive:false}).addTo(st.lg);
+    else { trajLine(st.lg, tripPath(K.a), COL.A, 4); trajLine(st.lg, tripPath(K.b), COL.B, 4);
       leg='<span><i style="background:'+COL.A+'"></i>'+esc(K.a.nome)+'</span><span><i style="background:'+COL.B+'"></i>'+esc(K.b.nome)+'</span>'; }
     K.me=L.circleMarker([0,0],{radius:9,color:'#fff',weight:3,fillColor:COL.B,fillOpacity:1,interactive:false}); K.meA=L.circleMarker([0,0],{radius:6,color:'#fff',weight:2,fillColor:COL.A,fillOpacity:1,interactive:false});
     $('cmpLegend').innerHTML=leg; }
@@ -3083,10 +3150,13 @@ window.Tele=(()=>{
   function cmpCursor(i, xv){ if(!K.grid) return; const q=K.grid[i]; if(!q) return; const st=maps.cmp;
     K.me.setLatLng([q.la,q.lo]); K.meA.setLatLng([q.laA,q.loA]); if(!st.lg.hasLayer(K.me)){ K.meA.addTo(st.lg); K.me.addTo(st.lg); }
     const x=xv!=null?xv:K.x[i]; K.chart.cursor(x); K.dchart.cursor(x);
-    const pc=$('cmpPt'); pc.innerHTML='<button class="x" onclick="this.parentNode.classList.remove(\'show\')">✕</button><div><span>POSIZIONE</span><b>'+(K.x[i]<1?Math.round(K.x[i]*1000)+'m':K.x[i].toFixed(2)+'km')+'</b></div><div><span>RIF.</span><b style="color:'+COL.A+'">'+Math.round(q.vA)+'</b></div><div><span>CONFR.</span><b style="color:'+COL.B+'">'+Math.round(q.vB)+'</b></div><div><span>DELTA</span><b style="color:'+(q.d<-50?COL.pur:q.d>50?COL.red:COL.ok)+'">'+fmtD(q.d)+'</b></div>';
+    const pc=$('cmpPt'); pc.innerHTML='<button class="x" onclick="this.parentNode.classList.remove(\'show\')">✕</button><div><span>POSIZIONE</span><b>'+(K.x[i]<1?Math.round(K.x[i]*1000)+'m':K.x[i].toFixed(2)+'km')+'</b></div><div><span>RIF.</span><b style="color:'+COL.A+'">'+Math.round(q.vA)+'</b></div><div><span>CONFR.</span><b style="color:'+COL.B+'">'+Math.round(q.vB)+'</b></div><div><span>LINEE</span><b>'+TC.hav([q.la,q.lo],[q.laA,q.loA]).toFixed(1)+' m</b></div><div><span>DELTA</span><b style="color:'+(q.d<-50?COL.pur:q.d>50?COL.red:COL.ok)+'">'+fmtD(q.d)+'</b></div>';
     pc.classList.add('show'); }
   function cmpMapClick(e){ if(!K.grid) return; const st=maps.cmp, c=st.m.latLngToContainerPoint(e.latlng); let bi=-1, bd=40;
     K.grid.forEach((q,i)=>{ const p=st.m.latLngToContainerPoint([q.la,q.lo]), d=Math.hypot(p.x-c.x,p.y-c.y); if(d<bd){bd=d;bi=i;} }); if(bi>=0) cmpCursor(bi); }
+  function cmpMode(m){ K.mode=m; vib(8); drawCmpMap(); }
+  function cmpCorner(n){ document.querySelectorAll('#cmpCorners .chip').forEach((b,k)=>b.classList.toggle('active',k===n)); vib(6);
+    if(!n){ fitCmp(); return; } const c=K.corners.find(x=>x.n===n); if(c && K.cg) maps.cmp.m.flyToBounds(cornerBounds(K.cg,c),{padding:[20,20], maxZoom:21, duration:.8}); }
   function cmpSwap(){ [K.a,K.b]=[K.b,K.a]; [K.la,K.lb]=[K.lb,K.la]; $('cmpPt').classList.remove('show'); renderCmp(); vib(10); }
   function cmpLap(side,n){ if(side==='a') K.la=n; else K.lb=n; $('cmpPt').classList.remove('show'); renderCmp(); }
 
@@ -3256,7 +3326,7 @@ window.Tele=(()=>{
   window.toggleRecording=toggleRec; window.toggleDashMap=toggleDashMap;
   return {onGeo, onFix, checkResume, onPane, tab, setKind, pickTrack, toggleFollow, finishRilievo, newTrack, tripClick, toggleSelect, compareSelected, openTrip, openLastTrip, openTrack, openCompare, closeOv, cycleLayer,
     anaMode, anaChan, anaLap, anaSplit, anaMenu, cmpSwap, cmpLap, useTrack, editTrack, deleteTrack, closePick, _pick,
-    edTool, edShape, dashTracks, dashRecenter, toggleAuto, importFile, _imp, cmpDir, edUndo, edDeletePoint, edSmooth, edReverse, edClear, edGate, edSearch, edLocate, saveEditor, closeEditor, startDemo,
+    anaToggleLap, anaCorner, cmpMode, cmpCorner, edTool, edShape, dashTracks, dashRecenter, toggleAuto, importFile, _imp, cmpDir, edUndo, edDeletePoint, edSmooth, edReverse, edClear, edGate, edSearch, edLocate, saveEditor, closeEditor, startDemo,
     _S:S, _DB:DB, _ready:initP};
 })();
 
