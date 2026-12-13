@@ -22,8 +22,8 @@
   --bg:#0a0a0c; --bg-2:#111114; --card:#17171b; --card-2:#202026; --card-3:#2a2a31;
   --line:rgba(255,255,255,.08); --hairline:rgba(255,255,255,.08);
   --text:#f4f4f6; --text-muted:#9a9aa3; --text-faint:#5f5f68;
-  --accent:#ff6b1a; --accent-2:#ffa53d; --on-accent:#ffffff;
-  --grad:linear-gradient(135deg,#ffa53d,#ff6b1a 55%,#ff3b30);
+  --accent:#ff6b1a; --accent-2:#ffa53d; --accent-3:#ff3b30; --accent-rgb:255,107,26; --on-accent:#ffffff;
+  --grad:linear-gradient(135deg,var(--accent-2),var(--accent) 55%,var(--accent-3));
   --danger:#ff3b30; --ok:#2fd36b; --data:#4fc3ff; --warn:#ffcc00;
   --panel:var(--card); --glass:rgba(16,16,20,.72);
   --shadow:0 18px 50px -22px rgba(0,0,0,.8);
@@ -34,19 +34,19 @@
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
-    --bg:#e9ebef; --bg-2:#f3f4f7; --card:#ffffff; --card-2:#eef0f4; --card-3:#dfe2e8;
-    --line:rgba(15,20,30,.10); --hairline:rgba(15,20,30,.12);
-    --text:#111318; --text-muted:#5b616c; --text-faint:#9aa0aa;
-    --glass:rgba(255,255,255,.82); --shadow:0 18px 40px -20px rgba(20,30,50,.35);
-    --tile-shadow:0 1px 2px rgba(20,30,50,.06),0 8px 24px -14px rgba(20,30,50,.25);
+    --bg:#d8dde5; --bg-2:#e4e8ee; --card:#f7f8fa; --card-2:#e7eaf0; --card-3:#cfd5de;
+    --line:rgba(16,24,40,.12); --hairline:rgba(16,24,40,.14);
+    --text:#10131a; --text-muted:#4f5765; --text-faint:#8b93a1;
+    --glass:rgba(247,248,250,.86); --shadow:0 18px 40px -18px rgba(16,24,40,.45);
+    --tile-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(16,24,40,.10),0 10px 26px -14px rgba(16,24,40,.38);
   }
 }
 :root[data-theme="light"]{
-  --bg:#e9ebef; --bg-2:#f3f4f7; --card:#ffffff; --card-2:#eef0f4; --card-3:#dfe2e8;
-  --line:rgba(15,20,30,.10); --hairline:rgba(15,20,30,.12);
-  --text:#111318; --text-muted:#5b616c; --text-faint:#9aa0aa;
-  --glass:rgba(255,255,255,.82); --shadow:0 18px 40px -20px rgba(20,30,50,.35);
-  --tile-shadow:0 1px 2px rgba(20,30,50,.06),0 8px 24px -14px rgba(20,30,50,.25);
+  --bg:#d8dde5; --bg-2:#e4e8ee; --card:#f7f8fa; --card-2:#e7eaf0; --card-3:#cfd5de;
+    --line:rgba(16,24,40,.12); --hairline:rgba(16,24,40,.14);
+    --text:#10131a; --text-muted:#4f5765; --text-faint:#8b93a1;
+    --glass:rgba(247,248,250,.86); --shadow:0 18px 40px -18px rgba(16,24,40,.45);
+    --tile-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(16,24,40,.10),0 10px 26px -14px rgba(16,24,40,.38);
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; min-width:0;}
 html,body{min-height:100%;}
@@ -64,12 +64,12 @@ input,select{font-family:inherit;}
 .intro.done{transform:translateY(-28vh) scale(.62); opacity:.0; pointer-events:none;}
 .intro-dial{width:min(64vw,280px); aspect-ratio:1; position:relative;}
 .intro-dial svg{width:100%; height:100%; overflow:visible;}
-#introArc{stroke-dasharray:100; stroke-dashoffset:100; animation:sweep 1.5s var(--ease) .15s forwards;}
+#introArc{stroke-dasharray:100 140; stroke-dashoffset:100; animation:sweep 1.5s var(--ease) .15s forwards;}
 #introNeedle{transform-origin:100px 100px; transform:rotate(-120deg); animation:needle 1.5s var(--ease) .15s forwards;}
-@keyframes sweep{50%{stroke-dashoffset:0;}100%{stroke-dashoffset:100;}}
+@keyframes sweep{50%{stroke-dashoffset:0;}99%{stroke-dashoffset:100; opacity:1;}100%{stroke-dashoffset:100; opacity:0;}}
 @keyframes needle{50%{transform:rotate(120deg);}100%{transform:rotate(-120deg);}}
 .intro-bolt{position:absolute; inset:0; display:grid; place-items:center;}
-.intro-bolt span{width:64px; height:64px; border-radius:20px; background:var(--grad); display:grid; place-items:center; box-shadow:0 14px 40px -10px rgba(255,107,26,.8); transform:scale(0); animation:pop .6s var(--spring) 1.1s forwards;}
+.intro-bolt span{width:64px; height:64px; border-radius:20px; background:var(--grad); display:grid; place-items:center; box-shadow:0 14px 40px -10px rgba(var(--accent-rgb),.8); transform:scale(0); animation:pop .6s var(--spring) 1.1s forwards;}
 .intro-bolt svg{width:34px; height:34px;}
 @keyframes pop{to{transform:scale(1);}}
 .intro-word{font-family:var(--digi); font-weight:700; font-size:28px; letter-spacing:.18em; text-transform:uppercase; opacity:0; transform:translateY(12px); animation:rise .7s var(--ease) 1.25s forwards;}
@@ -97,7 +97,7 @@ input,select{font-family:inherit;}
 .mode b{display:block; font-size:18px; letter-spacing:-.02em;}
 .mode span{display:block; font-size:13.5px; color:var(--text-muted); margin-top:2px; line-height:1.35;}
 .mode .go{margin-left:auto; color:var(--text-faint); font-size:22px;}
-.mode.primary{background:var(--grad); border-color:transparent; color:#fff; box-shadow:0 18px 40px -16px rgba(255,107,26,.75);}
+.mode.primary{background:var(--grad); border-color:transparent; color:#fff; box-shadow:0 18px 40px -16px rgba(var(--accent-rgb),.75);}
 .mode.primary .mi{background:rgba(255,255,255,.2); color:#fff;}
 .mode.primary span,.mode.primary .go{color:rgba(255,255,255,.85);}
 
@@ -141,7 +141,7 @@ input,select{font-family:inherit;}
 @keyframes bump{40%{transform:scale(1.22); color:var(--accent);}}
 
 /* Riquadro velocita' (hero) */
-.t-speed{padding:16px 16px 14px; background:radial-gradient(120% 100% at 50% 0%, rgba(255,107,26,.18), transparent 60%), var(--card);}
+.t-speed{padding:16px 16px 14px; background:radial-gradient(120% 100% at 50% 0%, rgba(var(--accent-rgb),.18), transparent 60%), var(--card);}
 .t-speed .gauge{position:relative; width:100%; max-width:340px; margin:4px auto 0;}
 .t-speed svg{width:100%; display:block; overflow:visible;}
 #gaugeArc{transition:none;}
@@ -157,7 +157,7 @@ input,select{font-family:inherit;}
 @keyframes fade{to{opacity:0;}}
 .plus-one{position:absolute; top:38%; left:50%; font-family:var(--digi); font-weight:700; font-size:30px; color:var(--accent); pointer-events:none; animation:plusOne 1s var(--ease) forwards; z-index:3;}
 @keyframes plusOne{from{opacity:1; transform:translate(-50%,0) scale(.6);}to{opacity:0; transform:translate(-50%,-70px) scale(1.2);}}
-.flame{position:absolute; border-radius:50%; pointer-events:none; background:radial-gradient(circle,#fff6d0,#ffa53d 40%,#ff3b30 80%,transparent); animation:flame .9s var(--ease) forwards; z-index:2;}
+.flame{position:absolute; border-radius:50%; pointer-events:none; background:radial-gradient(circle,#fff6d0,var(--accent-2) 40%,#ff3b30 80%,transparent); animation:flame .9s var(--ease) forwards; z-index:2;}
 @keyframes flame{to{transform:translate(var(--fx),var(--fy)) scale(.2); opacity:0;}}
 
 /* Riquadri interruttore */
@@ -219,12 +219,12 @@ input,select{font-family:inherit;}
 .switch.on{background:var(--ok);} .switch.on::after{transform:translateX(20px);}
 
 /* ---------- Sequenza di taglio + fader ---------- */
-.seq{padding:18px; border-radius:24px; background:radial-gradient(120% 120% at 0 0, rgba(255,107,26,.16), transparent 55%), var(--card); border:1px solid var(--line); box-shadow:var(--tile-shadow); margin-bottom:10px;}
+.seq{padding:18px; border-radius:24px; background:radial-gradient(120% 120% at 0 0, rgba(var(--accent-rgb),.16), transparent 55%), var(--card); border:1px solid var(--line); box-shadow:var(--tile-shadow); margin-bottom:10px;}
 .seq-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
 .seq-top .lbl{font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em;}
 .seq-total{font-family:var(--digi); font-size:40px; font-weight:700; line-height:1;}
 .seq-total small{font-family:var(--font); font-size:14px; color:var(--text-muted); font-weight:600;}
-.play-btn{width:46px; height:46px; border-radius:50%; border:none; background:var(--grad); color:#fff; display:grid; place-items:center; box-shadow:0 10px 24px -10px rgba(255,107,26,.8); transition:transform .3s var(--spring);}
+.play-btn{width:46px; height:46px; border-radius:50%; border:none; background:var(--grad); color:#fff; display:grid; place-items:center; box-shadow:0 10px 24px -10px rgba(var(--accent-rgb),.8); transition:transform .3s var(--spring);}
 .play-btn:active{transform:scale(.88);} .play-btn svg{width:20px; height:20px; margin-left:2px;}
 .cv-track{position:relative; height:46px; border-radius:12px; background:var(--card-2); overflow:hidden; display:flex;}
 .cv-seg{height:100%; transition:flex-basis .45s var(--ease), opacity .4s; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; letter-spacing:.06em; color:#fff; white-space:nowrap; overflow:hidden; flex-shrink:0;}
@@ -261,8 +261,8 @@ input,select{font-family:inherit;}
 .hslider + .hslider{margin-top:22px; padding-top:18px; border-top:1px solid var(--line);}
 .hslider p{font-size:13px; color:var(--text-muted); margin:8px 0 0; line-height:1.45;}
 input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:34px; background:transparent; margin:0; --p:50%;}
-input[type=range]::-webkit-slider-runnable-track{height:10px; border-radius:999px; background:linear-gradient(90deg,#ffa53d,#ff6b1a var(--p),var(--card-3) var(--p));}
-input[type=range]::-moz-range-track{height:10px; border-radius:999px; background:linear-gradient(90deg,#ffa53d,#ff6b1a var(--p),var(--card-3) var(--p));}
+input[type=range]::-webkit-slider-runnable-track{height:10px; border-radius:999px; background:linear-gradient(90deg,var(--accent-2),var(--accent) var(--p),var(--card-3) var(--p));}
+input[type=range]::-moz-range-track{height:10px; border-radius:999px; background:linear-gradient(90deg,var(--accent-2),var(--accent) var(--p),var(--card-3) var(--p));}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:28px; height:28px; border-radius:50%; background:#fff; margin-top:-9px; box-shadow:0 3px 10px rgba(0,0,0,.35); transition:transform .3s var(--spring);}
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18);}
 input[type=range]::-moz-range-thumb{width:26px; height:26px; border-radius:50%; background:#fff; border:none; box-shadow:0 3px 10px rgba(0,0,0,.35);}
@@ -282,7 +282,7 @@ input[type=range]::-moz-range-thumb{width:26px; height:26px; border-radius:50%; 
 .trip-mini div{text-align:center;}
 .trip-mini b{display:block; font-family:var(--digi); font-size:18px; font-weight:700;}
 .trip-mini span{font-size:9.5px; letter-spacing:.08em; color:var(--text-muted); font-weight:700;}
-.rec-btn{white-space:nowrap; position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:500; border:none; border-radius:999px; padding:0 26px 0 16px; height:60px; display:flex; align-items:center; gap:12px; font-size:16px; font-weight:700; background:var(--grad); color:#fff; box-shadow:0 14px 34px -10px rgba(255,107,26,.8); transition:transform .35s var(--spring), background .3s;}
+.rec-btn{white-space:nowrap; position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:500; border:none; border-radius:999px; padding:0 26px 0 16px; height:60px; display:flex; align-items:center; gap:12px; font-size:16px; font-weight:700; background:var(--grad); color:#fff; box-shadow:0 14px 34px -10px rgba(var(--accent-rgb),.8); transition:transform .35s var(--spring), background .3s;}
 .rec-btn::before{content:""; width:28px; height:28px; border-radius:50%; background:#fff; box-shadow:inset 0 0 0 8px #ff3b30; transition:border-radius .3s, box-shadow .3s;}
 .rec-btn:active{transform:translateX(-50%) scale(.94);}
 .rec-btn.recording{background:#16161a; color:#fff; animation:recPulse 1.6s infinite;}
@@ -292,7 +292,7 @@ input[type=range]::-moz-range-thumb{width:26px; height:26px; border-radius:50%; 
 .track-toggle-row b{display:block; font-size:15.5px;}
 .track-toggle-row span{display:block; font-size:13px; color:var(--text-muted); margin-top:2px;}
 .track-name-input{width:100%; padding:15px 16px; border-radius:18px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:16px; margin-bottom:10px; outline:none;}
-.track-name-input:focus{border-color:var(--accent); box-shadow:0 0 0 4px rgba(255,107,26,.18);}
+.track-name-input:focus{border-color:var(--accent); box-shadow:0 0 0 4px rgba(var(--accent-rgb),.18);}
 .trip-log-item{display:flex; justify-content:space-between; align-items:center; padding:14px 16px;}
 .trip-log-item:active{background:var(--card-2);}
 .trip-log-date{font-weight:700; font-size:15.5px;}
@@ -319,7 +319,7 @@ select{appearance:none; -webkit-appearance:none; background:var(--card-2) url("d
 .soon-card{background:var(--card); border:1px dashed var(--hairline); border-radius:20px; padding:14px;}
 .soon-card b{font-size:14.5px; display:block;}
 .soon-card p{font-size:12px; color:var(--text-muted); margin:5px 0 8px; line-height:1.45;}
-.badge{display:inline-block; font-size:10px; font-weight:800; letter-spacing:.1em; padding:4px 8px; border-radius:999px; background:rgba(255,107,26,.14); color:var(--accent);}
+.badge{display:inline-block; font-size:10px; font-weight:800; letter-spacing:.1em; padding:4px 8px; border-radius:999px; background:rgba(var(--accent-rgb),.14); color:var(--accent);}
 
 /* ---------- Dock ---------- */
 .bottom-nav{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 12px); transform:translateX(-50%); z-index:60; display:flex; padding:6px; gap:2px; background:var(--glass); backdrop-filter:saturate(180%) blur(22px); -webkit-backdrop-filter:saturate(180%) blur(22px); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow);}
@@ -371,8 +371,8 @@ select{appearance:none; -webkit-appearance:none; background:var(--card-2) url("d
 
 /* ===================== DASHBOARD = CRUSCOTTO DIGITALE ===================== */
 #dashboard{display:none; position:fixed; inset:0; z-index:800; color:#f2f2f2; background:#050506; font-family:var(--font); overflow:hidden;
-  --c-accent:#ff6b1a; --c-dim:#2a2a30; --c-muted:#8c8c96;}
-#dashboard::before{content:""; position:absolute; inset:0; background:radial-gradient(60% 70% at 50% 55%, rgba(255,107,26,.10), transparent 70%), repeating-linear-gradient(0deg, rgba(255,255,255,.015) 0 1px, transparent 1px 3px); pointer-events:none;}
+  --c-accent:var(--accent); --c-dim:#2a2a30; --c-muted:#8c8c96;}
+#dashboard::before{content:""; position:absolute; inset:0; background:radial-gradient(60% 70% at 50% 55%, rgba(var(--accent-rgb),.10), transparent 70%), repeating-linear-gradient(0deg, rgba(255,255,255,.015) 0 1px, transparent 1px 3px); pointer-events:none;}
 @media (orientation:landscape) and (max-height:520px){
   body.in-app #app.active{display:none;}
   body.in-app #dashboard.active{display:flex;}
@@ -417,7 +417,7 @@ body.dash-manual .cl-close{display:grid;}
 .cl-bot{display:flex; justify-content:center; gap:8px; padding-top:6px;}
 .tt{display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:10px; background:rgba(255,255,255,.04); font-size:10.5px; font-weight:800; letter-spacing:.1em; color:#3c3c44; transition:color .3s, background .3s;}
 .tt svg{width:15px; height:15px;}
-.tt.on{color:var(--c-accent); background:rgba(255,107,26,.1);}
+.tt.on{color:var(--c-accent); background:rgba(var(--accent-rgb),.1);}
 .tt.on.g{color:#2fd36b; background:rgba(47,211,107,.1);} .tt.on.b{color:#4fc3ff; background:rgba(79,195,255,.1);} .tt.on.r{color:#ff3b30; background:rgba(255,59,48,.14); animation:blink 1.2s infinite;}
 .dash-lock{display:none;}
 #dashMapToggle{position:absolute; right:calc(env(safe-area-inset-right,0px) + 14px); bottom:10px; width:44px; height:44px; border-radius:14px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:#fff; z-index:3; display:grid; place-items:center;}
@@ -432,12 +432,12 @@ body.dash-manual .cl-close{display:grid;}
 /* ===================================================================
    TELEMETRIA — live, tragitti, piste, analisi, confronto, editor
    =================================================================== */
-:root{ --pur:#b06bff; --pur-2:#8a3dff; --cmpA:#4fc3ff; --cmpB:#ff6b1a; }
+:root{ --pur:#b06bff; --pur-2:#8a3dff; --cmpA:#4fc3ff; --cmpB:var(--accent); }
 .pur{color:var(--pur) !important;}
 .seg-ctl{position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:4px; background:var(--card); border:1px solid var(--line); border-radius:18px; margin:0 0 12px; box-shadow:var(--tile-shadow);}
 .seg-ctl button{position:relative; z-index:1; border:none; background:none; padding:11px 0; font-size:14px; font-weight:700; color:var(--text-muted); transition:color .35s;}
 .seg-ctl button.active{color:#fff;}
-.seg-ind{position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px)/3); border-radius:14px; background:var(--grad); transition:transform .55s var(--spring); box-shadow:0 8px 20px -10px rgba(255,107,26,.8);}
+.seg-ind{position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px)/3); border-radius:14px; background:var(--grad); transition:transform .55s var(--spring); box-shadow:0 8px 20px -10px rgba(var(--accent-rgb),.8);}
 .tsub{display:none;} .tsub.active{display:block; animation:paneIn .45s var(--ease);}
 .tsub.active .pop-in{animation:tileIn .55s var(--ease) both; animation-delay:calc(var(--i,0) * 45ms);}
 
@@ -465,8 +465,8 @@ body.dash-manual .cl-close{display:grid;}
 .rilievo-banner{position:absolute; left:10px; right:10px; top:84px; z-index:500; background:linear-gradient(135deg,#4fc3ff,#2f7bff); color:#fff; border-radius:16px; padding:10px 12px; font-size:13px; font-weight:600; display:none; align-items:center; gap:10px; box-shadow:0 12px 30px -14px rgba(47,123,255,.8);}
 .rilievo-banner.show{display:flex; animation:riseFrom .5s var(--ease);}
 .rilievo-banner button{margin-left:auto; border:none; background:rgba(255,255,255,.22); color:#fff; border-radius:10px; padding:8px 10px; font-weight:800; font-size:12px; white-space:nowrap;}
-.me-dot{width:18px; height:18px; border-radius:50%; background:var(--accent); border:3px solid #fff; box-shadow:0 0 0 0 rgba(255,107,26,.7); animation:mePulse 1.8s infinite;}
-@keyframes mePulse{0%{box-shadow:0 0 0 0 rgba(255,107,26,.65);}70%{box-shadow:0 0 0 16px rgba(255,107,26,0);}100%{box-shadow:0 0 0 0 rgba(255,107,26,0);}}
+.me-dot{width:18px; height:18px; border-radius:50%; background:var(--accent); border:3px solid #fff; box-shadow:0 0 0 0 rgba(var(--accent-rgb),.7); animation:mePulse 1.8s infinite;}
+@keyframes mePulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.65);}70%{box-shadow:0 0 0 16px rgba(var(--accent-rgb),0);}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0);}}
 
 /* Cronometro giro (live) */
 .lapcard{display:none; border-radius:26px; padding:16px; margin-bottom:10px; background:radial-gradient(120% 120% at 100% 0, rgba(176,107,255,.16), transparent 55%), var(--card); border:1px solid var(--line); box-shadow:var(--tile-shadow); position:relative; overflow:hidden;}
@@ -498,7 +498,7 @@ body.dash-manual .cl-close{display:grid;}
 .gmeter .ring.r2{inset:25%;} .gmeter .ring.r3{inset:50%; border:none;}
 .gmeter .ax{position:absolute; background:var(--line);}
 .gmeter .ax.h{left:0; right:0; top:50%; height:1px;} .gmeter .ax.v{top:0; bottom:0; left:50%; width:1px;}
-.gmeter .dot{position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-9px; border-radius:50%; background:var(--grad); box-shadow:0 0 18px rgba(255,107,26,.8); transition:transform .25s var(--ease);}
+.gmeter .dot{position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-9px; border-radius:50%; background:var(--grad); box-shadow:0 0 18px rgba(var(--accent-rgb),.8); transition:transform .25s var(--ease);}
 .gmeter .trail{position:absolute; inset:0;}
 .gm-vals{display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); font-weight:700; margin-top:8px;}
 .gm-vals b{font-family:var(--digi); color:var(--text); font-size:15px;}
@@ -518,29 +518,29 @@ body.dash-manual .cl-close{display:grid;}
 .tc-tags{display:flex; gap:5px; margin-top:6px; flex-wrap:wrap;}
 .tag{font-style:normal; font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; background:var(--card-2); color:var(--text-muted); white-space:nowrap;}
 .tag.pur{background:rgba(176,107,255,.16);}
-.tag.acc{background:rgba(255,107,26,.14); color:var(--accent);}
+.tag.acc{background:rgba(var(--accent-rgb),.14); color:var(--accent);}
 .tc-num{text-align:right; flex-shrink:0;}
 .tc-num b{font-family:var(--digi); font-size:22px; line-height:1;}
 .tc-num span{font-size:11px; color:var(--text-muted); font-weight:700; margin-left:2px;}
 .tc-num small{display:block; font-size:11.5px; color:var(--text-muted); margin-top:4px; font-weight:600;}
 .tc-check{position:absolute; top:10px; right:10px; width:24px; height:24px; border-radius:50%; border:2px solid var(--text-faint); display:none; place-items:center; background:var(--card); font-size:12px; font-weight:800; color:#fff;}
 .selmode .tc-check{display:grid;}
-.trip-card.sel{border-color:var(--accent); background:linear-gradient(0deg, rgba(255,107,26,.07), rgba(255,107,26,.07)), var(--card);}
+.trip-card.sel{border-color:var(--accent); background:linear-gradient(0deg, rgba(var(--accent-rgb),.07), rgba(var(--accent-rgb),.07)), var(--card);}
 .trip-card.sel .tc-check{background:var(--grad); border-color:transparent;}
 .selmode .tc-num{margin-right:26px;}
 .cmp-bar{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 96px); transform:translate(-50%,40px) scale(.9); opacity:0; pointer-events:none; z-index:70; transition:transform .5s var(--spring), opacity .3s; display:flex; gap:8px;}
 .cmp-bar.show{transform:translate(-50%,0); opacity:1; pointer-events:auto;}
-.cmp-bar button{border:none; height:52px; padding:0 22px; border-radius:999px; font-weight:800; font-size:15px; background:var(--grad); color:#fff; box-shadow:0 14px 34px -10px rgba(255,107,26,.8); white-space:nowrap;}
+.cmp-bar button{border:none; height:52px; padding:0 22px; border-radius:999px; font-weight:800; font-size:15px; background:var(--grad); color:#fff; box-shadow:0 14px 34px -10px rgba(var(--accent-rgb),.8); white-space:nowrap;}
 .cmp-bar button:disabled{background:var(--card-3); color:var(--text-muted); box-shadow:none;}
 
 /* Piste */
-.new-track{text-align:left; display:flex; align-items:center; gap:12px; width:100%; padding:16px; border-radius:22px; border:1.5px dashed var(--accent); background:rgba(255,107,26,.06); color:var(--accent); font-weight:800; font-size:15px; margin-bottom:12px; transition:transform .3s var(--spring);}
+.new-track{text-align:left; display:flex; align-items:center; gap:12px; width:100%; padding:16px; border-radius:22px; border:1.5px dashed var(--accent); background:rgba(var(--accent-rgb),.06); color:var(--accent); font-weight:800; font-size:15px; margin-bottom:12px; transition:transform .3s var(--spring);}
 .new-track:active{transform:scale(.97);}
 .new-track i{width:36px; height:36px; border-radius:12px; background:var(--grad); color:#fff; display:grid; place-items:center; font-style:normal; font-size:22px;}
 .track-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
 .track-card{background:var(--card); border:1px solid var(--line); border-radius:24px; padding:12px; box-shadow:var(--tile-shadow); cursor:pointer; transition:transform .35s var(--spring); position:relative; overflow:hidden;}
 .track-card:active{transform:scale(.96);}
-.track-card .tk-shape{aspect-ratio:1.15; border-radius:16px; background:radial-gradient(80% 80% at 50% 40%, rgba(255,107,26,.12), transparent 70%), var(--card-2); padding:10px;}
+.track-card .tk-shape{aspect-ratio:1.15; border-radius:16px; background:radial-gradient(80% 80% at 50% 40%, rgba(var(--accent-rgb),.12), transparent 70%), var(--card-2); padding:10px;}
 .track-card b{display:block; font-size:15px; margin-top:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .track-card span{display:block; font-size:12px; color:var(--text-muted); font-weight:600; margin-top:2px;}
 .track-card .tk-best{font-family:var(--digi); font-weight:700; color:var(--pur); font-size:16px; margin-top:6px;}
@@ -598,7 +598,7 @@ svg.shape .sh-sec{fill:none; stroke-width:4; stroke-linecap:round; stroke-linejo
 .kpi span{display:block; font-size:10.5px; font-weight:800; letter-spacing:.06em; color:var(--text-muted); text-transform:uppercase;}
 .kpi b{font-family:var(--digi); font-size:21px; font-weight:700; display:block; margin-top:4px; font-variant-numeric:tabular-nums;}
 .kpi b small{font-family:var(--font); font-size:11px; color:var(--text-muted); margin-left:2px;}
-.kpi.hl{background:radial-gradient(120% 120% at 0 0, rgba(255,107,26,.18), transparent 60%), var(--card);}
+.kpi.hl{background:radial-gradient(120% 120% at 0 0, rgba(var(--accent-rgb),.18), transparent 60%), var(--card);}
 .kpi.pu b{color:var(--pur);}
 
 canvas.chart{width:100%; height:190px; display:block; touch-action:pan-y; cursor:crosshair;}
@@ -613,7 +613,7 @@ canvas.gg{width:100%; max-width:300px; aspect-ratio:1; display:block; margin:0 a
 .laptable td{padding:9px 4px; border-top:1px solid var(--line); font-family:var(--digi); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap;}
 .laptable tr{cursor:pointer; transition:background .2s;}
 .laptable tbody tr:active{background:var(--card-2);}
-.laptable tr.cur td{background:rgba(255,107,26,.08);}
+.laptable tr.cur td{background:rgba(var(--accent-rgb),.08);}
 .laptable td.n{color:var(--text-muted); font-family:var(--font);}
 .laptable .t-best{color:var(--pur);}
 .sc{display:inline-block; padding:3px 6px; border-radius:7px; font-size:12px; min-width:52px; text-align:center;}
@@ -625,7 +625,7 @@ canvas.gg{width:100%; max-width:300px; aspect-ratio:1; display:block; margin:0 a
 
 .split-row{display:grid; grid-template-columns:76px minmax(0,1fr) 58px 52px; gap:8px; align-items:center; padding:9px 2px; border-top:1px solid var(--line); cursor:pointer; font-size:13px;}
 .split-row:first-child{border-top:none;}
-.split-row.cur{background:rgba(255,107,26,.08); border-radius:10px;}
+.split-row.cur{background:rgba(var(--accent-rgb),.08); border-radius:10px;}
 .split-row .sl{font-weight:700; color:var(--text-muted); font-size:12px;}
 .split-row .sb{height:8px; border-radius:4px; background:var(--card-2); overflow:hidden;}
 .split-row .sb i{display:block; height:100%; border-radius:4px; background:var(--grad); transform-origin:left; animation:growX .8s var(--ease) both;}
@@ -674,7 +674,7 @@ canvas.gg{width:100%; max-width:300px; aspect-ratio:1; display:block; margin:0 a
 .cmp-note{font-size:13px; color:var(--text-muted); line-height:1.5; padding:4px 4px 10px;}
 
 /* Dettaglio pista */
-.trk-hero{position:relative; border-radius:28px; padding:18px; margin-bottom:10px; background:radial-gradient(90% 80% at 50% 30%, rgba(255,107,26,.16), transparent 70%), var(--card); border:1px solid var(--line); box-shadow:var(--tile-shadow);}
+.trk-hero{position:relative; border-radius:28px; padding:18px; margin-bottom:10px; background:radial-gradient(90% 80% at 50% 30%, rgba(var(--accent-rgb),.16), transparent 70%), var(--card); border:1px solid var(--line); box-shadow:var(--tile-shadow);}
 .trk-hero .big-shape{height:230px;}
 .trk-hero .sec-leg{display:flex; justify-content:center; gap:14px; font-size:11.5px; font-weight:800; color:var(--text-muted); margin-top:8px;}
 .trk-hero .sec-leg i{display:inline-block; width:12px; height:4px; border-radius:2px; margin-right:5px; vertical-align:middle;}
@@ -707,15 +707,15 @@ canvas.gg{width:100%; max-width:300px; aspect-ratio:1; display:block; margin:0 a
 .ed-tools{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px;}
 .ed-tools button,.ed-acts button{border:1px solid var(--line); background:var(--card-2); border-radius:14px; padding:9px 4px 7px; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11px; font-weight:800; color:var(--text-muted); transition:all .3s var(--spring);}
 .ed-tools button svg,.ed-acts button svg{width:21px; height:21px;}
-.ed-tools button.active{background:var(--grad); color:#fff; border-color:transparent; transform:translateY(-2px); box-shadow:0 10px 22px -12px rgba(255,107,26,.9);}
+.ed-tools button.active{background:var(--grad); color:#fff; border-color:transparent; transform:translateY(-2px); box-shadow:0 10px 22px -12px rgba(var(--accent-rgb),.9);}
 .ed-tools button:active,.ed-acts button:active{transform:scale(.92);}
 .ed-acts{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; margin-top:6px;}
 .ed-acts button{padding:7px 2px 6px; font-size:10px;}
 .ed-acts button:disabled{opacity:.35;}
 .ed-acts select{padding:7px 16px 7px 5px; font-size:10px; font-weight:800; border-radius:12px; background-position:right 5px center; height:100%;}
 .lmap.drawing{cursor:crosshair; touch-action:none;}
-.ed-h{width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; border:3px solid #ff6b1a; box-shadow:0 2px 8px rgba(0,0,0,.5);}
-.ed-h.sel{background:#ff6b1a; border-color:#fff; transform:scale(1.35);}
+.ed-h{width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; border:3px solid var(--accent); box-shadow:0 2px 8px rgba(0,0,0,.5);}
+.ed-h.sel{background:var(--accent); border-color:#fff; transform:scale(1.35);}
 .ed-arrow{width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-bottom:11px solid #fff; filter:drop-shadow(0 1px 2px rgba(0,0,0,.7));}
 .sf-flag{width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:8px; background:repeating-conic-gradient(#111 0 25%, #fff 0 50%) 50%/10px 10px; border:2px solid #fff; box-shadow:0 3px 10px rgba(0,0,0,.6);}
 .gate-lbl{width:max-content; font-family:var(--digi); font-weight:700; font-size:11px; color:#fff; background:rgba(10,10,12,.8); padding:2px 6px; border-radius:6px; white-space:nowrap; transform:translate(-50%,-50%);}
@@ -736,7 +736,7 @@ canvas.gg{width:100%; max-width:300px; aspect-ratio:1; display:block; margin:0 a
 .pick-item .pi-ic.ico svg{width:22px; height:22px;}
 .pick-item b{display:block; font-size:15px;}
 .pick-item span{display:block; font-size:12.5px; color:var(--text-muted); margin-top:2px;}
-.pick-item.on{background:rgba(255,107,26,.1);}
+.pick-item.on{background:rgba(var(--accent-rgb),.1);}
 
 /* Popup giro (sopra app e cruscotto) */
 .lap-pop{position:fixed; left:50%; top:50%; z-index:9700; transform:translate(-50%,-50%) scale(.6); opacity:0; pointer-events:none; text-align:center; padding:22px 34px; border-radius:30px; background:rgba(12,12,16,.92); color:#fff; border:1px solid rgba(255,255,255,.12); box-shadow:0 30px 80px -20px rgba(0,0,0,.8); transition:transform .55s var(--spring), opacity .3s; min-width:260px;}
@@ -801,7 +801,7 @@ svg.shape .sh-fin{fill:#111; stroke:#fff; stroke-width:2;}
 .dm-btns{position:absolute; left:10px; top:calc(env(safe-area-inset-top,0px) + 10px); z-index:500; display:flex; gap:6px;}
 .dm-btns button{height:38px; min-width:38px; padding:0 10px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(10,10,12,.78); color:#fff; display:flex; align-items:center; justify-content:center; gap:6px; font-size:12px; font-weight:800;}
 .dm-btns button svg{width:17px; height:17px;}
-.dm-btns button.on{color:#ff6b1a; border-color:rgba(255,107,26,.5);}
+.dm-btns button.on{color:var(--accent); border-color:rgba(var(--accent-rgb),.5);}
 #dmTracks.on{background:#4fc3ff; color:#04121c; border-color:transparent;}
 .dm-lbl{width:max-content; transform:translate(-50%,-50%); white-space:nowrap; background:#4fc3ff; color:#04121c; font-weight:800; font-size:12px; padding:7px 11px; border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,.5); cursor:pointer; animation:dmPulse 1.8s infinite;}
 @keyframes dmPulse{0%{box-shadow:0 0 0 0 rgba(79,195,255,.6);}70%{box-shadow:0 0 0 12px rgba(79,195,255,0);}100%{box-shadow:0 0 0 0 rgba(79,195,255,0);}}
@@ -820,7 +820,7 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
 .auto-row b{display:block; font-size:14.5px;} .auto-row span{display:block; font-size:12px; color:var(--text-muted); margin-top:2px; line-height:1.35;}
 /* Tappe del percorso su strada */
 .ed-wp{width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:#4fc3ff; color:#04121c; border:3px solid #fff; display:grid; place-items:center; font-family:var(--digi); font-weight:700; font-size:13px; box-shadow:0 3px 10px rgba(0,0,0,.5);}
-.ed-wp.sel{background:#ff6b1a; color:#fff; transform:scale(1.2);}
+.ed-wp.sel{background:var(--accent); color:#fff; transform:scale(1.2);}
 .ed-tools button{font-size:10.5px;}
 
 .track-card .tk-best{color:var(--pur);} .dm-lbl{color:#0a0a0c;}
@@ -834,6 +834,169 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
 .legend{pointer-events:auto;}
 .ov-map{flex-basis:46svh;}
 
+/* ===================== Tema chiaro: piu' contrasto ===================== */
+:root[data-theme="light"] body{background:radial-gradient(120% 55% at 50% -12%, rgba(var(--accent-rgb),.16), transparent 62%), linear-gradient(180deg,#e3e7ed,#d4d9e2 70%) fixed;}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]) body{background:radial-gradient(120% 55% at 50% -12%, rgba(var(--accent-rgb),.16), transparent 62%), linear-gradient(180deg,#e3e7ed,#d4d9e2 70%) fixed;} }
+:root[data-theme="light"] .topbar:not(.scrolled){background:transparent;}
+:root[data-theme="light"] .t, :root[data-theme="light"] .card, :root[data-theme="light"] .panel, :root[data-theme="light"] .row-list{border-color:rgba(16,24,40,.10);}
+:root[data-theme="light"] .switch{background:#c3cad5;}
+:root[data-theme="light"] .t-speed{background:radial-gradient(120% 100% at 50% 0%, rgba(var(--accent-rgb),.22), transparent 60%), #10131a; color:#f4f4f6; border-color:transparent;}
+:root[data-theme="light"] .t-speed .gauge-unit, :root[data-theme="light"] .t-speed .rpm-row{color:#9a9aa3;}
+:root[data-theme="light"] .t-speed .rpm-row b{color:#f4f4f6;}
+:root[data-theme="light"] .t-speed path[stroke="var(--card-3)"]{stroke:#2a2a31;}
+:root[data-theme="light"] .t-speed .rpm-bar i:not(.on){background:#2a2a31;}
+
+/* ===================== Schermata iniziale ===================== */
+.demo-link{display:flex; align-items:center; justify-content:center; gap:8px; margin:6px auto 0; background:none; border:none; color:var(--text-muted); font-size:14px; font-weight:700; padding:12px;}
+.demo-link svg{width:14px; height:14px; color:var(--accent);}
+
+/* ===================== Modalita' solo telemetria ===================== */
+.tele-only{display:none !important;}
+body.mode-tele .tele-only{display:revert !important;}
+body.mode-tele .t.tele-only{display:flex !important;}
+body.mode-tele .ecu-only{display:none !important;}
+body.mode-tele .ecu-hide{visibility:hidden;}
+
+/* ===================== Home: riquadri nuovi ===================== */
+.mnt-tile{background:radial-gradient(120% 140% at 0 0, rgba(255,204,0,.18), transparent 60%), var(--card); border-color:rgba(255,204,0,.35) !important;}
+.mnt-tile.due{background:radial-gradient(120% 140% at 0 0, rgba(255,59,48,.20), transparent 60%), var(--card); border-color:rgba(255,59,48,.4) !important;}
+.mnt-tile .mt-ic{width:52px; height:52px; border-radius:16px; display:grid; place-items:center; font-size:24px; background:var(--card-2); flex-shrink:0;}
+.mt-main{flex:1; min-width:0;} .mt-main small{display:block; font-size:11px; font-weight:800; letter-spacing:.1em; color:var(--text-muted);}
+.mt-main b{display:block; font-size:15px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;} .mt-main span{display:block; font-size:12.5px; color:var(--text-muted); margin-top:3px;}
+.phone-tile{flex-direction:row !important; align-items:center; gap:14px; cursor:pointer; min-height:84px; background:radial-gradient(120% 140% at 0 0, rgba(var(--accent-rgb),.16), transparent 60%), var(--card);}
+.phone-tile .ic{width:52px; height:52px; border-radius:16px; display:grid; place-items:center; background:var(--grad); color:#fff; flex-shrink:0;} .phone-tile .ic svg{width:26px; height:26px;}
+.alm-tile{cursor:pointer;} .alm-tile .ic{width:42px; height:42px; border-radius:14px; display:grid; place-items:center; background:rgba(47,211,107,.14); color:var(--ok);} .alm-tile .ic svg{width:22px; height:22px;}
+.alm-tile b{display:block; font-size:15px; margin-top:auto; padding-top:10px;} .alm-tile .st{font-size:12px; color:var(--text-muted); font-weight:600;}
+.alm-tile.alert{background:linear-gradient(135deg,#ff3b30,#c81d3c); color:#fff; animation:blink 1s infinite;} .alm-tile.alert .st{color:#fff;} .alm-tile.alert .ic{background:rgba(255,255,255,.2); color:#fff;}
+.nav-btn.dot::after{content:""; position:absolute; top:6px; right:14px; width:8px; height:8px; border-radius:50%; background:#ffcc00; box-shadow:0 0 0 2px var(--glass);}
+
+/* ===================== Effetti pulsanti ===================== */
+.fx-flame{position:absolute; border-radius:50% 50% 45% 45%; pointer-events:none; z-index:3; transform:translate(-50%,-50%); background:radial-gradient(circle at 50% 70%,#fff6d0,#ffd23f 30%,#ff6b1a 60%,rgba(255,59,48,0) 75%); animation:fxFlame .95s var(--ease) both;}
+@keyframes fxFlame{0%{opacity:0; transform:translate(-50%,-50%) scale(.3);}15%{opacity:1;}100%{opacity:0; transform:translate(calc(-50% + var(--fx)),calc(-50% + var(--fy))) scale(1.4);}}
+.bell{position:relative; width:42px; height:42px; border-radius:14px; display:grid; place-items:center; background:var(--card-2); color:var(--text-muted); flex-shrink:0; transition:background .3s, color .3s;}
+.bell svg{width:22px; height:22px; transform-origin:50% 10%;}
+.bip-row:has(.switch.on) .bell{background:linear-gradient(135deg,#4fc3ff,#2f7bff); color:#fff;}
+.bell.ringing svg{animation:bellRing .9s var(--ease);}
+@keyframes bellRing{0%{transform:rotate(0)}12%{transform:rotate(22deg)}26%{transform:rotate(-20deg)}40%{transform:rotate(15deg)}54%{transform:rotate(-10deg)}68%{transform:rotate(6deg)}84%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+.fx-wave{position:absolute; inset:0; border-radius:14px; border:2px solid #4fc3ff; pointer-events:none; animation:fxWave .9s var(--ease) both;}
+@keyframes fxWave{from{opacity:.9; transform:scale(1);}to{opacity:0; transform:scale(1.9);}}
+.t.tg.zap .ic{animation:zap .7s var(--ease);}
+@keyframes zap{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9); transform:rotate(-8deg) scale(1.4);}60%{box-shadow:0 0 0 14px rgba(255,255,255,0);}100%{transform:rotate(-8deg) scale(1.05);}}
+
+/* ===================== Cambio ===================== */
+.sx-card{background:var(--card); border:1px solid var(--line); border-radius:26px; padding:16px; margin-bottom:10px; box-shadow:var(--tile-shadow); position:relative; overflow:hidden;}
+.sx-card::before{content:""; position:absolute; inset:0; background:radial-gradient(110% 80% at 0 0, rgba(var(--accent-rgb),.14), transparent 60%); pointer-events:none;}
+.sx-card.pop::before{background:radial-gradient(110% 80% at 0 0, rgba(255,59,48,.14), transparent 60%);}
+.sx-head{display:flex; gap:12px; align-items:flex-start; position:relative;}
+.sx-head > div:nth-child(2){flex:1; min-width:0;}
+.sx-head b{display:block; font-size:17px; letter-spacing:-.02em;}
+.sx-head span{display:block; font-size:12.5px; color:var(--text-muted); line-height:1.45; margin-top:3px;}
+.sx-head em{font-style:normal; color:var(--text); font-weight:700;}
+.sx-ic{width:44px; height:44px; border-radius:14px; display:grid; place-items:center; background:var(--grad); color:#fff; flex-shrink:0;}
+.sx-ic.fl{background:linear-gradient(135deg,#ff9a3d,#ff3b30 60%,#b0124a);} .sx-ic svg{width:22px; height:22px;}
+.sx-body{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:14px; position:relative; transition:opacity .4s, filter .4s;}
+.sx-body.one{grid-template-columns:auto minmax(0,1fr); align-items:center; gap:14px;}
+.sx-body .fader-box{background:var(--card-2); border-color:transparent; box-shadow:none;}
+.fader-box.big .fader{height:230px; width:72px;}
+.sx-scale{display:flex; flex-direction:column; justify-content:space-between; height:230px; padding:8px 0;}
+.sx-scale div{border-left:3px solid var(--card-3); padding-left:10px;} .sx-scale div.mid{border-color:var(--accent);}
+.sx-scale b{display:block; font-family:var(--digi); font-size:18px;} .sx-scale span{font-size:12px; color:var(--text-muted); font-weight:600;}
+.fx-note{font-size:11px; color:var(--text-muted); margin:8px 0 0; text-align:center; font-weight:600;}
+#popSliders{display:grid !important;}
+#popSliders:not(.show){opacity:.35; filter:saturate(.3); pointer-events:none;}
+#popSliders:not(.show) .fader-box{opacity:1;}
+.sx-card .pop-hint{position:relative; margin:12px 0 0;}
+.bip-row{display:flex; align-items:center; gap:12px;}
+
+/* ===================== Altro ===================== */
+input.inl{background:var(--card-2); border:1px solid transparent; border-radius:10px; color:var(--text); text-align:right; font-size:15px; font-weight:600; padding:8px 10px; width:150px; outline:none; transition:border-color .2s;}
+input.inl:focus{border-color:var(--accent);}
+input.inl.num{width:110px; font-family:var(--digi);}
+.inl-wrap{display:flex; align-items:center; gap:6px;} .inl-wrap em{font-style:normal; color:var(--text-muted); font-size:13px; font-weight:700;}
+#bikeNameInput{background:var(--card-2); border:1px solid transparent; border-radius:10px; color:var(--text); padding:8px 10px; width:170px;}
+.brand-box{padding:14px 16px;} .brand-box b{display:block; font-size:15.5px;} .brand-box > span{display:block; font-size:12.5px; color:var(--text-muted); margin-top:2px;}
+.brand-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:12px;}
+.brand-sw{display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px 4px; border-radius:14px; border:1.5px solid transparent; background:var(--card-2); font-size:10.5px; font-weight:700; color:var(--text-muted); cursor:pointer; transition:transform .3s var(--spring), border-color .2s; position:relative; text-align:center;}
+.brand-sw i{width:30px; height:30px; border-radius:50%; box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);}
+.brand-sw.on{border-color:var(--accent); color:var(--text); transform:translateY(-2px);}
+.brand-sw:active{transform:scale(.92);}
+.brand-sw input{position:absolute; inset:0; opacity:0; cursor:pointer;}
+
+/* ===================== Manutenzione ===================== */
+.mt-row{display:flex; align-items:center; gap:12px; padding:10px 2px;}
+.mt-row.off{opacity:.45;}
+.mt-ring{--p:0; width:44px; height:44px; border-radius:50%; flex-shrink:0; display:grid; place-items:center; background:conic-gradient(var(--ok) calc(var(--p)*1%), var(--card-3) 0);}
+.mt-row.soon .mt-ring{background:conic-gradient(#ffcc00 calc(var(--p)*1%), var(--card-3) 0);}
+.mt-row.due .mt-ring{background:conic-gradient(var(--danger) 100%, var(--card-3) 0);}
+.mt-ring span{width:34px; height:34px; border-radius:50%; background:var(--card); display:grid; place-items:center; font-family:var(--digi); font-size:11px; font-weight:700;}
+.mt-row.due .mt-ring span{color:var(--danger); font-size:16px;}
+.mt-txt{flex:1; min-width:0;} .mt-txt b{display:block; font-size:14.5px;} .mt-txt span{display:block; font-size:12.5px; color:var(--text-muted); margin-top:1px;}
+.mt-row.due .mt-txt span{color:var(--danger); font-weight:700;} .mt-row.soon .mt-txt span{color:#d9a400; font-weight:700;}
+.mnt-list .mt-item + .mt-item{border-top:1px solid var(--line);}
+.mt-item > div:first-child{cursor:pointer;}
+.mt-edit{padding:4px 2px 14px; animation:riseFrom .35s var(--ease);}
+.mt-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:8px;}
+.mt-grid label{font-size:10.5px; font-weight:800; letter-spacing:.06em; color:var(--text-muted); text-transform:uppercase; display:flex; flex-direction:column; gap:4px;}
+.mt-grid input, .mt-grid select{width:100%; background:var(--card-2); border:1px solid var(--line); border-radius:10px; padding:9px 8px; color:var(--text); font-size:14px; font-family:var(--digi); text-transform:none; letter-spacing:0;}
+.mt-grid select{font-family:var(--font);}
+.mnt-top{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:6px;}
+.mnt-stat{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px; box-shadow:var(--tile-shadow);}
+.mnt-stat span{display:block; font-size:10px; font-weight:800; letter-spacing:.1em; color:var(--text-muted);}
+.mnt-stat b{font-family:var(--digi); font-size:22px;}
+.mnt-stat.sw .switch{margin-top:6px;}
+
+/* ===================== Antifurto ===================== */
+.al-ev{cursor:pointer; transition:transform .3s var(--spring);} .al-ev:active{transform:scale(.98);}
+.al-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px;}
+.al-head b{display:block; font-size:15px; text-transform:capitalize;} .al-head span{display:block; font-size:12.5px; color:var(--text-muted); margin-top:2px;}
+.al-lv{font-style:normal; font-size:11px; font-weight:800; padding:4px 9px; border-radius:999px;}
+.al-lv.r{background:rgba(255,59,48,.15); color:var(--danger);} .al-lv.y{background:rgba(255,204,0,.18); color:#c79600;} .al-lv.g{background:rgba(47,211,107,.15); color:var(--ok);}
+.al-spark{width:100%; height:34px; display:block;} .al-spark polyline{fill:none; stroke:#ff3b30; stroke-width:1.6; vector-effect:non-scaling-stroke;}
+.al-none{font-size:12px; color:var(--text-faint);}
+
+/* ===================== Telemetria: comandi piu' grandi e ordinati ===================== */
+.sess-card{background:var(--card); border:1px solid var(--line); border-radius:24px; padding:10px; margin-bottom:10px; box-shadow:var(--tile-shadow); display:flex; flex-direction:column; gap:8px;}
+.kind-big{display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:0; background:none; border:none; box-shadow:none;}
+.kind-big button{display:flex; align-items:center; gap:10px; padding:12px; border-radius:16px; border:1.5px solid var(--line); background:var(--card-2); text-align:left; color:var(--text-muted); transition:all .35s var(--ease);}
+.kind-big button svg{width:24px; height:24px; flex-shrink:0;}
+.kind-big button b{display:block; font-size:15px; color:inherit;} .kind-big button small{display:block; font-size:11.5px; font-weight:600; opacity:.85;}
+.kind-big button.active{background:var(--grad); color:#fff; border-color:transparent; box-shadow:0 10px 24px -12px rgba(var(--accent-rgb),.9);}
+.sess-card .track-pick{box-shadow:none; background:var(--card-2); border-color:transparent; padding:8px 12px 8px 8px;}
+.sess-card[data-kind="strada"] .track-pick{display:none;}
+.sess-card .auto-row{margin:0; box-shadow:none; border:none; background:transparent; padding:6px 6px 4px;}
+.track-pick.off{opacity:.55;}
+.ctl-bar{background:var(--bg); border-bottom:1px solid var(--line); padding:8px 0 6px; flex-shrink:0;}
+.ctl-row{display:flex; gap:8px; overflow-x:auto; padding:2px 12px; scrollbar-width:none; -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 18px),transparent);}
+.ctl-row::-webkit-scrollbar{display:none;}
+.ctl-row:empty{display:none;}
+.ctl-row .chip{flex-shrink:0; padding:10px 16px; font-size:14px; border-radius:14px; background:var(--card);}
+.ctl-row .chip.active{background:var(--grad); color:#fff;}
+.ctl-row.sub{margin-top:6px;}
+.ctl-row.sub::before{content:"CURVE"; flex-shrink:0; align-self:center; font-size:10px; font-weight:800; letter-spacing:.12em; color:var(--text-muted);}
+.ctl-row.sub .chip{padding:7px 12px; font-size:12.5px; border-radius:12px;}
+.ctl-row.sub .chip.active{background:var(--text); color:var(--bg);}
+.ov-map{flex-basis:40svh;}
+
+/* ===================== Cruscotto: orario in alto a destra, mappa con viste ===================== */
+#dashboard.mapopen .cl{position:static;}
+#dashboard.mapopen .cl-top .r{position:absolute; right:calc(env(safe-area-inset-right,0px) + 12px); top:calc(env(safe-area-inset-top,0px) + 10px); z-index:6; background:rgba(5,5,6,.72); padding:5px 12px; border-radius:12px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);}
+#dashMapPanel{overflow:hidden;}
+#dashMapRot{position:absolute; left:-35%; top:-35%; width:170%; height:170%; transform-origin:50% 50%; will-change:transform;}
+#dashMapPanel:not([data-view="guida"]) #dashMapRot{left:0; top:0; width:100%; height:100%;}
+#dashMapInner{width:100%; height:100%;}
+#dashMapPanel .dm-btns{top:calc(env(safe-area-inset-top,0px) + 10px);}
+.dm-zoom{position:absolute; right:10px; bottom:64px; z-index:500; display:flex; flex-direction:column; gap:6px;}
+.dm-zoom button{width:44px; height:44px; border-radius:13px; border:1px solid rgba(255,255,255,.14); background:rgba(10,10,12,.78); color:#fff; font-size:24px; font-weight:600; line-height:1;}
+.dm-zoom button:active{transform:scale(.9);}
+.dm-attr{position:absolute; left:8px; bottom:6px; z-index:500; font-size:9px; color:#aaa; background:rgba(0,0,0,.4); padding:1px 5px; border-radius:4px;}
+#dmCenter{gap:5px;} #dmCenter svg{width:16px; height:16px;}
+.me-arrow{width:0; height:0; border-left:11px solid transparent; border-right:11px solid transparent; border-bottom:26px solid var(--accent); filter:drop-shadow(0 0 0 #fff) drop-shadow(0 2px 6px rgba(0,0,0,.7)); position:relative;}
+.me-arrow::after{content:""; position:absolute; left:-5px; top:15px; width:10px; height:10px; border-radius:50%; background:#fff;}
+.dm-lbl{transform:translate(-50%,-50%) rotate(var(--mrot,0deg)) !important;}
+.rl-sub{display:block; font-size:12px; color:var(--text-muted); font-weight:500; margin-top:2px;}
+
+.mt-grid{align-items:end;}
+
 </style>
 </head>
 <body>
@@ -841,7 +1004,8 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
 
 <svg width="0" height="0" style="position:absolute">
   <defs>
-    <linearGradient id="gGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffa53d"/><stop offset=".6" stop-color="#ff6b1a"/><stop offset="1" stop-color="#ff3b30"/></linearGradient>
+    <linearGradient id="gGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--accent-2)"/><stop offset=".6" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent-3)"/></linearGradient>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M11 18.5h2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M5 4h14v9H5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 4h3.5v3H5zM12 4h3.5v3H12zM8.5 7H12v3H8.5zM15.5 7H19v3h-3.5zM5 10h3.5v3H5zM12 10h3.5v3H12z" fill="currentColor"/></symbol><symbol id="i-road" viewBox="0 0 24 24"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 10v3M12 16v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-8l1-8Z" fill="currentColor"/></symbol>
     <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z" fill="currentColor"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -875,22 +1039,18 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
       <button class="tb-btn" onclick="toggleTheme()" aria-label="Cambia tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg></button>
     </div>
     <h1>Come vuoi<br>partire?</h1>
-    <p class="sub">Collega la centralina per regolare il cambio, oppure usa solo il GPS del telefono.</p>
+    <p class="sub">Collega la centralina per regolare il cambio, oppure usa il telefono come strumento di telemetria e cruscotto.</p>
     <button class="mode primary" onclick="connetti()">
       <span class="mi"><svg><use href="#i-bt"/></svg></span>
       <span><b>Connetti centralina</b><span>Cambio, pop &amp; bang, blocco e piega</span></span>
       <span class="go">›</span>
     </button>
-    <button class="mode" onclick="avviaSoloGps()">
-      <span class="mi"><svg><use href="#i-gps"/></svg></span>
-      <span><b>Solo GPS</b><span>Velocità, percorsi e cruscotto, senza centralina</span></span>
+    <button class="mode" onclick="avviaTelemetria()">
+      <span class="mi"><svg><use href="#i-gauge"/></svg></span>
+      <span><b>Telemetria</b><span>GPS e sensori del telefono: giri, traiettorie, piega e cruscotto, senza centralina</span></span>
       <span class="go">›</span>
     </button>
-    <button class="mode" onclick="avviaDemo()">
-      <span class="mi"><svg><use href="#i-play"/></svg></span>
-      <span><b>Demo</b><span>Prova l'app con dati simulati</span></span>
-      <span class="go">›</span>
-    </button>
+    <button class="demo-link" onclick="avviaDemo()"><svg><use href="#i-play"/></svg>Prova la demo con dati simulati</button>
   </div>
 </div>
 
@@ -919,32 +1079,34 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
           </svg>
           <div class="readout"><div class="gauge-speed" id="speedNum">0</div><div class="gauge-unit">KM/H</div></div>
         </div>
-        <div class="rpm-bar" id="homeRpmBar"></div>
-        <div class="rpm-row"><span>GIRI <b id="homeRpm">—</b></span><span>CAMBIATE <b id="homeShifts" data-bump>0</b></span></div>
+        <div class="rpm-bar ecu-only" id="homeRpmBar"></div>
+        <div class="rpm-row ecu-only"><span>GIRI <b id="homeRpm">—</b></span><span>CAMBIATE <b id="homeShifts" data-bump>0</b></span></div>
       </div>
 
-      <div class="t w4 lock-row pop-in" id="lockRow" onclick="toggleLock()" style="--i:1">
+      <div class="t w4 pop-in home-sess mnt-tile" id="homeMnt" style="display:none;--i:1" onclick="Mnt.open()"></div>
+      <div class="t w4 pop-in phone-tile tele-only" id="phoneTile" style="--i:1" onclick="Phone.calibrate()"><div class="ic"><svg><use href="#i-phone"/></svg></div><div class="mt-main"><small>SENSORI DEL TELEFONO</small><b>Attiva piega e forze G</b><span>Fissa il telefono alla moto, tienila dritta e tocca qui</span></div><span class="hs-go">›</span></div>
+      <div class="t w4 lock-row pop-in ecu-only" id="lockRow" onclick="toggleLock()" style="--i:1">
         <div class="lk"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path id="lockShackle" d="M10 15V11a6 6 0 0 1 12 0v4"/><rect x="6.5" y="15" width="19" height="13" rx="3.5" fill="currentColor" stroke="none"/></svg></div>
         <div class="lock-text"><b id="lockTitle">Moto attiva</b><span id="lockSub">Tocca per bloccare l'accensione</span></div>
         <div class="lock-led" id="lockSwitch"></div>
       </div>
 
-      <div class="t w2 tg pop-in" id="qsSwitch" onclick="toggleQs()" style="--i:2">
+      <div class="t w2 tg pop-in ecu-only" id="qsSwitch" onclick="toggleQs()" style="--i:2">
         <div class="ic"><svg><use href="#i-bolt"/></svg></div>
         <b>Quickshifter</b><div class="st"><span class="y">Attivo</span><span class="n">Spento</span></div>
       </div>
-      <div class="t w2 tg pop-in" id="popSwitch" onclick="togglePop()" style="--i:3">
+      <div class="t w2 tg pop-in ecu-only" id="popSwitch" onclick="togglePop()" style="--i:3">
         <div class="ic"><svg><use href="#i-flame"/></svg></div>
         <b>Pop &amp; Bang</b><div class="st" id="homePopState">Off</div>
       </div>
 
-      <div class="t w2 pop-in" style="--i:4">
+      <div class="t w2 pop-in ecu-only" style="--i:4">
         <div class="lbl"><svg style="color:var(--accent)"><use href="#i-bolt"/></svg>Ultimo taglio</div>
         <div class="val" id="homeLastCut" data-bump>—</div>
       </div>
-      <div class="t w2 tg pop-in" id="audSwitch" onclick="toggleAud()" style="--i:5">
-        <div class="ic"><svg><use href="#i-bell"/></svg></div>
-        <b>Bip conferma</b><div class="st"><span class="y">Acceso</span><span class="n">Muto</span></div>
+      <div class="t w2 pop-in ecu-only alm-tile" id="almTile" onclick="Alm.open()" style="--i:5">
+        <div class="ic"><svg><use href="#i-shield"/></svg></div>
+        <b>Antifurto</b><div class="st" id="almTileSt">nessun allarme</div>
       </div>
 
       <div class="t w2 pop-in" style="--i:6">
@@ -990,35 +1152,30 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
   <div class="pane" id="pane-shifter">
     <div class="pane-head"><div><small>Regolazioni</small><h1>Cambio</h1></div></div>
 
-    <div class="seq pop-in" style="--i:0">
-      <div class="seq-top">
-        <div><div class="lbl">Taglio per cambiata</div><div class="seq-total"><span id="cvTotal">75</span><small> ms</small></div></div>
-        <button class="play-btn" id="cvTestBtn" aria-label="Anteprima"><svg><use href="#i-play"/></svg></button>
-      </div>
-      <div class="cv-track">
-        <div class="cv-seg cut" id="cvCut">TAGLIO</div>
-        <div class="cv-seg gap" id="cvGap">PAUSA</div>
-        <div class="cv-seg bang" id="cvBang">BANG</div>
-        <div class="cv-seg" style="flex:1 1 0"></div>
-        <div class="cv-play" id="cvPlay"></div>
+    <div class="sx-card pop-in" style="--i:0">
+      <div class="sx-head"><div class="sx-ic"><svg><use href="#i-bolt"/></svg></div><div><b>Taglio accensione</b><span>Quanto resta interrotta l'accensione a ogni cambiata. Più corto = cambiata più secca, più lungo = più morbida.</span></div></div>
+      <div class="sx-body one">
+        <div class="fader-box big">
+          <div class="fl">Taglio</div>
+          <div class="fv"><span id="cutVal">75</span><small> ms</small></div>
+          <div class="fader" data-for="cutSlider"><div class="ticks"><i></i><i></i><i></i><i></i><i></i></div><div class="ff"></div><div class="fk"></div></div>
+          <div class="steps"><button data-step="cutSlider" data-d="-1">−</button><button data-step="cutSlider" data-d="1">+</button></div>
+          <input class="sr-range" type="range" id="cutSlider" min="20" max="120" step="1" value="75" oninput="onCutInput(this.value)" onchange="onCutCommit(this.value)">
+        </div>
+        <div class="sx-scale"><div><b>20</b><span>molto secco</span></div><div class="mid"><b>60–90</b><span>consigliato</span></div><div><b>120</b><span>morbido</span></div></div>
       </div>
     </div>
 
-    <div class="faders pop-in" style="--i:1">
-      <div class="fader-box">
-        <div class="fl">Taglio</div>
-        <div class="fv"><span id="cutVal">75</span><small> ms</small></div>
-        <div class="fader" data-for="cutSlider"><div class="ticks"><i></i><i></i><i></i><i></i><i></i></div><div class="ff"></div><div class="fk"></div></div>
-        <div class="steps"><button data-step="cutSlider" data-d="-1">−</button><button data-step="cutSlider" data-d="1">+</button></div>
-        <input class="sr-range" type="range" id="cutSlider" min="20" max="120" step="1" value="75" oninput="onCutInput(this.value)" onchange="onCutCommit(this.value)">
-      </div>
-      <div id="popSliders">
+    <div class="sx-card pop pop-in" id="popCard" style="--i:1">
+      <div class="sx-head"><div class="sx-ic fl"><svg><use href="#i-flame"/></svg></div><div><b>Pop &amp; Bang</b><span>Scoppi allo scarico in scalata. <em>Le due regolazioni qui sotto valgono solo in modalità Pop &amp; Bang.</em></span></div><div class="switch" id="popSwitch2" onclick="togglePop()"></div></div>
+      <div class="sx-body" id="popSliders">
         <div class="fader-box">
           <div class="fl">Pausa</div>
           <div class="fv"><span id="pd1Val">40</span><small> ms</small></div>
           <div class="fader gap" data-for="pd1Slider"><div class="ticks"><i></i><i></i><i></i><i></i><i></i></div><div class="ff"></div><div class="fk"></div></div>
           <div class="steps"><button data-step="pd1Slider" data-d="-1">−</button><button data-step="pd1Slider" data-d="1">+</button></div>
           <input class="sr-range" type="range" id="pd1Slider" min="10" max="150" step="1" value="40" oninput="onPd1Input(this.value)" onchange="onPd1Commit(this.value)">
+          <p class="fx-note">attesa prima dello scoppio</p>
         </div>
         <div class="fader-box">
           <div class="fl">Scoppio</div>
@@ -1026,13 +1183,18 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
           <div class="fader bang" data-for="pd2Slider"><div class="ticks"><i></i><i></i><i></i><i></i><i></i></div><div class="ff"></div><div class="fk"></div></div>
           <div class="steps"><button data-step="pd2Slider" data-d="-1">−</button><button data-step="pd2Slider" data-d="1">+</button></div>
           <input class="sr-range" type="range" id="pd2Slider" min="5" max="100" step="1" value="40" oninput="onPd2Input(this.value)" onchange="onPd2Commit(this.value)">
+          <p class="fx-note">durata dello scoppio</p>
         </div>
       </div>
+      <p class="pop-hint" id="popHint">Attiva Pop &amp; Bang con l'interruttore qui sopra per regolare pausa e scoppio.</p>
     </div>
-    <p class="pop-hint" id="popHint">Pausa e scoppio si attivano con Pop &amp; Bang (riquadro in Home).</p>
+
+    <div class="row-list pop-in" style="--i:2">
+      <div class="toggle-row bip-row" style="padding:14px 16px"><div class="bell"><svg><use href="#i-bell"/></svg></div><div style="flex:1"><b>Bip di conferma</b><span>Un bip a ogni cambiata e quando cambi un'impostazione</span></div><div class="switch" id="audSwitch" onclick="toggleAud()"></div></div>
+    </div>
 
     <div class="section-label">Protezioni</div>
-    <div class="panel pop-in" style="--i:2">
+    <div class="panel pop-in" style="--i:3">
       <div class="hslider">
         <div class="top"><label>Intervallo minimo</label><div class="v"><span id="gapVal">180</span><small> ms</small></div></div>
         <input type="range" id="gapSlider" min="100" max="400" step="10" value="180" oninput="onGapInput(this.value)" onchange="onGapCommit(this.value)">
@@ -1046,7 +1208,7 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
     </div>
 
     <div class="section-label">Sessione</div>
-    <div class="grid pop-in" style="--i:3">
+    <div class="grid pop-in" style="--i:4">
       <div class="t w2"><div class="lbl">Cambiate</div><div class="val" id="statShifts" data-bump>0</div></div>
       <div class="t w2"><div class="lbl">Ultimo taglio</div><div class="val" id="statLastCut" data-bump>—</div></div>
     </div>
@@ -1066,21 +1228,20 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
 
     <!-- LIVE -->
     <div class="tsub active" id="tsub-live">
-      <div class="live-ctl pop-in" style="--i:0">
-        <div class="kind-sw" id="kindSw">
-          <button data-k="strada" class="active" onclick="Tele.setKind('strada')">Strada</button>
-          <button data-k="pista" onclick="Tele.setKind('pista')">Pista</button>
+      <div class="sess-card pop-in" data-kind="strada" style="--i:0">
+        <div class="kind-big" id="kindSw">
+          <button data-k="strada" class="active" onclick="Tele.setKind('strada')"><svg><use href="#i-road"/></svg><span><b>Strada</b><small>giri liberi, trip</small></span></button>
+          <button data-k="pista" onclick="Tele.setKind('pista')"><svg><use href="#i-flag"/></svg><span><b>Pista</b><small>tempi, delta, settori</small></span></button>
         </div>
-        <button class="track-pick off" id="trackPick" onclick="Tele.pickTrack()">
+        <button class="track-pick" id="trackPick" onclick="Tele.pickTrack()">
           <span class="tp-shape" id="tpShape"></span>
           <span style="min-width:0"><b id="tpName">Pista automatica</b><span id="tpSub">la più vicina a te</span></span>
           <span class="chev">›</span>
         </button>
-      </div>
-
-      <div class="auto-row pop-in" style="--i:1">
-        <div><b>Registrazione automatica in pista</b><span>Parte da sola quando entri in una pista salvata, si ferma e salva quando esci</span></div>
-        <div class="switch" id="autoSw" onclick="Tele.toggleAuto()"></div>
+        <div class="auto-row">
+          <div><b>Registrazione automatica</b><span>Parte da sola quando entri in una pista salvata e salva quando esci</span></div>
+          <div class="switch" id="autoSw" onclick="Tele.toggleAuto()"></div>
+        </div>
       </div>
       <div class="map-hero pop-in" id="liveMapCard" style="--i:1">
         <div id="liveMap" class="lmap"></div>
@@ -1167,17 +1328,45 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
       </div>
     </div>
 
-    <div class="section-label">Centralina</div>
+    <div class="section-label">Moto</div>
     <div class="row-list">
+      <div class="row-item"><b>Nome</b><input id="bikeNameInput" class="inl" value="La mia moto" onchange="salvaNomeMoto(this.value)"></div>
+      <div class="row-item"><b>Chilometraggio</b><span class="inl-wrap"><input id="odoInput" class="inl num" type="number" inputmode="decimal" min="0" step="0.1" onchange="salvaOdometroInput(this.value)"><em>km</em></span></div>
+      <div class="row-item"><b>Ore motore</b><span class="inl-wrap"><input id="hoursInput" class="inl num" type="number" inputmode="decimal" min="0" step="0.1" onchange="EngineH.set(this.value)"><em>h</em></span></div>
+      <div class="brand-box"><b>Colore dell'app</b><span>Abbina i dettagli (anche del cruscotto) ai colori della tua moto</span><div class="brand-grid" id="brandGrid"></div></div>
+    </div>
+    <p class="panel-desc" style="margin:6px 8px 0">I chilometri si aggiornano da soli col GPS; le ore motore contano il tempo coi giri sopra 300 rpm (senza centralina, il tempo in movimento).</p>
+
+    <div class="section-label">Manutenzione</div>
+    <div class="panel" id="mntSummary"></div>
+
+    <div class="section-label ecu-only">Antifurto</div>
+    <div class="row-list ecu-only">
+      <div class="row-item tap" onclick="Alm.open()"><b>Storico allarmi e impostazioni</b><span class="chev">›</span></div>
+    </div>
+
+    <div class="section-label">Sensori del telefono</div>
+    <div class="panel">
+      <div class="toggle-row"><div><b>Usa i sensori del telefono</b><span>Piega, impennata e forze G quando non c'è la centralina (o non ha il sensore). Meno precisi di un sensore fissato al telaio. <b id="phoneSt" style="display:inline;font-size:13px">Spenti</b></span></div><div class="switch" id="phoneSw" onclick="Phone.toggle()"></div></div>
+      <button class="btn btn-ghost" style="margin-top:12px" onclick="Phone.calibrate()">Calibra (telefono fissato, moto dritta e ferma)</button>
+    </div>
+
+    <div class="section-label ecu-only">Centralina</div>
+    <div class="row-list ecu-only">
       <div class="fw-row tap" onclick="controllaFirmwareManuale()"><b>Firmware</b><span><span class="fw-ver" id="fwVersion">—</span><span class="chev">›</span></span></div>
       <div class="row-item tap" onclick="scollega()"><b style="color:var(--danger);">Disconnetti</b></div>
     </div>
-
-    <div class="section-label">Moto</div>
-    <div class="row-list">
-      <div class="row-item"><b>Nome</b><input id="bikeNameInput" value="La mia moto" onchange="salvaNomeMoto(this.value)"></div>
-      <div class="row-item tap" onclick="modificaOdometro()"><b>Chilometraggio totale</b><span><span class="val" id="odoSettingsVal">0.0 km</span><span class="chev">›</span></span></div>
+    <div class="row-list tele-only">
+      <div class="row-item tap" onclick="scollega()"><b>Torna alla schermata iniziale</b><span class="chev">›</span></div>
     </div>
+
+    <div class="section-label">Backup e trasferimento</div>
+    <div class="row-list">
+      <div class="row-item tap" onclick="Backup.share('all')"><span><b>Condividi tutto</b><span class="rl-sub">Impostazioni, piste, tragitti, manutenzione: per passare a un altro telefono</span></span><span class="chev">›</span></div>
+      <div class="row-item tap" onclick="Backup.share('tracks')"><span><b>Condividi solo le piste</b><span class="rl-sub">File leggero da mandare agli amici</span></span><span class="chev">›</span></div>
+      <div class="row-item tap" onclick="Backup.pick()"><span><b>Importa un backup</b><span class="rl-sub">Apri un file QuickShifter (.json) ricevuto o salvato</span></span><span class="chev">›</span></div>
+    </div>
+    <input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="Backup.load(this)">
 
     <div class="section-label">Aspetto</div>
     <div class="row-list">
@@ -1192,8 +1381,6 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
     <div class="soon-grid">
       <div class="soon-card"><b>Shift light</b><p>Modulo giri dedicato, nessun contatto con l'accensione.</p><div class="badge">PRESTO</div></div>
       <div class="soon-card"><b>Wheelie control</b><p>Limitatore di impennata col sensore di piega.</p><div class="badge">PRESTO</div></div>
-      <div class="soon-card"><b>G-force</b><p>Accelerazioni laterali live.</p><div class="badge">PRESTO</div></div>
-      <div class="soon-card"><b>Cronometro pista</b><p>Giri, settori e mappa tracciato.</p><div class="badge">PRESTO</div></div>
     </div>
   </div>
 </div>
@@ -1201,7 +1388,7 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
 <div class="bottom-nav" id="bottomNav">
   <div class="nav-indicator" id="navIndicator"></div>
   <button class="nav-btn active" data-p="home" onclick="goPane('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg><span>Home</span></button>
-  <button class="nav-btn" data-p="shifter" onclick="goPane('shifter')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4v16M12 4v16M18 4v16"/><rect x="3.5" y="12" width="5" height="3" rx="1" fill="currentColor"/><rect x="9.5" y="7" width="5" height="3" rx="1" fill="currentColor"/><rect x="15.5" y="14" width="5" height="3" rx="1" fill="currentColor"/></svg><span>Cambio</span></button>
+  <button class="nav-btn ecu-only" data-p="shifter" onclick="goPane('shifter')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4v16M12 4v16M18 4v16"/><rect x="3.5" y="12" width="5" height="3" rx="1" fill="currentColor"/><rect x="9.5" y="7" width="5" height="3" rx="1" fill="currentColor"/><rect x="15.5" y="14" width="5" height="3" rx="1" fill="currentColor"/></svg><span>Cambio</span></button>
   <button class="nav-btn" data-p="trip" onclick="goPane('trip')"><svg><use href="#i-gps"/></svg><span>Telemetria</span></button>
   <button class="nav-btn" data-p="more" onclick="goPane('more')"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Altro</span></button>
 </div>
@@ -1215,7 +1402,7 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
         <button class="cl-close" onclick="qsUi.closeDash()" aria-label="Chiudi cruscotto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         <span class="dash-brand">QS</span>
       </div>
-      <div class="shift-lights" id="shiftLights"></div>
+      <div class="shift-lights ecu-hide" id="shiftLights"></div>
       <div class="r"><span class="dash-gps">GPS ⚠ stima</span><span class="dash-clock" id="dashClock">--:--</span><span class="dash-lock" id="dashLockPill">●</span></div>
     </div>
 
@@ -1239,7 +1426,7 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
         </svg>
         <div class="tach-delta" id="dashDelta"><b>+0.00</b><span>DELTA</span></div>
         <div class="tach-read"><b id="dashSpeed">0</b><span>KM/H</span></div>
-        <div class="tach-rpm"><b id="dashRpm">0</b> RPM</div>
+        <div class="tach-rpm ecu-only"><b id="dashRpm">0</b> RPM</div>
       </div>
 
       <div class="cl-side right">
@@ -1255,24 +1442,26 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
           </div>
         </div>
         <div class="cl-cell sm"><span>IMPENNATA</span><b id="dashPitchVal">0°</b></div>
-        <div class="cl-cell sm"><span>CAMBIATE</span><b id="dashShifts">0</b></div>
-        <div class="cl-cell sm"><span>TAGLIO</span><b id="dashCut">—</b></div>
+        <div class="cl-cell sm ecu-only"><span>CAMBIATE</span><b id="dashShifts">0</b></div>
+        <div class="cl-cell sm ecu-only"><span>TAGLIO</span><b id="dashCut">—</b></div>
       </div>
     </div>
 
     <div class="cl-bot">
       <div class="dbar" id="dashDbar"><i class="dbar-fill"></i><i class="dbar-mid"></i></div>
-      <div class="tt" id="ttBle"><svg><use href="#i-bt"/></svg>BLE</div>
+      <div class="tt ecu-only" id="ttBle"><svg><use href="#i-bt"/></svg>BLE</div>
       <div class="tt" id="ttGps"><svg><use href="#i-gps"/></svg>GPS</div>
-      <div class="tt" id="ttQs"><svg><use href="#i-bolt"/></svg>QS</div>
-      <div class="tt" id="ttPop"><svg><use href="#i-flame"/></svg>POP</div>
-      <div class="tt" id="ttLock"><svg><use href="#i-lock"/></svg>LOCK</div>
+      <div class="tt ecu-only" id="ttQs"><svg><use href="#i-bolt"/></svg>QS</div>
+      <div class="tt ecu-only" id="ttPop"><svg><use href="#i-flame"/></svg>POP</div>
+      <div class="tt ecu-only" id="ttLock"><svg><use href="#i-lock"/></svg>LOCK</div>
       <div class="tt" id="ttRec"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>REC</div>
     </div>
   </div>
   <button id="dashMapToggle" onclick="toggleDashMap()" aria-label="Mappa"><svg><use href="#i-map"/></svg></button>
-  <div id="dashMapPanel"><div id="dashMapInner"></div>
-    <div class="dm-btns"><button id="dmTracks" onclick="Tele.dashTracks()"><svg viewBox="0 0 24 24"><path d="M5 21V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M5 4h14v9H5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 4h3.5v3H5zM12 4h3.5v3H12zM8.5 7H12v3H8.5zM15.5 7H19v3h-3.5zM5 10h3.5v3H5zM12 10h3.5v3H12z" fill="currentColor"/></svg>Piste</button><button id="dmCenter" class="on" onclick="Tele.dashRecenter()" aria-label="Centra"><svg><use href="#i-gps"/></svg></button><button onclick="Tele.cycleLayer('dash')" aria-label="Satellite"><svg><use href="#i-map"/></svg></button></div>
+  <div id="dashMapPanel"><div id="dashMapRot"><div id="dashMapInner"></div></div>
+    <div class="dm-zoom"><button onclick="Tele.dashZoom(1)" aria-label="Avvicina">+</button><button onclick="Tele.dashZoom(-1)" aria-label="Allontana">−</button></div>
+    <div class="dm-attr" id="dmAttr">© OpenStreetMap</div>
+    <div class="dm-btns"><button id="dmTracks" onclick="Tele.dashTracks()"><svg viewBox="0 0 24 24"><path d="M5 21V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M5 4h14v9H5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 4h3.5v3H5zM12 4h3.5v3H12zM8.5 7H12v3H8.5zM15.5 7H19v3h-3.5zM5 10h3.5v3H5zM12 10h3.5v3H12z" fill="currentColor"/></svg>Piste</button><button id="dmCenter" class="on" onclick="Tele.dashView()" aria-label="Cambia vista"><svg id="dmViewIc" viewBox="0 0 24 24"></svg><span id="dmViewTxt">Nord</span></button><button onclick="Tele.cycleLayer('dash')" aria-label="Satellite"><svg><use href="#i-map"/></svg></button></div>
   </div>
 </div>
 
@@ -1288,12 +1477,12 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
   </div>
   <div class="ov-map">
     <div id="anaMap" class="lmap"></div>
-    <div class="map-chips" id="anaModes"></div>
-    <div class="map-chips c2" id="anaCorners"></div>
+
     <button class="map-btn" onclick="Tele.cycleLayer('ana')" aria-label="Cambia mappa"><svg><use href="#i-map"/></svg></button>
     <div class="legend" id="anaLegend"></div>
     <div class="pt-card" id="anaPt"></div>
   </div>
+  <div class="ctl-bar"><div class="ctl-row" id="anaModes"></div><div class="ctl-row sub" id="anaCorners"></div></div>
   <div class="ov-body" id="anaBody"></div>
 </div>
 
@@ -1305,13 +1494,24 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
   </div>
   <div class="ov-map">
     <div id="cmpMap" class="lmap"></div>
-    <div class="map-chips" id="cmpModes"></div>
-    <div class="map-chips c2" id="cmpCorners"></div>
+
     <button class="map-btn" onclick="Tele.cycleLayer('cmp')" aria-label="Cambia mappa"><svg><use href="#i-map"/></svg></button>
     <div class="legend" id="cmpLegend"></div>
     <div class="pt-card" id="cmpPt"></div>
   </div>
+  <div class="ctl-bar"><div class="ctl-row" id="cmpModes"></div><div class="ctl-row sub" id="cmpCorners"></div></div>
   <div class="ov-body" id="cmpBody"></div>
+</div>
+
+<!-- Manutenzione -->
+<div class="ov" id="mnt">
+  <div class="ov-top"><button class="tb-btn" onclick="Tele.closeOv('mnt')" aria-label="Indietro">‹</button><div class="ov-title"><b>Manutenzione</b><span>Tagliandi e controlli per km, ore e mesi</span></div></div>
+  <div class="ov-body" id="mntBody"></div>
+</div>
+<!-- Antifurto -->
+<div class="ov" id="alm">
+  <div class="ov-top"><button class="tb-btn" onclick="Tele.closeOv('alm')" aria-label="Indietro">‹</button><div class="ov-title"><b>Antifurto</b><span>Storico allarmi e movimenti rilevati</span></div></div>
+  <div class="ov-body" id="almBody"></div>
 </div>
 
 <!-- Dettaglio pista -->
@@ -1471,6 +1671,7 @@ function disegnaGauge(speedKmh){
   document.getElementById('speedNum').textContent = Math.round(speedKmh);
 
   document.getElementById('dashSpeed').textContent = Math.round(speedKmh);
+  if(document.body.classList.contains('mode-tele') && window.qsUi) qsUi.rpm(speedKmh*50);   // in telemetria il contagiri mostra la velocita'
   const arc = document.getElementById('dashSpeedArc');
   if(arc) arc.style.strokeDashoffset = DASH_RING_LEN * (1 - pct);
 }
@@ -1525,11 +1726,13 @@ function avviaDemo(){
   aggiornaConnUI('demo');
   document.getElementById('fwVersion').textContent = 'v'+LATEST_FIRMWARE_VERSION+' (demo)';
   if(window.Tele) Tele.startDemo();
+  Alm.demo();
   toast('Modalità demo: giri simulati sul Circuito Demo','success');
   if(window.qsUi) qsUi.demoExtra();
 }
 
 function entraInApp(){
+  try{ Mnt.load(); Brand.render(); EngineH.ui(); Phone.ui(); Alm.refresh(); setTimeout(()=>Mnt.refresh(),300); }catch(e){ console.warn(e); }
   document.getElementById('gate').style.display='none';
   document.getElementById('app').classList.add('active');
   document.getElementById('dashboard').classList.add('active');
@@ -1549,14 +1752,19 @@ function aggiornaConnUI(stato){
 // percorsi, mappa) funziona anche senza nessuna centralina collegata.
 // Le funzioni che richiedono il Bluetooth (cambio, lock, piega) restano
 // semplicemente inerti con un avviso, invece di bloccare il resto dell'app.
-function avviaSoloGps(){
+// Modalita' "Telemetria": il telefono fa da strumento (GPS + sensori), senza centralina.
+// Spariscono tutte le funzioni del cambio; restano telemetria, cruscotto, manutenzione.
+function avviaTelemetria(){
+  document.body.classList.add('mode-tele');
   entraInApp();
   aggiornaConnUI('gps');
   document.getElementById('fwVersion').textContent = 'non connesso';
   avviaTracciamentoContinuo();
   setTimeout(controllaRipresaRegistrazione, 400);
-  toast('Modalità solo GPS: connetti la centralina per cambio e piega','success');
+  if(window.qsUi) qsUi.teleScale(true);
+  toast(Phone.active()? 'Telemetria: GPS e sensori del telefono attivi' : 'Telemetria attiva · in Home puoi attivare i sensori del telefono per piega e forze G','success');
 }
+const avviaSoloGps=avviaTelemetria;
 
 // Richiede una centralina attiva (reale o demo) prima di eseguire un'azione
 // che altrimenti lascerebbe l'interfaccia disallineata dallo stato vero.
@@ -1623,7 +1831,7 @@ function smistaPacchetto(json){
     toast('Impostazioni sincronizzate','success');
   }
   if(json.imu !== undefined){
-    const presente = !!json.imu;
+    const presente = !!json.imu || Phone.active(); window.ecuImu=!!json.imu; Phone.ui();
     document.getElementById('imuSectionLabel').style.display = presente ? 'block':'none';
     document.getElementById('imuHomePanel').style.display = presente ? 'block':'none';
     document.getElementById('sensoriSectionLabel').style.display = presente ? 'block':'none';
@@ -1634,7 +1842,9 @@ function smistaPacchetto(json){
     document.getElementById('homeRpm').textContent = rpmTxt;
     document.getElementById('shiftRpmLive').textContent = rpmTxt;
     if(window.qsUi) qsUi.rpm(json.rpm);
+    EngineH.rpm(json.rpm);
   }
+  if(json.mov!==undefined || json.almEnd || json.almLog) Alm.packet(json);
   if(json.antifurtoMov !== undefined){
     aggiornaSwitch('antifurtoSwitch', json.antifurtoMov);
   }
@@ -1696,6 +1906,7 @@ function toggleAntifurto(){
   inviaComando({type:'toggle_antifurto_movimento', value: antifurtoState});
 }
 function gestisciAllarmeAntifurto(){
+  Alm.start();
   toast('⚠️ Movimento rilevato: la moto è bloccata ma si sta muovendo!','error');
   if(navigator.vibrate) navigator.vibrate([200,100,200,100,200]);
   document.getElementById('lockRow').style.animation='shake-alert .4s ease 3';
@@ -1738,11 +1949,14 @@ function togglePop(){
   if(richiedeCentralina()) return;
   popState=!popState;
   aggiornaVistaPop(popState);
+  if(popState) Fx.flame(document.getElementById('popSwitch').offsetParent? document.getElementById('popSwitch') : document.getElementById('popCard'));
   inviaComando({type:'scoppi', value: popState?1:0});
 }
 function aggiornaVistaPop(on){
   popState=on;
   document.getElementById('popSwitch').classList.toggle('on', on);
+  const p2=document.getElementById('popSwitch2'); if(p2) p2.classList.toggle('on', on);
+  const ph=document.getElementById('popHint'); if(ph) ph.style.display= on? 'none':'block';
   document.getElementById('popSliders').classList.toggle('show', on);
   document.getElementById('homePopState').textContent = on? 'Attivo':'Off';
   if(window.qsUi) qsUi.refreshSliders();
@@ -1753,6 +1967,7 @@ function toggleQs(){
   if(richiedeCentralina()) return;
   qsState=!qsState;
   aggiornaSwitch('qsSwitch', qsState);
+  if(qsState) Fx.zap(document.getElementById('qsSwitch'));
   inviaComando({type:'toggle_shifter_enabled', value: qsState});
 }
 let audState=true;
@@ -1760,6 +1975,7 @@ function toggleAud(){
   if(richiedeCentralina()) return;
   audState=!audState;
   aggiornaSwitch('audSwitch', audState);
+  if(audState) Fx.ring(document.querySelector('.bip-row'));
   inviaComando({type:'toggle_general_audio', value: audState});
 }
 function aggiornaSwitch(id, on){
@@ -1914,14 +2130,20 @@ function aggiornaOdometroUI(){
   const testo = odometroKm.toFixed(0);
   const home = document.getElementById('homeOdoKm'); if(home) home.textContent = testo;
   const dash = document.getElementById('dashOdoKm'); if(dash) dash.textContent = testo;
-  const settings = document.getElementById('odoSettingsVal'); if(settings) settings.textContent = odometroKm.toFixed(1)+' km';
+  const inp = document.getElementById('odoInput'); if(inp && document.activeElement!==inp) inp.value = odometroKm.toFixed(1);
 }
 function salvaOdometro(){ localStorage.setItem('qs_odometro_km', String(odometroKm)); }
+let odoDirty=0;
 function aggiungiKmAOdometro(km){
   if(!km || km<=0) return;
-  odometroKm += km;
-  salvaOdometro();
-  aggiornaOdometroUI();
+  odometroKm += km; odoDirty+=km;
+  if(odoDirty>0.05){ odoDirty=0; salvaOdometro(); aggiornaOdometroUI(); }
+}
+// chilometraggio scritto direttamente nella pagina (niente finestre a comparsa)
+function salvaOdometroInput(v){
+  const valore = parseFloat(String(v).replace(',','.'));
+  if(isNaN(valore) || valore<0){ toast('Valore non valido','error'); aggiornaOdometroUI(); return; }
+  odometroKm = valore; salvaOdometro(); aggiornaOdometroUI(); if(window.Mnt) Mnt.rebase('km',valore); toast('Chilometraggio aggiornato','success');
 }
 function modificaOdometro(){
   const nuovo = prompt('Imposta il chilometraggio totale (km):', odometroKm.toFixed(1));
@@ -2315,12 +2537,295 @@ function drawGG(cv, ax, ay, cur){
 
 
 /* ===========================================================================
+   EXTRA — colore moto, contaore, manutenzione, storico antifurto,
+           sensori del telefono, effetti sui pulsanti
+   =========================================================================== */
+const hexRgb=h=>{ h=h.replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join(''); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); };
+const rgbHex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const mixHex=(a,b,f)=>{ const A=hexRgb(a), B=hexRgb(b); return rgbHex(A.map((v,i)=>v+(B[i]-v)*f)); };
+const escX=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------------- Colore dei dettagli, abbinato alla moto ---------------- */
+const Brand=(()=>{
+  const LIST=[
+    {id:'ktm', n:'KTM', c:['#ffa53d','#ff6b1a','#ff3b30']},
+    {id:'ducati', n:'Ducati', c:['#ff5a4f','#e01b1b','#8f0a0a']},
+    {id:'yamaha', n:'Yamaha', c:['#5b8cff','#1f4fe0','#0b2a8a']},
+    {id:'kawasaki', n:'Kawasaki', c:['#9cf05a','#45b812','#1f7a00']},
+    {id:'honda', n:'Honda', c:['#ff5f6b','#e3001b','#9e0014']},
+    {id:'suzuki', n:'Suzuki', c:['#55a0ff','#0a5bd6','#003b8f']},
+    {id:'bmw', n:'BMW', c:['#6fb7ff','#1c69d4','#0b3a7a']},
+    {id:'aprilia', n:'Aprilia', c:['#ff5468','#d1102e','#6e0718']},
+    {id:'tm', n:'TM Racing', c:['#38c8ff','#0a8fe0','#0757a8']},
+    {id:'beta', n:'Beta', c:['#ff5a5a','#e30613','#930009']},
+    {id:'husqvarna', n:'Husqvarna', c:['#4f8bff','#1d4fd1','#0e2a78']},
+    {id:'gasgas', n:'GasGas', c:['#ff4d57','#df1a25','#8a0610']},
+    {id:'mv', n:'MV Agusta', c:['#ff6f7d','#c8102e','#5d0a16']},
+    {id:'triumph', n:'Triumph', c:['#c3ccd6','#8995a3','#4b5561']},
+    {id:'harley', n:'Harley-Davidson', c:['#ffa040','#f36f21','#a33f00']},
+    {id:'guzzi', n:'Moto Guzzi', c:['#e2c27a','#b8903e','#6d5420']},
+  ];
+  function stops(id){ if(id && id[0]==='#') return [mixHex(id,'#ffffff',.28), id, mixHex(id,'#000000',.42)]; const b=LIST.find(x=>x.id===id)||LIST[0]; return b.c; }
+  function apply(id, silent){
+    const c=stops(id), r=document.documentElement.style;
+    r.setProperty('--accent',c[1]); r.setProperty('--accent-2',c[0]); r.setProperty('--accent-3',c[2]); r.setProperty('--accent-rgb',hexRgb(c[1]).join(','));
+    try{ localStorage.setItem('qs_brand',id); }catch(e){}
+    const mt=document.querySelector('meta[name=theme-color]'); if(mt && !silent) mt.setAttribute('content','#0a0a0c');
+    document.querySelectorAll('.brand-sw').forEach(b=>b.classList.toggle('on', b.dataset.id===id));
+    if(!silent){ if(window.qsUi && qsUi.recolor) qsUi.recolor(); if(window.Tele && Tele.recolor) Tele.recolor(); }
+  }
+  function render(){ const host=document.getElementById('brandGrid'); if(!host) return; const cur=localStorage.getItem('qs_brand')||'ktm';
+    host.innerHTML=LIST.map(b=>'<button class="brand-sw'+(b.id===cur?' on':'')+'" data-id="'+b.id+'" onclick="Brand.pick(\''+b.id+'\')"><i style="background:linear-gradient(135deg,'+b.c[0]+','+b.c[1]+' 55%,'+b.c[2]+')"></i><span>'+b.n+'</span></button>').join('')+
+      '<label class="brand-sw custom'+(cur[0]==='#'?' on':'')+'" data-id="'+(cur[0]==='#'?cur:'')+'"><i style="background:'+(cur[0]==='#'?cur:'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)')+'"></i><span>Personalizzato</span><input type="color" value="'+(cur[0]==='#'?cur:'#ff6b1a')+'" onchange="Brand.pick(this.value)"></label>'; }
+  function pick(id){ apply(id); render(); try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){} }
+  apply(localStorage.getItem('qs_brand')||'ktm', true);
+  return {apply, pick, render, LIST};
+})();
+
+/* ---------------- Contaore motore ----------------
+   Con la centralina conta il tempo in cui i giri sono sopra 300 rpm; senza centralina
+   (solo telefono) conta il tempo in movimento. */
+const EngineH=(()=>{
+  let h=parseFloat(localStorage.getItem('qs_engine_h')||'0')||0, lastRpmT=0, dirty=0;
+  const save=()=>{ if(!dirty) return; dirty=0; try{ localStorage.setItem('qs_engine_h',String(h)); }catch(e){} };
+  setInterval(save,20000); window.addEventListener('pagehide',save);
+  function add(sec){ if(typeof isDemo!=='undefined' && isDemo) return; if(!(sec>0) || sec>5) return; h+=sec/3600; dirty=1; ui(); }
+  function rpm(v){ const now=Date.now(); if(v>300 && lastRpmT) add((now-lastRpmT)/1000); lastRpmT=now; }
+  function set(v){ v=parseFloat(String(v).replace(',','.')); if(isNaN(v)||v<0){ toast('Valore non valido','error'); ui(); return; } h=v; dirty=1; save(); ui(); Mnt.rebase('h',v); toast('Ore motore aggiornate','success'); }
+  function ui(){ const el=document.getElementById('hoursInput'); if(el && document.activeElement!==el) el.value=h.toFixed(1); }
+  return {add, rpm, set, get:()=>h, ui};
+})();
+
+/* ---------------- Manutenzione ----------------
+   Promemoria per km, ore motore e mesi. Nessun popup: compare un riquadro in Home
+   e un pallino sul menu Altro solo quando qualcosa e' vicino o scaduto. */
+const Mnt=(()=>{
+  const DEF=[
+    ['olio','Cambio olio motore',5000,30,12,1],['filtroOlio','Filtro olio',10000,60,12,1],['filtroAria','Pulizia filtro aria',3000,15,6,1],
+    ['catena','Pulizia e grasso catena',600,0,1,1],['tensione','Tensione catena',1000,0,0,1],['gomme','Gomme: usura e pressione',1000,0,1,1],
+    ['pastiglie','Pastiglie freni',5000,0,6,1],['liqFreni','Liquido freni',0,0,24,1],['liqRaff','Liquido di raffreddamento',20000,0,24,1],
+    ['candela','Candele',12000,80,24,1],['kit','Kit trasmissione (catena, corona, pignone)',20000,0,0,1],['forcella','Olio forcella',20000,50,24,1],
+    ['mono','Revisione mono',30000,100,0,0],['valvole','Gioco valvole',24000,100,0,1],['frizione','Dischi frizione',25000,150,0,0],
+    ['pistone','Pistone e fasce',0,100,0,0],['batteria','Controllo batteria',0,0,6,1],['cuscinetti','Cuscinetti ruote e sterzo',15000,0,24,0],
+    ['tagliando','Tagliando completo',10000,0,12,1],['revisione','Revisione ministeriale',0,0,24,0]];
+  let S=null;
+  function load(){ try{ S=JSON.parse(localStorage.getItem('qs_mnt')||'null'); }catch(e){ S=null; }
+    if(!S) S={on:true, items:[], log:[]};
+    const now={km:odo(), h:EngineH.get(), data:new Date().toISOString()};
+    DEF.forEach(d=>{ if(!S.items.find(i=>i.id===d[0])) S.items.push({id:d[0], nome:d[1], km:d[2], h:d[3], mesi:d[4], on:!!d[5], last:{...now}}); }); }
+  const save=()=>{ try{ localStorage.setItem('qs_mnt',JSON.stringify(S)); }catch(e){} };
+  const odo=()=> typeof odometroKm!=='undefined' ? odometroKm : 0;
+  function stat(it){
+    const o=odo(), hh=EngineH.get(), dims=[];
+    if(it.km>0){ const used=o-it.last.km; dims.push({p:used/it.km, txt: used>=it.km? 'scaduto da '+Math.round(used-it.km)+' km' : 'tra '+Math.round(it.km-used)+' km'}); }
+    if(it.h>0){ const used=hh-it.last.h; dims.push({p:used/it.h, txt: used>=it.h? 'scaduto da '+(used-it.h).toFixed(1)+' h' : 'tra '+(it.h-used).toFixed(1)+' h'}); }
+    if(it.mesi>0){ const due=new Date(it.last.data); due.setMonth(due.getMonth()+it.mesi); const days=Math.round((due-Date.now())/86400000), tot=it.mesi*30.4; dims.push({p:1-days/tot, txt: days<0? 'scaduto da '+(-days)+' giorni' : days<45? 'tra '+days+' giorni' : 'tra '+Math.round(days/30.4)+' mesi'}); }
+    if(!dims.length) return {p:0, txt:'nessun intervallo', lv:'ok'};
+    const m=dims.reduce((a,b)=>b.p>a.p?b:a); return {p:Math.max(0,m.p), txt:m.txt, lv: m.p>=1?'due': m.p>=0.85?'soon':'ok'};
+  }
+  const active=()=> S.on ? S.items.filter(i=>i.on) : [];
+  function refresh(){
+    const list=active().map(i=>({i, s:stat(i)})).sort((a,b)=>b.s.p-a.s.p), due=list.filter(x=>x.s.lv==='due'), soon=list.filter(x=>x.s.lv==='soon');
+    const nb=document.querySelector('.nav-btn[data-p="more"]'); if(nb) nb.classList.toggle('dot', due.length+soon.length>0);
+    const ht=document.getElementById('homeMnt');
+    if(ht){ if(!due.length && !soon.length){ ht.style.display='none'; } else { ht.style.display=''; ht.classList.toggle('due', !!due.length);
+      const f=(due[0]||soon[0]); ht.innerHTML='<div class="mt-ic">🔧</div><div class="mt-main"><small>MANUTENZIONE</small><b>'+escX(f.i.nome)+' · '+f.s.txt+'</b><span>'+(due.length?due.length+' da fare':'')+(due.length&&soon.length?' · ':'')+(soon.length?soon.length+' in arrivo':'')+'</span></div><span class="hs-go">›</span>'; } }
+    const sm=document.getElementById('mntSummary');
+    if(sm){ sm.innerHTML= !S.on ? '<div class="empty-state" style="padding:14px">Promemoria disattivati</div>' : list.slice(0,3).map(x=>row(x.i,x.s,true)).join('')+'<button class="btn btn-ghost" style="margin-top:10px" onclick="Mnt.open()">Tutti gli interventi</button>'; }
+    if(document.getElementById('mnt').classList.contains('show')) render();
+  }
+  function row(it, s, mini){ const pc=Math.min(100,s.p*100);
+    return '<div class="mt-row '+s.lv+(it.on?'':' off')+'"'+(mini?' onclick="Mnt.open()"':'')+'><div class="mt-ring" style="--p:'+pc.toFixed(0)+'"><span>'+(s.lv==='due'?'!':Math.round(pc)+'%')+'</span></div><div class="mt-txt"><b>'+escX(it.nome)+'</b><span>'+(it.on?s.txt:'disattivato')+'</span></div>'+(mini?'':'<div class="switch'+(it.on?' on':'')+'" onclick="event.stopPropagation();Mnt.toggle(\''+it.id+'\')"></div>')+'</div>'; }
+  let openId=null;
+  function render(){
+    const host=document.getElementById('mntBody'); const o=odo(), hh=EngineH.get();
+    const list=S.items.map(i=>({i, s:stat(i)})).sort((a,b)=>(b.i.on-a.i.on)||(b.s.p-a.s.p));
+    host.innerHTML='<div class="mnt-top pop-in"><div class="mnt-stat"><span>CHILOMETRI</span><b>'+Math.round(o).toLocaleString('it-IT')+'</b></div><div class="mnt-stat"><span>ORE MOTORE</span><b>'+hh.toFixed(1)+'</b></div>'+
+      '<div class="mnt-stat sw"><span>PROMEMORIA</span><div class="switch'+(S.on?' on':'')+'" onclick="Mnt.toggleAll()"></div></div></div>'+
+      '<p class="cmp-note">Tocca un intervento per cambiare ogni quanto farlo. Premi <b>Fatto</b> quando l\'hai eseguito: il conteggio riparte da lì. Gli avvisi compaiono solo come riquadro in Home e pallino sul menu, mai a tutto schermo.</p>'+
+      '<div class="card mnt-list pop-in" style="--i:1">'+list.map(x=>'<div class="mt-item'+(openId===x.i.id?' open':'')+'"><div onclick="Mnt.expand(\''+x.i.id+'\')">'+row(x.i,x.s)+'</div>'+(openId===x.i.id?editor(x.i):'')+'</div>').join('')+'</div>'+
+      '<button class="btn btn-ghost pop-in" style="--i:2; margin-bottom:10px" onclick="Mnt.add()">＋ Aggiungi intervento</button>'+
+      '<div class="card pop-in" style="--i:3"><div class="card-head"><b>Storico interventi</b><small>'+S.log.length+'</small></div>'+(S.log.length? S.log.slice(0,25).map(l=>'<div class="lb-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="who">'+escX(l.nome)+'<span>'+new Date(l.data).toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'})+' · '+Math.round(l.km).toLocaleString('it-IT')+' km · '+l.h.toFixed(1)+' h</span></span><span class="dl g">✓</span></div>').join('') : '<div class="empty-state">Nessun intervento registrato</div>')+'</div>';
+  }
+  function editor(it){ const d=it.last.data.slice(0,10);
+    return '<div class="mt-edit"><div class="mt-grid"><label>Ogni km<input type="number" inputmode="numeric" min="0" value="'+(it.km||'')+'" placeholder="—" onchange="Mnt.set(\''+it.id+'\',\'km\',this.value)"></label><label>Ogni ore<input type="number" inputmode="decimal" min="0" value="'+(it.h||'')+'" placeholder="—" onchange="Mnt.set(\''+it.id+'\',\'h\',this.value)"></label><label>Ogni mesi<input type="number" inputmode="numeric" min="0" value="'+(it.mesi||'')+'" placeholder="—" onchange="Mnt.set(\''+it.id+'\',\'mesi\',this.value)"></label></div>'+
+      '<div class="mt-grid"><label>Ultimo a km<input type="number" inputmode="numeric" value="'+Math.round(it.last.km)+'" onchange="Mnt.setLast(\''+it.id+'\',\'km\',this.value)"></label><label>Ultimo a ore<input type="number" inputmode="decimal" value="'+it.last.h.toFixed(1)+'" onchange="Mnt.setLast(\''+it.id+'\',\'h\',this.value)"></label><label>Ultima data<input type="date" value="'+d+'" onchange="Mnt.setLast(\''+it.id+'\',\'data\',this.value)"></label></div>'+
+      '<div class="btn-row" style="margin:10px 0 0"><button class="btn btn-primary" onclick="Mnt.done(\''+it.id+'\')">✓ Fatto adesso</button>'+(it.custom?'<button class="btn btn-danger" onclick="Mnt.remove(\''+it.id+'\')">Elimina</button>':'<button class="btn btn-ghost" onclick="Mnt.expand(null)">Chiudi</button>')+'</div></div>'; }
+  const find=id=>S.items.find(i=>i.id===id);
+  function set(id,k,v){ const it=find(id); it[k]=Math.max(0,parseFloat(String(v).replace(',','.'))||0); save(); refresh(); }
+  function setLast(id,k,v){ const it=find(id); it.touched=1; if(k==='data'){ if(v) it.last.data=new Date(v+'T12:00:00').toISOString(); } else it.last[k]=parseFloat(String(v).replace(',','.'))||0; save(); refresh(); }
+  function toggle(id){ const it=find(id); it.on=!it.on; save(); refresh(); vibr(8); }
+  function toggleAll(){ S.on=!S.on; save(); refresh(); vibr(10); }
+  function expand(id){ openId= openId===id ? null : id; render(); }
+  function done(id){ const it=find(id); it.touched=1; it.last={km:odo(), h:EngineH.get(), data:new Date().toISOString()}; S.log.unshift({id, nome:it.nome, km:it.last.km, h:it.last.h, data:it.last.data}); S.log=S.log.slice(0,100); openId=null; save(); refresh(); vibr([20,30,40]); toast(it.nome+': segnato come fatto','success'); }
+  function add(){ const n=prompt('Nome dell\'intervento (es. Cambio olio cambio):'); if(!n||!n.trim()) return; const id='c'+Date.now().toString(36); S.items.push({id, nome:n.trim().slice(0,40), km:5000, h:0, mesi:0, on:true, custom:true, last:{km:odo(), h:EngineH.get(), data:new Date().toISOString()}}); openId=id; save(); refresh(); }
+  function remove(id){ S.items=S.items.filter(i=>i.id!==id); openId=null; save(); refresh(); }
+  function open(){ render(); document.getElementById('mnt').classList.add('show'); vibr(10); }
+  const vibr=ms=>{ try{ navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive&&navigator.vibrate(ms); }catch(e){} };
+  // quando si scrive il chilometraggio/le ore reali, gli interventi mai segnati ripartono da quel valore (niente falsi "scaduto")
+  function rebase(k,v){ if(!S) load(); S.items.forEach(it=>{ if(!it.touched) it.last[k]=v; }); save(); refresh(); }
+  return {rebase, load, refresh, open, set, setLast, toggle, toggleAll, expand, done, add, remove};
+})();
+
+/* ---------------- Storico antifurto ----------------
+   Protocollo previsto per il firmware (da implementare nel .ino):
+     centralina -> app  {"alm":true}                       sirena partita
+                        {"mov":[0.02,0.31,...]}            campioni del BMI160: modulo dell'accelerazione
+                                                            senza gravita' (g), circa 10 al secondo
+                        {"almEnd":true,"dur":30}           sirena spenta dopo "dur" secondi
+                        {"almLog":[{"t":1734100000,"dur":30,"peak":0.8,"mov":[...]}]}
+                                                            allarmi avvenuti mentre l'app non era connessa
+     app -> centralina  {"type":"set_alarm_cfg","sirenMax":30,"sens":2}
+                        durata massima della sirena (s) e sensibilita' 1..3 */
+const Alm=(()=>{
+  let log=[]; try{ log=JSON.parse(localStorage.getItem('qs_alm')||'[]'); }catch(e){}
+  let cur=null, curT=null, openIdx=null, chart=null;
+  const cfg=Object.assign({sirenMax:30, sens:2}, JSON.parse(localStorage.getItem('qs_alm_cfg')||'{}'));
+  const save=()=>{ try{ localStorage.setItem('qs_alm',JSON.stringify(log.slice(0,60))); }catch(e){} };
+  function start(){ if(cur) return; cur={t:Date.now(), dur:0, peak:0, mov:[]}; log.unshift(cur); arm(); save(); refresh(); }
+  function arm(){ clearTimeout(curT); curT=setTimeout(end, Math.max(10,cfg.sirenMax+15)*1000); }
+  function end(dur){ if(!cur) return; cur.dur= dur || Math.round((Date.now()-cur.t)/1000); cur=null; clearTimeout(curT); save(); refresh(); }
+  function packet(j){
+    if(j.mov!==undefined){ if(!cur) start(); const a=Array.isArray(j.mov)?j.mov:[j.mov]; a.forEach(v=>{ v=+v||0; cur.mov.push(Math.round(v*1000)/1000); if(v>cur.peak) cur.peak=v; }); cur.dur=Math.round((Date.now()-cur.t)/1000); arm(); }
+    if(j.almEnd) end(j.dur);
+    if(Array.isArray(j.almLog)) j.almLog.forEach(e=>{ const t=e.t>1e12?e.t:e.t*1000; if(!log.some(x=>Math.abs(x.t-t)<5000)) log.push({t, dur:e.dur||0, peak:e.peak||Math.max(0,...(e.mov||[0])), mov:e.mov||[]}); });
+    log.sort((a,b)=>b.t-a.t); save(); refresh();
+  }
+  function spark(mov, w, h){ if(!mov||mov.length<2) return '<span class="al-none">nessun dato di movimento</span>'; const m=Math.max(0.05,...mov);
+    const d=mov.map((v,i)=>(i/(mov.length-1)*w).toFixed(1)+','+(h-v/m*(h-2)-1).toFixed(1)).join(' ');
+    return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" class="al-spark"><polyline points="'+d+'"/></svg>'; }
+  function refresh(){
+    const st=document.getElementById('almTileSt'); if(st){ const last=log[0]; st.textContent= cur? 'SIRENA ATTIVA' : last? 'ultimo: '+new Date(last.t).toLocaleDateString('it-IT',{day:'2-digit',month:'short'})+' '+new Date(last.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}) : 'nessun allarme'; document.getElementById('almTile').classList.toggle('alert',!!cur); }
+    if(document.getElementById('alm').classList.contains('show')) render();
+  }
+  function render(){
+    const host=document.getElementById('almBody'); const sw=document.getElementById('antifurtoSwitch'), on=sw&&sw.classList.contains('on');
+    let h='<div class="card pop-in"><div class="toggle-row"><div><b>Antifurto a movimento</b><span>Suona se la moto bloccata viene spostata</span></div><div class="switch'+(on?' on':'')+'" onclick="toggleAntifurto(); setTimeout(()=>Alm.render(),50)"></div></div>'+
+      '<div class="mt-grid" style="margin-top:12px"><label>Sirena al massimo<select onchange="Alm.cfgSet(\'sirenMax\',this.value)">'+[10,20,30,60,120].map(v=>'<option value="'+v+'"'+(cfg.sirenMax==v?' selected':'')+'>'+v+' secondi</option>').join('')+'</select></label>'+
+      '<label>Sensibilità<select onchange="Alm.cfgSet(\'sens\',this.value)">'+[[1,'Bassa'],[2,'Media'],[3,'Alta']].map(o=>'<option value="'+o[0]+'"'+(cfg.sens==o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label></div>'+
+      '<p class="panel-desc" style="margin:10px 0 0">Dopo il tempo massimo la sirena si ferma e si riarma, così la batteria non si scarica. Le impostazioni vengono inviate alla centralina (serve il firmware aggiornato).</p></div>';
+    h+='<div class="section-label">Storico allarmi</div>';
+    if(!log.length) h+='<div class="card empty-state">Nessun allarme registrato.<br>Qui comparirà ogni volta che la sirena suona, con il grafico dei movimenti.</div>';
+    else h+=log.map((e,i)=>{ const d=new Date(e.t); return '<div class="card al-ev pop-in'+(openIdx===i?' open':'')+'" style="--i:'+Math.min(i,8)+'" onclick="Alm.expand('+i+')"><div class="al-head"><div><b>'+d.toLocaleDateString('it-IT',{weekday:'short',day:'2-digit',month:'short'})+' · '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'</b><span>'+(e===cur?'in corso':'durata '+(e.dur||0)+' s')+' · picco '+(e.peak||0).toFixed(2)+' g'+(e.demo?' · demo':'')+'</span></div><em class="al-lv '+(e.peak>0.6?'r':e.peak>0.25?'y':'g')+'">'+(e.peak>0.6?'forte':e.peak>0.25?'medio':'lieve')+'</em></div>'+
+      (openIdx===i? '<canvas class="chart" id="almChart"></canvas><div class="chart-read">Movimento rilevato dal sensore (g), nel tempo</div>' : spark(e.mov,300,34))+'</div>'; }).join('')+'<button class="btn btn-text" onclick="Alm.clear()">Cancella storico</button>';
+    host.innerHTML=h;
+    if(openIdx!=null && log[openIdx] && log[openIdx].mov.length>1){ const mv=log[openIdx].mov, x=mv.map((_,k)=>k/10), m=Math.max(0.2,...mv);
+      chart=new TChart(document.getElementById('almChart'),{}); chart.set({x, x0:0, x1:x[x.length-1], xf:v=>v.toFixed(0)+'s', y0:0, y1:Math.ceil(m*10)/10, yf:v=>v.toFixed(1), series:[{y:mv, color:'#ff3b30', w:2, area:'rgba(255,59,48,.25)'}]}); }
+  }
+  function expand(i){ openIdx= openIdx===i? null : i; render(); }
+  function cfgSet(k,v){ cfg[k]=+v; try{ localStorage.setItem('qs_alm_cfg',JSON.stringify(cfg)); }catch(e){} if(typeof inviaComando==='function' && connesso) inviaComando({type:'set_alarm_cfg', sirenMax:cfg.sirenMax, sens:cfg.sens}); toast('Impostazione antifurto salvata','success'); }
+  function clear(){ if(!confirm('Cancellare lo storico degli allarmi?')) return; log=[]; openIdx=null; save(); refresh(); render(); }
+  function open(){ render(); document.getElementById('alm').classList.add('show'); }
+  function demo(){ if(log.some(e=>e.demo)) return; const now=Date.now(), mk=(ago,dur,amp)=>{ const mov=[]; for(let k=0;k<dur*10;k++){ const t=k/10; mov.push(Math.max(0, amp*Math.exp(-t/6)*(0.5+0.5*Math.sin(t*3.1))*(0.6+Math.random()*0.4)+Math.random()*0.03)); } return {t:now-ago, dur, peak:Math.max(...mov), mov:mov.map(v=>Math.round(v*1000)/1000), demo:true}; };
+    log.push(mk(3*3600e3,20,0.9), mk(26*3600e3,12,0.3), mk(5*86400e3,8,0.12)); log.sort((a,b)=>b.t-a.t); save(); refresh(); }
+  return {start, end, packet, refresh, render, expand, cfgSet, clear, open, demo};
+})();
+
+/* ---------------- Sensori del telefono ----------------
+   Senza centralina (o se non ha il sensore di piega) il telefono fornisce piega,
+   impennata e forze G. Montaggio libero: si calibra una volta con la moto dritta.
+   La piega in curva si ricava da velocita' GPS x velocita' di imbardata del giroscopio
+   (l'accelerometro da solo in curva "non vede" la piega), unita al rollio del giroscopio. */
+const Phone=(()=>{
+  let on=localStorage.getItem('qs_phone')==='1', cal=null, phi=0, th=0, ax=0, ay=0, lastT=0, lastFeed=0, rollMax=0, pitchMax=0, accBuf=null, gotData=false;
+  try{ cal=JSON.parse(localStorage.getItem('qs_phone_cal')||'null'); }catch(e){}
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], nrm=a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }, cr=(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  function frame(a){ const u=nrm(a), z=[0,0,1], zu=dot(z,u); let f=nrm([-(z[0]-zu*u[0]), -(z[1]-zu*u[1]), -(z[2]-zu*u[2])]); if(!isFinite(f[0])||Math.abs(zu)>0.97) f=nrm(cr(u,[1,0,0])); return {u, f, r:cr(f,u)}; }
+  function onMotion(e){
+    const g=e.accelerationIncludingGravity, w=e.rotationRate; if(!g || g.x==null) return; gotData=true;
+    const a=[g.x,g.y,g.z]; if(accBuf){ accBuf.push(a); return; }
+    if(!cal) return;
+    const now=performance.now(), dt=lastT? Math.min(0.1,(now-lastT)/1000) : 0; lastT=now; if(!dt) return;
+    const D=Math.PI/180, om= w&&w.alpha!=null ? [(w.beta||0)*D,(w.gamma||0)*D,(w.alpha||0)*D] : [0,0,0];
+    const S=window.Tele && Tele._S, v= S&&S.last ? S.last.v/3.6 : 0, axG= S ? S.axL : 0;
+    const au=dot(a,cal.u), af=dot(a,cal.f), ar=dot(a,cal.r);
+    phi+=dot(om,cal.f)*dt;
+    if(v>3){ const yaw=-dot(om,cal.u)/Math.max(0.3,Math.cos(phi)), pk=Math.atan(v*yaw/9.81); phi=phi*0.96+pk*0.04; ay=ay*0.8+9.81*Math.tan(Math.max(-1.2,Math.min(1.2,phi)))*0.2; }
+    else { phi=phi*0.94+Math.atan2(-ar,au)*0.06; ay*=0.9; }
+    th+=dot(om,cal.r)*dt; const ta=Math.asin(Math.max(-1,Math.min(1,(af-axG)/9.81))); th= v>3 ? th*0.985+ta*0.015 : th*0.94+Math.atan2(af,au)*0.06;
+    ax=ax*0.85+(af-9.81*Math.sin(th))*0.15;
+    if(now-lastFeed>100){ lastFeed=now; feed(); }
+  }
+  function feed(){
+    if(typeof connesso!=='undefined' && connesso && window.ecuImu) return;   // la centralina col suo sensore ha la precedenza
+    const r=Math.round(phi*180/Math.PI), p=Math.round(th*180/Math.PI);
+    if(Math.abs(r)>Math.abs(rollMax)) rollMax=r; if(p>pitchMax) pitchMax=p;
+    if(typeof aggiornaTelemetriaImu==='function') aggiornaTelemetriaImu(r,p,rollMax,pitchMax);
+    if(window.Tele && Tele.gMeter) Tele.gMeter();
+  }
+  async function perm(){ try{ if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function'){ const r=await DeviceMotionEvent.requestPermission(); if(r!=='granted'){ toast('Permesso sensori negato','error'); return false; } } return true; }catch(e){ toast('Sensori non disponibili: '+e.message,'error'); return false; } }
+  function listen(){ window.removeEventListener('devicemotion',onMotion); window.addEventListener('devicemotion',onMotion); showPanels(); }
+  function showPanels(){ ['imuSectionLabel','imuHomePanel'].forEach(id=>{ const el=document.getElementById(id); if(el && on) el.style.display='block'; }); }
+  async function enable(){ if(!(await perm())) return; on=true; localStorage.setItem('qs_phone','1'); listen(); ui();
+    setTimeout(()=>{ if(!gotData) toast('Questo dispositivo non fornisce dati di movimento','error'); else if(!cal) toast('Ora calibra: moto dritta e ferma, poi "Calibra"','success'); },1500); }
+  function disable(){ on=false; localStorage.setItem('qs_phone','0'); window.removeEventListener('devicemotion',onMotion); ui(); }
+  function toggle(){ on? disable() : enable(); }
+  async function calibrate(){ if(!on){ await enable(); if(!on) return; } accBuf=[]; toast('Calibrazione: tieni la moto dritta e ferma…');
+    setTimeout(()=>{ const b=accBuf; accBuf=null; if(!b||b.length<5){ toast('Nessun dato dai sensori','error'); return; } const m=[0,1,2].map(k=>b.reduce((s,a)=>s+a[k],0)/b.length); cal=frame(m); phi=th=0; rollMax=pitchMax=0; localStorage.setItem('qs_phone_cal',JSON.stringify(cal)); ui(); toast('Telefono calibrato','success'); },1600); }
+  function ui(){ const s=document.getElementById('phoneSw'); if(s) s.classList.toggle('on',on); const st=document.getElementById('phoneSt'); if(st) st.textContent= !on? 'Spenti' : !cal? 'Da calibrare' : 'Attivi'+(typeof connesso!=='undefined'&&connesso&&window.ecuImu?' (in uso il sensore della centralina)':'');
+    const t=document.getElementById('phoneTile'); if(t) t.style.display= on&&cal ? 'none' : ''; }
+  function g(){ return on && cal && performance.now()-lastT<1000 ? {ax, ay} : null; }
+  if(on) setTimeout(listen,500);   // su iPhone il permesso va richiesto con un tocco: Attiva/Calibra
+  return {enable, disable, toggle, calibrate, ui, g, active:()=>on&&!!cal};
+})();
+
+/* ---------------- Effetti sui pulsanti (dentro al riquadro, mai a tutto schermo) ---------------- */
+const Fx={
+  flame(el){ if(!el) return; const ic=el.querySelector('.ic')||el, r=ic.getBoundingClientRect(), R=el.getBoundingClientRect(), cx=r.left-R.left+r.width/2, cy=r.top-R.top+r.height/2;
+    for(let i=0;i<14;i++){ const f=document.createElement('i'); f.className='fx-flame'; const a=-Math.PI/2+(Math.random()-.5)*1.4, d=30+Math.random()*55, s=8+Math.random()*12;
+      f.style.cssText='left:'+cx+'px;top:'+cy+'px;width:'+s+'px;height:'+s*1.4+'px;--fx:'+Math.cos(a)*d+'px;--fy:'+Math.sin(a)*d+'px;animation-delay:'+(i*18)+'ms'; el.appendChild(f); setTimeout(()=>f.remove(),1100); } },
+  ring(el){ if(!el) return; const b=el.querySelector('.bell')||el; b.classList.remove('ringing'); void b.offsetWidth; b.classList.add('ringing');
+    for(let i=0;i<2;i++){ const w=document.createElement('i'); w.className='fx-wave'; w.style.animationDelay=(i*220)+'ms'; b.appendChild(w); setTimeout(()=>w.remove(),1000); } },
+  zap(el){ if(!el) return; el.classList.remove('zap'); void el.offsetWidth; el.classList.add('zap'); }
+};
+
+/* ---------------- Backup e trasferimento su un altro telefono ----------------
+   Un unico file .json con impostazioni (tutto cio' che l'app salva), piste e, a scelta, tragitti.
+   Si condivide con il menu del telefono (WhatsApp, Drive, mail…) oppure si scarica. */
+const Backup=(()=>{
+  async function build(what, ids){
+    await Tele._ready; const o={app:'QuickShifter', ver:1, data:new Date().toISOString(), tipo:what};
+    if(what==='all'){ o.settings={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^qs/.test(k)) o.settings[k]=localStorage.getItem(k); } o.trips=Tele._DB.trips; }
+    o.tracks=Tele._DB.tracks.filter(t=>!ids||ids.includes(t.id)).map(t=>({id:t.id, nome:t.nome, path:t.path, fonte:t.fonte, creata:t.creata, gateW:t.gateW||40, closed:t.closed!==false}));
+    return o;
+  }
+  async function share(what, ids){
+    const o=await build(what, ids), one= ids&&ids.length===1 && o.tracks[0];
+    const name=('QuickShifter_'+(one? 'pista_'+one.nome : what==='tracks'?'piste':'backup')+'_'+new Date().toISOString().slice(0,10)).replace(/[^\w\- ]+/g,'').replace(/ +/g,'_')+'.json';
+    const blob=new Blob([JSON.stringify(o)],{type:'application/json'});
+    try{ const file=new File([blob],name,{type:'application/json'});
+      if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'QuickShifter', text: what==='all'?'Backup QuickShifter':'Piste QuickShifter'}); return; } }
+    catch(e){ if(e && e.name==='AbortError') return; }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },800);
+    toast('File salvato: '+name+' ('+(blob.size/1024).toFixed(0)+' KB)','success');
+  }
+  function pick(){ const i=document.getElementById('bkFile'); i.value=''; i.click(); }
+  async function load(inp){
+    const f=inp.files&&inp.files[0]; if(!f) return; let o;
+    try{ o=JSON.parse(await f.text()); }catch(e){ toast('File non leggibile','error'); return; }
+    if(!o || o.app!=='QuickShifter'){ toast('Non è un file di QuickShifter','error'); return; }
+    await Tele._ready; const DB=Tele._DB, nT=(o.tracks||[]).length, nR=(o.trips||[]).length, hasS=!!o.settings;
+    if(!confirm('Importare '+nT+' piste'+(nR?', '+nR+' tragitti':'')+(hasS?' e tutte le impostazioni (colori, manutenzione, chilometri…)':'')+'?\nLe piste e i tragitti con lo stesso nome vengono aggiornati, gli altri restano.')) return;
+    (o.tracks||[]).forEach(t=>{ if(!t||!Array.isArray(t.path)||t.path.length<2) return; const i=DB.tracks.findIndex(x=>x.id===t.id); if(i>=0) DB.tracks[i]=Object.assign(DB.tracks[i],t); else DB.tracks.push(t); });
+    (o.trips||[]).forEach(t=>{ if(t && t.id && Array.isArray(t.pts) && !DB.trips.some(x=>x.id===t.id)) DB.trips.push(t); });
+    DB.trips.sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+    await Store.set('tracks', DB.tracks.map(t=>({id:t.id, nome:t.nome, path:t.path, fonte:t.fonte, creata:t.creata, gateW:t.gateW||40, closed:t.closed!==false})));
+    await Store.set('trips', DB.trips);
+    if(hasS) Object.keys(o.settings).forEach(k=>{ if(/^qs/.test(k)) try{ localStorage.setItem(k,o.settings[k]); }catch(e){} });
+    toast('Importato: riavvio l\'app…','success'); setTimeout(()=>location.reload(),1200);
+  }
+  return {share, pick, load};
+})();
+
+
+/* ===========================================================================
    TELEMETRIA — INTERFACCIA
    =========================================================================== */
 window.Tele=(()=>{
   const $=id=>document.getElementById(id);
   const DB={trips:[], tracks:[]};
-  const COL={pur:'#b06bff', ok:'#2fd36b', red:'#ff3b30', A:'#4fc3ff', B:'#ff6b1a', gray:'#8c8c96'};
+  const ACC=()=>cssv('--accent')||'#ff6b1a';
+  const COL={pur:'#b06bff', ok:'#2fd36b', red:'#ff3b30', A:'#4fc3ff', get B(){ return ACC(); }, gray:'#8c8c96'};
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const vib=ms=>{ try{ if(navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(ms); }catch(e){} };
@@ -2399,7 +2904,7 @@ window.Tele=(()=>{
     return st;
   }
   function setBase(key,kind){ const st=maps[key]; if(!st || st.kind===kind) return; st.kind=kind; st.m.removeLayer(st.tile); st.tile=baseFor(kind).addTo(st.m); st.tile.bringToBack(); }
-  function cycleLayer(key){ const st=maps[key]; if(!st) return; st.kind= st.kind==='sat' ? (key==='dash'?'dark':'auto') : 'sat'; st.m.removeLayer(st.tile); st.tile=baseFor(st.kind).addTo(st.m); st.tile.bringToBack(); vib(8); }
+  function cycleLayer(key){ const st=maps[key]; if(!st) return; st.kind= st.kind==='sat' ? (key==='dash'?'dark':'auto') : 'sat'; st.m.removeLayer(st.tile); st.tile=baseFor(st.kind).addTo(st.m); st.tile.bringToBack(); vib(8); if(key==='dash' && $('dmAttr')) $('dmAttr').textContent= st.kind==='sat'?'Tiles © Esri':'© OpenStreetMap'; }
   new MutationObserver(()=>{ Object.values(maps).forEach(st=>{ if(st.kind==='auto'){ st.m.removeLayer(st.tile); st.tile=baseFor('auto').addTo(st.m); st.tile.bringToBack(); } }); }).observe(document.documentElement,{attributes:true, attributeFilter:['data-theme']});
   const divI=(cls,size)=>L.divIcon({className:'', html:'<div class="'+cls+'"></div>', iconSize:[size||0,size||0], iconAnchor:[(size||0)/2,(size||0)/2]});
   // polilinea a colori: raggruppa i segmenti consecutivi dello stesso colore
@@ -2477,6 +2982,7 @@ window.Tele=(()=>{
       const ax=((v-L0.v)/3.6)/dt; S.axL=S.axL*.55+Math.max(-14,Math.min(14,ax))*.45; }
     const g={t:f.t, lat:k.lat, lon:k.lon, v, acc:f.acc, doppler:f.v!=null};
     if(L0 && !k.reset && (f.acc||0)<=25){ const vc=Math.min(v,L0.v); if(S.rec && vc>S.vmax) S.vmax=vc; }   // massima: due fix consecutivi buoni
+    if(L0 && !isDemo && !k.reset && dt<10 && v>3){ aggiungiKmAOdometro(TC.hav([L0.lat,L0.lon],[g.lat,g.lon])/1000); if(!connesso) EngineH.add(dt); }
     S.last=g; S.gpsLost=false;
     aggiornaGauge(v); gMeter();
     const brow=[g.t, +g.lat.toFixed(7), +g.lon.toFixed(7), f.v!=null? Math.round(v*10)/10 : -1, Math.round(f.acc||0), Math.round(imuLive.roll||0), Math.round(imuLive.pitch||0)];
@@ -2515,7 +3021,13 @@ window.Tele=(()=>{
     if(!disp || TC.hav(disp,pred)>250) disp=pred.slice(); else { const a=Math.min(1,dtF*8); disp[0]+=(pred[0]-disp[0])*a; disp[1]+=(pred[1]-disp[1])*a; }
     const lr=S.rec && S.raw.length ? S.raw[S.raw.length-1] : null;
     const lst=maps.live; if(lst && liveMe && lst.m.getContainer().offsetParent){ if(!lst.m.hasLayer(liveMe)){ liveMe.addTo(lst.m); lst.m.setView(disp,16); } liveMe.setLatLng(disp); liveTail.setLatLngs(lr?[[lr[1],lr[2]],disp]:[]); if(S.follow) smoothPan(lst.m,disp); }
-    const dst=maps.dash; if(dashOpen && dst && dashMe && dst.m.getContainer().offsetParent){ if(!dst.m.hasLayer(dashMe)) dashMe.addTo(dst.m); dashMe.setLatLng(disp); dashTail.setLatLngs(lr?[[lr[1],lr[2]],disp]:[]); if(dashFollow) smoothPan(dst.m,disp); }
+    const dst=maps.dash; if(dashOpen && dst && dashMe && dst.m.getContainer().offsetParent){ if(!dst.m.hasLayer(dashMe)) dashMe.addTo(dst.m); dashMe.setLatLng(disp); dashTail.setLatLngs(lr?[[lr[1],lr[2]],disp]:[]);
+      if(S.hdg!=null && S.last.v>4) dmHdg+=TC.angDiff(dmHdg,S.hdg)*Math.min(1,dtF*4);
+      const me=document.getElementById('dmMe'); if(me) me.style.transform='translate(-50%,-50%) rotate('+dmHdg+'deg)';
+      if(dmMode==='guida'){ $('dashMapRot').style.transform='perspective(900px) rotateX(42deg) rotate('+(-dmHdg)+'deg)'; $('dashMapRot').style.setProperty('--mrot',dmHdg+'deg');
+        if(dashFollow){ const z=dst.m.getZoom(), mpp=156543.03*Math.cos(disp[0]*Math.PI/180)/Math.pow(2,z), ah=dst.m.getSize().y*0.16*mpp, h=dmHdg*Math.PI/180;
+          const pr=TC.P(disp); smoothPan(dst.m, pr.from(Math.sin(h)*ah, Math.cos(h)*ah)); } }
+      else { $('dashMapRot').style.setProperty('--mrot','0deg'); if(dashFollow) smoothPan(dst.m,disp); } }
   }
   requestAnimationFrame(anim);
 
@@ -2544,7 +3056,7 @@ window.Tele=(()=>{
   }
 
   function gMeter(){
-    const lat=S.ayL/9.81, lon=S.axL/9.81, dot=$('gmDot'); if(!dot) return;
+    const ph=window.Phone && Phone.g(), lat=(ph?ph.ay:S.ayL)/9.81, lon=(ph?ph.ax:S.axL)/9.81, dot=$('gmDot'); if(!dot) return;
     const R=(dot.parentNode.offsetWidth||150)/2-9, sc=R/1.5, cl=v=>Math.max(-1.5,Math.min(1.5,v));
     dot.style.transform='translate('+(cl(lat)*sc)+'px,'+(-cl(lon)*sc)+'px)';
     $('gmLat').textContent=Math.abs(lat).toFixed(2); $('gmLong').textContent=(lon>=0?'+':'')+lon.toFixed(2);
@@ -2685,7 +3197,6 @@ window.Tele=(()=>{
     DB.trips.unshift(trip); if(DB.trips.length>120) DB.trips.length=120;
     if(trip.trackId) updRecords(trackById(trip.trackId));
     await saveTrips();
-    aggiungiKmAOdometro(trip.st.km);
     const nl=validLaps(trip).length;
     toast('Salvato: '+trip.st.km.toFixed(1)+' km'+(nl?' · '+nl+(lapW(trackById(trip.trackId))==='RUN'?' run':' giri')+' · migliore '+fmtLap(trip.bestLap):''),'success');
     renderAll(); tab('trips');
@@ -2731,7 +3242,7 @@ window.Tele=(()=>{
   }
   function toggleRec(){ if(!S.rec) startRec(); else if(S.kind==='rilievo'){ stopRec(true); S.kind=S.prevKind||'pista'; kindUI(); toast('Rilievo annullato'); } else stopRec(); }
   function setKind(k){ if(S.rec) return; S.kind=k; kindUI(); vib(8); }
-  function kindUI(){ document.querySelectorAll('#kindSw button').forEach(b=>b.classList.toggle('active', b.dataset.k===S.kind)); recUI(); liveTrackLayer(); }
+  function kindUI(){ document.querySelectorAll('#kindSw button').forEach(b=>b.classList.toggle('active', b.dataset.k===S.kind)); const sc=document.querySelector('.sess-card'); if(sc) sc.dataset.kind= S.kind==='strada'?'strada':'pista'; recUI(); liveTrackLayer(); }
   function trackPickUI(){
     const tp=$('trackPick'); tp.classList.toggle('off', S.kind!=='pista' || S.rec);
     const tr=S.trackSel && trackById(S.trackSel), show=tr || (S.rec && S.track);
@@ -2746,7 +3257,7 @@ window.Tele=(()=>{
   function ensureLive(){
     const fresh=!maps.live, st=mkMap('live','liveMap','auto');
     if(fresh) st.m.on('dragstart',()=>{ if(S.follow){ S.follow=false; $('liveFollow').classList.remove('on'); } });
-    if(!liveLine){ liveLine=L.polyline([],{color:'#ff6b1a', weight:5, opacity:.95, lineCap:'round', interactive:false}).addTo(st.m); liveTail=L.polyline([],{color:'#ff6b1a', weight:5, opacity:.95, lineCap:'round', interactive:false}).addTo(st.m); liveMe=L.marker([0,0],{icon:divI('me-dot',18), interactive:false}); }
+    if(!liveLine){ liveLine=L.polyline([],{color:ACC(), weight:5, opacity:.95, lineCap:'round', interactive:false}).addTo(st.m); liveTail=L.polyline([],{color:ACC(), weight:5, opacity:.95, lineCap:'round', interactive:false}).addTo(st.m); liveMe=L.marker([0,0],{icon:divI('me-dot',18), interactive:false}); }
     if(S.last){ st.m.setView([S.last.lat,S.last.lon], 16); liveMe.setLatLng([S.last.lat,S.last.lon]).addTo(st.m); }
     else st.m.setView([42.5,12.5],5);
     liveTrackLayer(); setTimeout(()=>st.m.invalidateSize(),120);
@@ -2760,26 +3271,45 @@ window.Tele=(()=>{
 
   /* ---- mappa nel cruscotto ---- */
   let dashOpen=false, dashLine=null, dashTail=null, dashMe=null, dashFollow=true, dashTracksOn=false;
+  // Viste (come nei navigatori): 'nord' = nord in alto e segue la moto; 'guida' = ruotata nel verso di marcia e inclinata,
+  // con la moto in basso per vedere la strada davanti; 'pista' = tutta la pista/percorso da lontano. Lo zoom e' ricordato per vista.
+  const DMV={nord:{t:'Nord', ic:'<path d="M12 3l5 16-5-3-5 3z" fill="currentColor"/>'}, guida:{t:'Guida', ic:'<path d="M12 2 20 21l-8-4-8 4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>'}, pista:{t:'Pista', ic:'<path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'}};
+  let dmMode=localStorage.getItem('qs_dmv')||'nord', dmZ={}, dmHdg=0, dmFitZ=null, dmZooming=false;
+  try{ dmZ=JSON.parse(localStorage.getItem('qs_dmz')||'{}'); }catch(e){}
+  function dmUI(){ $('dmViewTxt').textContent=DMV[dmMode].t; $('dmViewIc').innerHTML=DMV[dmMode].ic; $('dmCenter').classList.toggle('on', dashFollow||dmMode==='pista'); $('dashMapPanel').dataset.view=dmMode; }
+  function dmOverview(){ const st=maps.dash; if(!st) return; let ll=null;
+    if(S.rec && S.track) ll=S.track.path; else if(S.raw.length>2) ll=S.raw.map(r=>[r[1],r[2]]); else { const tr=nearestTrack(); if(tr) ll=tr.path; }
+    if(ll){ const b=L.latLngBounds(ll); if(S.last) b.extend([S.last.lat,S.last.lon]); dmZooming=true; st.m.fitBounds(b,{padding:[24,24], animate:false}); dmFitZ=st.m.getZoom(); if(dmZ.pista!=null) st.m.setZoom(dmFitZ+dmZ.pista,{animate:false}); dmZooming=false; } }
+  function dmApply(){ const st=maps.dash; if(!st) return; dmUI(); st.m.invalidateSize(false);
+    if(dmMode==='guida'){ st.m.dragging.disable(); } else st.m.dragging.enable();
+    if(dmMode==='pista'){ dashFollow=false; dmOverview(); }
+    else { dashFollow=true; if(S.last){ dmZooming=true; st.m.setView([S.last.lat,S.last.lon], dmZ[dmMode]||(dmMode==='guida'?17.5:16), {animate:false}); dmZooming=false; } }
+    if(dmMode!=='guida') $('dashMapRot').style.transform=''; dmUI(); }
+  function dashView(){ vib(10); if(!dashFollow && dmMode!=='pista'){ dashFollow=true; dmApply(); return; }   // primo tocco dopo aver spostato la mappa: ricentra
+    dmMode= dmMode==='nord'?'guida' : dmMode==='guida'?'pista' : 'nord'; localStorage.setItem('qs_dmv',dmMode); dmApply(); toast('Vista mappa: '+DMV[dmMode].t); }
+  function dashZoom(d){ const st=maps.dash; if(!st) return; vib(6); st.m.setZoom(st.m.getZoom()+d*0.5); }
   function toggleDashMap(){
     dashOpen=!dashOpen; $('dashMapPanel').classList.toggle('open',dashOpen); $('dashboard').classList.toggle('mapopen',dashOpen); vib(10);
     if(dashOpen) setTimeout(()=>{ const fresh=!maps.dash, st=mkMap('dash','dashMapInner','dark');
-      if(fresh){ dashLine=L.polyline([],{color:'#ff6b1a',weight:4,interactive:false}).addTo(st.m); dashTail=L.polyline([],{color:'#ff6b1a',weight:4,interactive:false}).addTo(st.m); dashMe=L.marker([0,0],{icon:divI('me-dot',18), interactive:false}); st.m.on('dragstart',()=>{ dashFollow=false; $('dmCenter').classList.remove('on'); }); }
+      if(fresh){ st.m.attributionControl.remove(); dashLine=L.polyline([],{color:ACC(),weight:4,interactive:false}).addTo(st.m); dashTail=L.polyline([],{color:ACC(),weight:4,interactive:false}).addTo(st.m); dashMe=L.marker([0,0],{icon:L.divIcon({className:'', html:'<div class="me-arrow" id="dmMe"></div>', iconSize:[0,0]}), interactive:false});
+        st.m.on('dragstart',()=>{ if(dmMode==='pista') return; dashFollow=false; dmUI(); });
+        st.m.on('zoomend',()=>{ if(dmZooming) return; if(dmMode==='pista'){ if(dmFitZ!=null) dmZ.pista=st.m.getZoom()-dmFitZ; } else dmZ[dmMode]=st.m.getZoom(); localStorage.setItem('qs_dmz',JSON.stringify(dmZ)); }); }
       st.m.invalidateSize(); dashLayers(); dashLine.setLatLngs(S.raw.map(r=>[r[1],r[2]]));
-      dashFollow=true; $('dmCenter').classList.add('on');
-      if(S.last){ dashMe.setLatLng([S.last.lat,S.last.lon]).addTo(st.m); st.m.setView([S.last.lat,S.last.lon],16); } else if(S.track) st.m.fitBounds(L.polyline(S.track.path).getBounds(),{padding:[20,20]}); },470);
+      if(S.last) dashMe.setLatLng([S.last.lat,S.last.lon]).addTo(st.m); else if(S.track) st.m.fitBounds(L.polyline(S.track.path).getBounds(),{padding:[20,20]});
+      dmApply(); $('dmAttr').textContent= st.kind==='sat'?'Tiles © Esri':'© OpenStreetMap'; },470);
   }
   function dashLayers(){ const st=maps.dash; if(!st) return; st.lg.clearLayers(); const cur=S.rec&&S.kind==='pista'? S.track : null;
     if(dashTracksOn) DB.tracks.forEach(t=>{ if(cur && cur.id===t.id) return; const pl= isClosed(t)? t.path.concat([t.path[0]]) : t.path;
       const col=trackCol(t); L.polyline(pl,{color:col, weight:5, opacity:.95}).on('click',()=>dashAsk(t.id)).addTo(st.lg);
       const b=TC.bbox(t.path); L.marker([(b[0]+b[2])/2,(b[1]+b[3])/2],{icon:L.divIcon({className:'', html:'<div class="dm-lbl" style="background:'+col+'">🏁 '+esc(t.nome)+' ›</div>', iconSize:[0,0]}), zIndexOffset:500}).on('click',()=>dashAsk(t.id)).addTo(st.lg); });
-    if(cur) drawTrackOn(st.lg, cur, {rev:S.g?S.g.rev:false, color:'#ff6b1a', op:.85, dash:null, w:4});
+    if(cur) drawTrackOn(st.lg, cur, {rev:S.g?S.g.rev:false, color:ACC(), op:.85, dash:null, w:4});
     $('dmTracks').classList.toggle('on',dashTracksOn); }
   function dashTracks(){ dashTracksOn=!dashTracksOn; vib(8); dashLayers(); const st=maps.dash; if(!st) return;
     if(dashTracksOn){ if(!DB.tracks.length){ toast('Nessuna pista salvata: creane una nella scheda Piste','error'); return; }
       let ts=DB.tracks; if(S.last){ const near=ts.filter(t=>TC.hav(t.path[0],[S.last.lat,S.last.lon])<30000); if(near.length) ts=near; }
-      const b=L.latLngBounds(ts.flatMap(t=>t.path)); if(S.last) b.extend([S.last.lat,S.last.lon]); dashFollow=false; $('dmCenter').classList.remove('on'); st.m.fitBounds(b,{padding:[30,30], maxZoom:16});
+      const b=L.latLngBounds(ts.flatMap(t=>t.path)); if(S.last) b.extend([S.last.lat,S.last.lon]); dashFollow=false; if(dmMode==='guida'){ dmMode='nord'; $('dashMapRot').style.transform=''; st.m.dragging.enable(); } dmUI(); dmZooming=true; st.m.fitBounds(b,{padding:[30,30], maxZoom:16}); setTimeout(()=>dmZooming=false,400);
       toast('Tocca una pista per passare in modalità pista','success'); } }
-  function dashRecenter(){ dashFollow=true; $('dmCenter').classList.add('on'); vib(8); if(S.last && maps.dash) maps.dash.m.setView([S.last.lat,S.last.lon], Math.max(15,maps.dash.m.getZoom())); }
+  function dashRecenter(){ dashFollow=true; dmUI(); vib(8); if(S.last && maps.dash) maps.dash.m.setView([S.last.lat,S.last.lon], Math.max(15,maps.dash.m.getZoom())); }
   function dashAsk(id){ const t=trackById(id); if(!t) return; vib(10);
     const how= isClosed(t) ? 'il cronometro parte al passaggio sul traguardo' : 'cronometra le run tra partenza e arrivo, in salita e in discesa';
     apriSheet('Modalità pista: '+t.nome+'?', (S.rec?'La registrazione in corso continua su questa pista: ':'Avvio la registrazione: ')+how+'.', S.rec?'Passa in modalità pista':'Avvia registrazione', ()=>{ chiudiSheet(); dashPickTrack(id); }); }
@@ -2789,7 +3319,7 @@ window.Tele=(()=>{
     if(S.rec){ S.track=t; S.geoms=[TC.geom(t,false), TC.geom(t,true)]; S.g=null; S.lap=null; S.laps=[]; S.sessBest=null; S.delta=null; S.runN=0; kindUI(); }
     else { kindUI(); startRec(); }
     dashTracksOn=false; dashLayers(); lapUI(false); vib([30,30,60]);
-    if(maps.dash) maps.dash.m.fitBounds(L.polyline(t.path).getBounds(),{padding:[24,24]}); setTimeout(dashRecenter,2500);
+    if(maps.dash){ dmZooming=true; maps.dash.m.fitBounds(L.polyline(t.path).getBounds(),{padding:[24,24]}); setTimeout(()=>{ dmZooming=false; dmApply(); },2500); }
     toast('Modalità pista · '+t.nome+': il cronometro parte '+(isClosed(t)?'al traguardo':'alla partenza'),'success'); }
   function dashMapFix(){}
 
@@ -2852,6 +3382,7 @@ window.Tele=(()=>{
 
   /* ---- overlay ---- */
   function showOv(id){ $(id).classList.add('show'); vib(10); }
+  function recolor(){ [liveLine,liveTail,dashLine,dashTail].forEach(l=>{ if(l) l.setStyle({color:ACC()}); }); if($('ana').classList.contains('show') && A.trip) drawAnaMap(); }
   function closeOv(id){ $(id).classList.remove('show'); if(id==='ana'||id==='cmp') $(id+'Pt').classList.remove('show'); }
 
   /* ---- selettore a lista ---- */
@@ -3162,7 +3693,7 @@ window.Tele=(()=>{
 
   /* ===================== DETTAGLIO PISTA ===================== */
   let TK=null;
-  function openTrack(id){ const t=trackById(id); if(!t) return; TK=t; renderTrack(); showOv('trk'); setTimeout(()=>{ const st=mkMap('trk','trkMap','sat'); st.lg.clearLayers(); drawTrackOn(st.lg,t,{color:'#ff6b1a', op:.95, dash:null, w:4}); st.m.invalidateSize(); st.m.fitBounds(L.polyline(t.path).getBounds(),{padding:[24,24]}); },560); }
+  function openTrack(id){ const t=trackById(id); if(!t) return; TK=t; renderTrack(); showOv('trk'); setTimeout(()=>{ const st=mkMap('trk','trkMap','sat'); st.lg.clearLayers(); drawTrackOn(st.lg,t,{color:ACC(), op:.95, dash:null, w:4}); st.m.invalidateSize(); st.m.fitBounds(L.polyline(t.path).getBounds(),{padding:[24,24]}); },560); }
   function renderTrack(){
     const t=TK, L0=trackLen(t), b=bestOf(t), dir=b&&t.best.rv===b?'rv':'fw', sb=t.sb?t.sb[dir]:[null,null,null], ideal= sb&&sb.every(v=>v!=null)? sb.reduce((x,y)=>x+y,0):null;
     $('trkTitle').textContent=t.nome; $('trkSub').textContent=(L0/1000).toFixed(2)+' km · '+(isClosed(t)?'':'punto-punto · ')+(t.fonte==='gps'?'rilevata col GPS':t.fonte==='demo'?'pista demo':t.fonte==='import'?'importata':t.fonte==='strada'?'lungo la strada':'disegnata');
@@ -3175,7 +3706,7 @@ window.Tele=(()=>{
       '<div class="trk-map pop-in" style="--i:3"><div id="trkMap"></div><button class="map-btn" onclick="Tele.cycleLayer(\'trk\')"><svg><use href="#i-map"/></svg></button></div>'+
       '<div class="card pop-in" style="--i:4"><div class="card-head"><b>Classifica giri</b><small>tocca per l\'analisi</small></div>'+
         (laps.length? laps.slice(0,15).map((x,i)=>'<div class="lb-row" onclick="Tele.closeOv(\'trk\'); Tele.openTrip(\''+x.tr.id+'\','+x.l.n+')"><span class="pos">'+(i+1)+'</span><span class="who">'+esc(x.tr.nome)+'<span>'+fmtDate(x.tr.data)+' · giro '+x.l.n+(lapRev(x.tr,x.l)?' · inverso ⇄':'')+'</span></span><span class="dl '+(i?'r':'p')+'">'+(i?fmtD(x.l.ms-laps[0].l.ms):'')+'</span><span class="tm">'+fmtLap(x.l.ms)+'</span></div>').join('') : '<div class="empty-state">Ancora nessun giro: registra in modalità Pista.</div>')+'</div>'+
-      '<button class="btn btn-danger pop-in" style="--i:5" onclick="Tele.deleteTrack()">Elimina pista</button>';
+      '<div class="btn-row pop-in" style="--i:5"><button class="btn btn-ghost" onclick="Backup.share(\'tracks\',[\''+t.id+'\'])">Condividi pista</button><button class="btn btn-danger" onclick="Tele.deleteTrack()">Elimina pista</button></div>';
     if(maps.trk){ maps.trk.m.remove(); delete maps.trk; }
   }
   function useTrack(){ S.trackSel=TK.id; if(!S.rec){ S.kind='pista'; kindUI(); } closeOv('trk'); tab('live'); trackPickUI(); setTimeout(()=>{ liveTrackLayer(); if(maps.live && !S.last) maps.live.m.fitBounds(L.polyline(TK.path).getBounds(),{padding:[30,30]}); },200); toast('Pista selezionata: '+TK.nome,'success'); }
@@ -3245,7 +3776,7 @@ window.Tele=(()=>{
   function edRender(){
     const st=maps.ed; if(!st) return; st.lg.clearLayers(); const n=E.pts.length;
     const CL=E.closed && n>=3; $('edShape').innerHTML= E.closed? '⟳ Circuito chiuso' : '↦ Punto-punto';
-    E.pl=null; if(n>=2){ const pl=CL? E.pts.concat([E.pts[0]]) : E.pts; E.pl=[L.polyline(pl,{color:'#000', weight:9, opacity:.35, interactive:false}).addTo(st.lg), L.polyline(pl,{color:'#ff6b1a', weight:5, opacity:1, interactive:false}).addTo(st.lg)]; }
+    E.pl=null; if(n>=2){ const pl=CL? E.pts.concat([E.pts[0]]) : E.pts; E.pl=[L.polyline(pl,{color:'#000', weight:9, opacity:.35, interactive:false}).addTo(st.lg), L.polyline(pl,{color:ACC(), weight:5, opacity:1, interactive:false}).addTo(st.lg)]; }
     let Lm=0;
     if(n>=3 || (!E.closed && n>=2)){ const tr={path:E.pts, gateW:E.gateW, closed:E.closed}, g=drawTrackOn(st.lg, tr, {op:0, gates:true}); Lm=g.ln.L;
       const step=Math.max(40,Lm/14); for(let s=step/2; s<Lm; s+=step){ const p=TC.at(g.ln,s); L.marker(p.ll,{icon:L.divIcon({className:'', html:'<div class="ed-arrow" style="transform:translate(-6px,-6px) rotate('+(p.h*180/Math.PI)+'deg)"></div>', iconSize:[0,0]}), interactive:false}).addTo(st.lg); } }
@@ -3326,7 +3857,7 @@ window.Tele=(()=>{
   window.toggleRecording=toggleRec; window.toggleDashMap=toggleDashMap;
   return {onGeo, onFix, checkResume, onPane, tab, setKind, pickTrack, toggleFollow, finishRilievo, newTrack, tripClick, toggleSelect, compareSelected, openTrip, openLastTrip, openTrack, openCompare, closeOv, cycleLayer,
     anaMode, anaChan, anaLap, anaSplit, anaMenu, cmpSwap, cmpLap, useTrack, editTrack, deleteTrack, closePick, _pick,
-    anaToggleLap, anaCorner, cmpMode, cmpCorner, edTool, edShape, dashTracks, dashRecenter, toggleAuto, importFile, _imp, cmpDir, edUndo, edDeletePoint, edSmooth, edReverse, edClear, edGate, edSearch, edLocate, saveEditor, closeEditor, startDemo,
+    dashView, dashZoom, recolor, gMeter, anaToggleLap, anaCorner, cmpMode, cmpCorner, edTool, edShape, dashTracks, dashRecenter, toggleAuto, importFile, _imp, cmpDir, edUndo, edDeletePoint, edSmooth, edReverse, edClear, edGate, edSearch, edLocate, saveEditor, closeEditor, startDemo,
     _S:S, _DB:DB, _ready:initP};
 })();
 
@@ -3419,7 +3950,15 @@ window.qsUi = (function(){
   const ledEls = Array.from(document.querySelectorAll('#shiftLights i'));
   const barEls = Array.from(document.querySelectorAll('#homeRpmBar i'));
 
-  let rpmTarget = 0, rpmShown = -1, lastSeg=-1;
+  let rpmTarget = 0, rpmShown = -1, lastSeg=-1, teleMode=false;
+  const readAcc=()=>{ const cs=getComputedStyle(document.documentElement); return [cs.getPropertyValue('--accent-2').trim()||'#ffa53d', cs.getPropertyValue('--accent').trim()||'#ff6b1a']; };
+  let accC=readAcc();
+  function recolor(){ accC=readAcc(); lastSeg=-1; drawRpm(Math.max(0,rpmShown)); }
+  // in modalita' telemetria la scala del contagiri diventa la velocita' (0-240 km/h)
+  function teleScale(on){ teleMode=!!on; let labels='';
+    for(let k=0;k<=12;k++){ const a=A0+(A1-A0)*k/12, p=pt(126,a); labels+='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]+6).toFixed(1)+'" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="'+(on?14:17)+'" fill="'+(!on&&k*1000>=RPM_RED?'#ff3b30':'#8c8c96')+'">'+(on?k*20:k)+'</text>'; }
+    labels+='<text x="'+CX+'" y="'+(CY+92)+'" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="10" letter-spacing="2" fill="#5a5a64">'+(on?'':'x1000 r/min')+'</text>';
+    $('tachLabels').innerHTML=labels; lastSeg=-1; drawRpm(Math.max(0,rpmShown)); }
   let looping=false;
   function rpm(v){ rpmTarget = Math.max(0, +v||0); if(!looping){ looping=true; requestAnimationFrame(loop); } }
   function drawRpm(v){
@@ -3428,7 +3967,7 @@ window.qsUi = (function(){
     if(n!==lastSeg){
       segEls.forEach((s,i)=>{
         const red = s.dataset.red==='1';
-        s.setAttribute('fill', i<n ? (red?'#ff3b30':(i>NSEG*.7?'#ffb23d':'#ff6b1a')) : (red?'#3a1416':'#1c1c22'));
+        s.setAttribute('fill', i<n ? (red&&!teleMode?'#ff3b30':(i>NSEG*.7?accC[0]:accC[1])) : (red&&!teleMode?'#3a1416':'#1c1c22'));
       });
       lastSeg = n;
       const nb = Math.round(f*barEls.length);
@@ -3529,6 +4068,8 @@ window.qsUi = (function(){
     if(f){ f.querySelector('.ff').style.height = p+'%'; f.querySelector('.fk').style.bottom = p+'%'; }
   }
   function timeline(){
+    const pc=$('popCard'); if(pc) pc.classList.toggle('on', $('popSwitch').classList.contains('on'));
+    if(!$('cvCut')) return;
     const cut=+$('cutSlider').value, pd1=+$('pd1Slider').value, pd2=+$('pd2Slider').value;
     const pop = $('popSwitch').classList.contains('on'), scale=370;
     $('cvCut').style.flexBasis = (cut/scale*100)+'%';
@@ -3542,10 +4083,10 @@ window.qsUi = (function(){
   document.addEventListener('input', e=>{ if(e.target && e.target.type==='range'){ fill(e.target); timeline(); } });
 
   function playTimeline(){
-    const pl=$('cvPlay'); pl.style.setProperty('--dur', (370*8)+'ms');
+    const pl=$('cvPlay'); if(!pl) return; pl.style.setProperty('--dur', (370*8)+'ms');
     pl.classList.remove('run'); void pl.offsetWidth; pl.classList.add('run');
   }
-  $('cvTestBtn').addEventListener('click', ()=>{ playTimeline(); vib(20); });
+  if($('cvTestBtn')) $('cvTestBtn').addEventListener('click', ()=>{ playTimeline(); vib(20); });
 
   /* ---------------- Numeri che saltano ---------------- */
   const mo = new MutationObserver(ms=>ms.forEach(m=>{
@@ -3588,7 +4129,7 @@ window.qsUi = (function(){
   }
 
   bikeName(); refreshSliders();
-  return {pane, enter, shift, bike, rpm, refreshSliders, demoExtra, bikeName, skipIntro, openDash, closeDash};
+  return {pane, enter, shift, bike, rpm, refreshSliders, demoExtra, bikeName, skipIntro, openDash, closeDash, recolor, teleScale};
 })();
 </script>
 </body>
