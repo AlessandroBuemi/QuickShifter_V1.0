@@ -22,7 +22,7 @@
   --bg:#0a0a0c; --bg-2:#111114; --card:#17171b; --card-2:#202026; --card-3:#2a2a31;
   --line:rgba(255,255,255,.08); --hairline:rgba(255,255,255,.08);
   --text:#f4f4f6; --text-muted:#9a9aa3; --text-faint:#5f5f68;
-  --accent:#ff6b1a; --accent-2:#ffa53d; --accent-3:#ff3b30; --accent-rgb:255,107,26; --on-accent:#ffffff;
+  --accent:#ff6b1a; --accent-2:#ffa53d; --accent-3:#ff3b30; --accent-rgb:255,107,26; --on-accent:#fff; --accent-ink:var(--accent-ink-d,var(--accent)); --on-accent:#ffffff;
   --grad:linear-gradient(135deg,var(--accent-2),var(--accent) 55%,var(--accent-3));
   --danger:#ff3b30; --ok:#2fd36b; --data:#4fc3ff; --warn:#ffcc00;
   --panel:var(--card); --glass:rgba(16,16,20,.72);
@@ -34,7 +34,7 @@
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
-    --bg:#d8dde5; --bg-2:#e4e8ee; --card:#f7f8fa; --card-2:#e7eaf0; --card-3:#cfd5de;
+    --bg:var(--lt-bg,#d8dde5); --bg-2:var(--lt-bg2,#e4e8ee); --card:var(--lt-card,#f7f8fa); --card-2:var(--lt-card2,#e7eaf0); --card-3:var(--lt-card3,#cfd5de); --accent-ink:var(--accent-ink-l,var(--accent));
     --line:rgba(16,24,40,.12); --hairline:rgba(16,24,40,.14);
     --text:#10131a; --text-muted:#4f5765; --text-faint:#8b93a1;
     --glass:rgba(247,248,250,.86); --shadow:0 18px 40px -18px rgba(16,24,40,.45);
@@ -42,7 +42,7 @@
   }
 }
 :root[data-theme="light"]{
-  --bg:#d8dde5; --bg-2:#e4e8ee; --card:#f7f8fa; --card-2:#e7eaf0; --card-3:#cfd5de;
+  --bg:var(--lt-bg,#d8dde5); --bg-2:var(--lt-bg2,#e4e8ee); --card:var(--lt-card,#f7f8fa); --card-2:var(--lt-card2,#e7eaf0); --card-3:var(--lt-card3,#cfd5de); --accent-ink:var(--accent-ink-l,var(--accent));
     --line:rgba(16,24,40,.12); --hairline:rgba(16,24,40,.14);
     --text:#10131a; --text-muted:#4f5765; --text-faint:#8b93a1;
     --glass:rgba(247,248,250,.86); --shadow:0 18px 40px -18px rgba(16,24,40,.45);
@@ -73,7 +73,7 @@ input,select{font-family:inherit;}
 .intro-bolt svg{width:34px; height:34px;}
 @keyframes pop{to{transform:scale(1);}}
 .intro-word{font-family:var(--digi); font-weight:700; font-size:28px; letter-spacing:.18em; text-transform:uppercase; opacity:0; transform:translateY(12px); animation:rise .7s var(--ease) 1.25s forwards;}
-.intro-word b{color:var(--accent);}
+.intro-word b{color:var(--accent-ink);}
 @keyframes rise{to{opacity:1; transform:none;}}
 .intro-skip{position:absolute; bottom:calc(env(safe-area-inset-bottom,0px) + 22px); font-size:13px; color:var(--text-faint); background:none; border:none;}
 
@@ -83,7 +83,7 @@ input,select{font-family:inherit;}
 .logo{display:flex; align-items:center; gap:10px; font-family:var(--digi); font-weight:700; letter-spacing:.14em; font-size:15px; text-transform:uppercase;}
 .logo i{width:30px; height:30px; border-radius:10px; background:var(--grad); display:grid; place-items:center;}
 .logo i svg{width:16px; height:16px;}
-.logo b{color:var(--accent);}
+.logo b{color:var(--accent-ink);}
 .modes h1{font-size:clamp(34px,9vw,44px); line-height:1.04; letter-spacing:-.04em; margin:0 0 8px; font-weight:800;}
 .modes p.sub{color:var(--text-muted); font-size:16px; margin:0 0 26px; line-height:1.45;}
 .mode{display:flex; align-items:center; gap:16px; width:100%; text-align:left; border:1px solid var(--line); background:var(--card); border-radius:24px; padding:18px; margin-bottom:12px; box-shadow:var(--tile-shadow); transition:transform .35s var(--spring), background .2s;}
@@ -92,14 +92,14 @@ input,select{font-family:inherit;}
 .modes.show .mode:nth-of-type(2){animation-delay:.08s}.modes.show .mode:nth-of-type(3){animation-delay:.16s}
 .modes.show h1,.modes.show p.sub{animation:riseFrom .7s var(--ease) both;}
 .mode:active{transform:scale(.97);}
-.mode .mi{width:52px; height:52px; border-radius:16px; display:grid; place-items:center; flex-shrink:0; background:var(--card-2); color:var(--accent);}
+.mode .mi{width:52px; height:52px; border-radius:16px; display:grid; place-items:center; flex-shrink:0; background:var(--card-2); color:var(--accent-ink);}
 .mode .mi svg{width:26px; height:26px;}
 .mode b{display:block; font-size:18px; letter-spacing:-.02em;}
 .mode span{display:block; font-size:13.5px; color:var(--text-muted); margin-top:2px; line-height:1.35;}
 .mode .go{margin-left:auto; color:var(--text-faint); font-size:22px;}
-.mode.primary{background:var(--grad); border-color:transparent; color:#fff; box-shadow:0 18px 40px -16px rgba(var(--accent-rgb),.75);}
-.mode.primary .mi{background:rgba(255,255,255,.2); color:#fff;}
-.mode.primary span,.mode.primary .go{color:rgba(255,255,255,.85);}
+.mode.primary{background:var(--grad); border-color:transparent; color:var(--on-accent); box-shadow:0 18px 40px -16px rgba(var(--accent-rgb),.75);}
+.mode.primary .mi{background:rgba(255,255,255,.2); color:var(--on-accent);}
+.mode.primary span,.mode.primary .go{color:var(--on-accent); opacity:.85;}
 
 /* ============================ APP ============================ */
 #app{display:none; min-height:100svh;}
@@ -111,7 +111,7 @@ input,select{font-family:inherit;}
 .tb-btn{height:40px; min-width:40px; border-radius:14px; border:1px solid var(--line); background:var(--card); display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 12px; font-size:13px; font-weight:700; box-shadow:var(--tile-shadow); transition:transform .3s var(--spring);}
 .tb-btn:active{transform:scale(.92);}
 .tb-btn svg{width:20px; height:20px;}
-.tb-btn.dash{color:var(--accent);}
+.tb-btn.dash{color:var(--accent-ink);}
 .tb-title{flex:1; text-align:center; font-weight:700; font-size:16px;}
 .conn-pill{display:inline-flex; align-items:center; gap:7px; height:40px; padding:0 12px; border-radius:14px; background:var(--card); border:1px solid var(--line); font-size:13px; font-weight:700; color:var(--text-muted); box-shadow:var(--tile-shadow);}
 .conn-dot{width:8px; height:8px; border-radius:50%; background:var(--text-faint); position:relative;}
@@ -138,7 +138,7 @@ input,select{font-family:inherit;}
 .pane.active .pop-in{animation:tileIn .55s var(--ease) both; animation-delay:calc(var(--i,0) * 45ms);}
 @keyframes tileIn{from{opacity:0; transform:translateY(18px) scale(.97);}}
 .bump{animation:bump .5s var(--spring);}
-@keyframes bump{40%{transform:scale(1.22); color:var(--accent);}}
+@keyframes bump{40%{transform:scale(1.22); color:var(--accent-ink);}}
 
 /* Riquadro velocita' (hero) */
 .t-speed{padding:16px 16px 14px; background:radial-gradient(120% 100% at 50% 0%, rgba(var(--accent-rgb),.18), transparent 60%), var(--card);}
@@ -155,7 +155,7 @@ input,select{font-family:inherit;}
 .rpm-row b{font-family:var(--digi); color:var(--text); font-size:14px;}
 .t-speed.flash::after{content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 3px var(--accent); animation:fade .6s forwards;}
 @keyframes fade{to{opacity:0;}}
-.plus-one{position:absolute; top:38%; left:50%; font-family:var(--digi); font-weight:700; font-size:30px; color:var(--accent); pointer-events:none; animation:plusOne 1s var(--ease) forwards; z-index:3;}
+.plus-one{position:absolute; top:38%; left:50%; font-family:var(--digi); font-weight:700; font-size:30px; color:var(--accent-ink); pointer-events:none; animation:plusOne 1s var(--ease) forwards; z-index:3;}
 @keyframes plusOne{from{opacity:1; transform:translate(-50%,0) scale(.6);}to{opacity:0; transform:translate(-50%,-70px) scale(1.2);}}
 .flame{position:absolute; border-radius:50%; pointer-events:none; background:radial-gradient(circle,#fff6d0,var(--accent-2) 40%,#ff3b30 80%,transparent); animation:flame .9s var(--ease) forwards; z-index:2;}
 @keyframes flame{to{transform:translate(var(--fx),var(--fy)) scale(.2); opacity:0;}}
@@ -168,9 +168,9 @@ input,select{font-family:inherit;}
 .t.tg b{display:block; font-size:15px; margin-top:auto; padding-top:10px; letter-spacing:-.01em;}
 .t.tg .st{font-size:12.5px; color:var(--text-muted); font-weight:600;}
 .t.tg .st .y{display:none;} .t.tg.on .st .y{display:inline;} .t.tg.on .st .n{display:none;}
-.t.tg.on{background:var(--grad); color:#fff; border-color:transparent;}
-.t.tg.on .ic{background:rgba(255,255,255,.22); color:#fff; transform:rotate(-8deg) scale(1.05);}
-.t.tg.on .st{color:rgba(255,255,255,.85);}
+.t.tg.on{background:var(--grad); color:var(--on-accent); border-color:transparent;}
+.t.tg.on .ic{background:rgba(255,255,255,.22); color:var(--on-accent); transform:rotate(-8deg) scale(1.05);}
+.t.tg.on .st{color:var(--on-accent); opacity:.85;}
 #audSwitch.on{background:linear-gradient(135deg,#4fc3ff,#2f7bff);}
 
 /* Blocco moto */
@@ -224,7 +224,7 @@ input,select{font-family:inherit;}
 .seq-top .lbl{font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em;}
 .seq-total{font-family:var(--digi); font-size:40px; font-weight:700; line-height:1;}
 .seq-total small{font-family:var(--font); font-size:14px; color:var(--text-muted); font-weight:600;}
-.play-btn{width:46px; height:46px; border-radius:50%; border:none; background:var(--grad); color:#fff; display:grid; place-items:center; box-shadow:0 10px 24px -10px rgba(var(--accent-rgb),.8); transition:transform .3s var(--spring);}
+.play-btn{width:46px; height:46px; border-radius:50%; border:none; background:var(--grad); color:var(--on-accent); display:grid; place-items:center; box-shadow:0 10px 24px -10px rgba(var(--accent-rgb),.8); transition:transform .3s var(--spring);}
 .play-btn:active{transform:scale(.88);} .play-btn svg{width:20px; height:20px; margin-left:2px;}
 .cv-track{position:relative; height:46px; border-radius:12px; background:var(--card-2); overflow:hidden; display:flex;}
 .cv-seg{height:100%; transition:flex-basis .45s var(--ease), opacity .4s; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; letter-spacing:.06em; color:#fff; white-space:nowrap; overflow:hidden; flex-shrink:0;}
@@ -282,7 +282,7 @@ input[type=range]::-moz-range-thumb{width:26px; height:26px; border-radius:50%; 
 .trip-mini div{text-align:center;}
 .trip-mini b{display:block; font-family:var(--digi); font-size:18px; font-weight:700;}
 .trip-mini span{font-size:9.5px; letter-spacing:.08em; color:var(--text-muted); font-weight:700;}
-.rec-btn{white-space:nowrap; position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:500; border:none; border-radius:999px; padding:0 26px 0 16px; height:60px; display:flex; align-items:center; gap:12px; font-size:16px; font-weight:700; background:var(--grad); color:#fff; box-shadow:0 14px 34px -10px rgba(var(--accent-rgb),.8); transition:transform .35s var(--spring), background .3s;}
+.rec-btn{white-space:nowrap; position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:500; border:none; border-radius:999px; padding:0 26px 0 16px; height:60px; display:flex; align-items:center; gap:12px; font-size:16px; font-weight:700; background:var(--grad); color:var(--on-accent); box-shadow:0 14px 34px -10px rgba(var(--accent-rgb),.8); transition:transform .35s var(--spring), background .3s;}
 .rec-btn::before{content:""; width:28px; height:28px; border-radius:50%; background:#fff; box-shadow:inset 0 0 0 8px #ff3b30; transition:border-radius .3s, box-shadow .3s;}
 .rec-btn:active{transform:translateX(-50%) scale(.94);}
 .rec-btn.recording{background:#16161a; color:#fff; animation:recPulse 1.6s infinite;}
@@ -307,9 +307,9 @@ input[type=range]::-moz-range-thumb{width:26px; height:26px; border-radius:50%; 
 select{appearance:none; -webkit-appearance:none; background:var(--card-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center; color:var(--text); border:1px solid var(--line); border-radius:12px; padding:11px 30px 11px 12px; font-size:14px; width:100%;}
 .btn{display:flex; align-items:center; justify-content:center; width:100%; border:none; border-radius:16px; padding:15px; font-size:16px; font-weight:700; transition:transform .3s var(--spring);}
 .btn:active{transform:scale(.96);}
-.btn-primary{background:var(--grad); color:#fff;}
+.btn-primary{background:var(--grad); color:var(--on-accent);}
 .btn-ghost{background:var(--card-2); color:var(--text); border:1px solid var(--line);}
-.btn-text{background:none; color:var(--accent);}
+.btn-text{background:none; color:var(--accent-ink);}
 .fw-ver{font-family:var(--digi); font-size:14px; color:var(--text-muted);}
 .theme-switch{display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px; background:var(--card-2); border-radius:14px; margin:10px;}
 .theme-opt{text-align:center; padding:10px; font-size:14px; font-weight:700; border-radius:11px; cursor:pointer; color:var(--text-muted);}
@@ -319,14 +319,14 @@ select{appearance:none; -webkit-appearance:none; background:var(--card-2) url("d
 .soon-card{background:var(--card); border:1px dashed var(--hairline); border-radius:20px; padding:14px;}
 .soon-card b{font-size:14.5px; display:block;}
 .soon-card p{font-size:12px; color:var(--text-muted); margin:5px 0 8px; line-height:1.45;}
-.badge{display:inline-block; font-size:10px; font-weight:800; letter-spacing:.1em; padding:4px 8px; border-radius:999px; background:rgba(var(--accent-rgb),.14); color:var(--accent);}
+.badge{display:inline-block; font-size:10px; font-weight:800; letter-spacing:.1em; padding:4px 8px; border-radius:999px; background:rgba(var(--accent-rgb),.14); color:var(--accent-ink);}
 
 /* ---------- Dock ---------- */
 .bottom-nav{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 12px); transform:translateX(-50%); z-index:60; display:flex; padding:6px; gap:2px; background:var(--glass); backdrop-filter:saturate(180%) blur(22px); -webkit-backdrop-filter:saturate(180%) blur(22px); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow);}
 .nav-indicator{position:absolute; top:6px; bottom:6px; left:6px; border-radius:18px; background:var(--grad); transition:transform .5s var(--spring), width .5s var(--spring); z-index:0;}
 .nav-btn{position:relative; z-index:1; border:none; background:none; display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 15px; border-radius:18px; color:var(--text-muted); font-size:10.5px; font-weight:700; transition:color .3s;}
 .nav-btn svg{width:22px; height:22px; transition:transform .45s var(--spring);}
-.nav-btn.active{color:#fff;}
+.nav-btn.active{color:var(--on-accent);}
 .nav-btn:active svg{transform:scale(.82);}
 
 /* ---------- Toast / sheet ---------- */
@@ -371,7 +371,7 @@ select{appearance:none; -webkit-appearance:none; background:var(--card-2) url("d
 
 /* ===================== DASHBOARD = CRUSCOTTO DIGITALE ===================== */
 #dashboard{display:none; position:fixed; inset:0; z-index:800; color:#f2f2f2; background:#050506; font-family:var(--font); overflow:hidden;
-  --c-accent:var(--accent); --c-dim:#2a2a30; --c-muted:#8c8c96;}
+  --c-accent:var(--accent-ink-d,var(--accent)); --c-dim:#2a2a30; --c-muted:#8c8c96;}
 #dashboard::before{content:""; position:absolute; inset:0; background:radial-gradient(60% 70% at 50% 55%, rgba(var(--accent-rgb),.10), transparent 70%), repeating-linear-gradient(0deg, rgba(255,255,255,.015) 0 1px, transparent 1px 3px); pointer-events:none;}
 @media (orientation:landscape) and (max-height:520px){
   body.in-app #app.active{display:none;}
@@ -436,7 +436,7 @@ body.dash-manual .cl-close{display:grid;}
 .pur{color:var(--pur) !important;}
 .seg-ctl{position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:4px; background:var(--card); border:1px solid var(--line); border-radius:18px; margin:0 0 12px; box-shadow:var(--tile-shadow);}
 .seg-ctl button{position:relative; z-index:1; border:none; background:none; padding:11px 0; font-size:14px; font-weight:700; color:var(--text-muted); transition:color .35s;}
-.seg-ctl button.active{color:#fff;}
+.seg-ctl button.active{color:var(--on-accent);}
 .seg-ind{position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px)/3); border-radius:14px; background:var(--grad); transition:transform .55s var(--spring); box-shadow:0 8px 20px -10px rgba(var(--accent-rgb),.8);}
 .tsub{display:none;} .tsub.active{display:block; animation:paneIn .45s var(--ease);}
 .tsub.active .pop-in{animation:tileIn .55s var(--ease) both; animation-delay:calc(var(--i,0) * 45ms);}
@@ -460,7 +460,7 @@ body.dash-manual .cl-close{display:grid;}
 
 .map-hero{height:46svh; min-height:300px;}
 .live-follow{position:absolute; right:10px; bottom:86px; z-index:500; width:42px; height:42px; border-radius:14px; border:1px solid var(--line); background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); display:grid; place-items:center; color:var(--text);}
-.live-follow.on{color:var(--accent);}
+.live-follow.on{color:var(--accent-ink);}
 .live-follow svg{width:20px; height:20px;}
 .rilievo-banner{position:absolute; left:10px; right:10px; top:84px; z-index:500; background:linear-gradient(135deg,#4fc3ff,#2f7bff); color:#fff; border-radius:16px; padding:10px 12px; font-size:13px; font-weight:600; display:none; align-items:center; gap:10px; box-shadow:0 12px 30px -14px rgba(47,123,255,.8);}
 .rilievo-banner.show{display:flex; animation:riseFrom .5s var(--ease);}
@@ -518,7 +518,7 @@ body.dash-manual .cl-close{display:grid;}
 .tc-tags{display:flex; gap:5px; margin-top:6px; flex-wrap:wrap;}
 .tag{font-style:normal; font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; background:var(--card-2); color:var(--text-muted); white-space:nowrap;}
 .tag.pur{background:rgba(176,107,255,.16);}
-.tag.acc{background:rgba(var(--accent-rgb),.14); color:var(--accent);}
+.tag.acc{background:rgba(var(--accent-rgb),.14); color:var(--accent-ink);}
 .tc-num{text-align:right; flex-shrink:0;}
 .tc-num b{font-family:var(--digi); font-size:22px; line-height:1;}
 .tc-num span{font-size:11px; color:var(--text-muted); font-weight:700; margin-left:2px;}
@@ -530,13 +530,13 @@ body.dash-manual .cl-close{display:grid;}
 .selmode .tc-num{margin-right:26px;}
 .cmp-bar{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 96px); transform:translate(-50%,40px) scale(.9); opacity:0; pointer-events:none; z-index:70; transition:transform .5s var(--spring), opacity .3s; display:flex; gap:8px;}
 .cmp-bar.show{transform:translate(-50%,0); opacity:1; pointer-events:auto;}
-.cmp-bar button{border:none; height:52px; padding:0 22px; border-radius:999px; font-weight:800; font-size:15px; background:var(--grad); color:#fff; box-shadow:0 14px 34px -10px rgba(var(--accent-rgb),.8); white-space:nowrap;}
+.cmp-bar button{border:none; height:52px; padding:0 22px; border-radius:999px; font-weight:800; font-size:15px; background:var(--grad); color:var(--on-accent); box-shadow:0 14px 34px -10px rgba(var(--accent-rgb),.8); white-space:nowrap;}
 .cmp-bar button:disabled{background:var(--card-3); color:var(--text-muted); box-shadow:none;}
 
 /* Piste */
-.new-track{text-align:left; display:flex; align-items:center; gap:12px; width:100%; padding:16px; border-radius:22px; border:1.5px dashed var(--accent); background:rgba(var(--accent-rgb),.06); color:var(--accent); font-weight:800; font-size:15px; margin-bottom:12px; transition:transform .3s var(--spring);}
+.new-track{text-align:left; display:flex; align-items:center; gap:12px; width:100%; padding:16px; border-radius:22px; border:1.5px dashed var(--accent); background:rgba(var(--accent-rgb),.06); color:var(--accent-ink); font-weight:800; font-size:15px; margin-bottom:12px; transition:transform .3s var(--spring);}
 .new-track:active{transform:scale(.97);}
-.new-track i{width:36px; height:36px; border-radius:12px; background:var(--grad); color:#fff; display:grid; place-items:center; font-style:normal; font-size:22px;}
+.new-track i{width:36px; height:36px; border-radius:12px; background:var(--grad); color:var(--on-accent); display:grid; place-items:center; font-style:normal; font-size:22px;}
 .track-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
 .track-card{background:var(--card); border:1px solid var(--line); border-radius:24px; padding:12px; box-shadow:var(--tile-shadow); cursor:pointer; transition:transform .35s var(--spring); position:relative; overflow:hidden;}
 .track-card:active{transform:scale(.96);}
@@ -695,7 +695,7 @@ canvas.gg{width:100%; max-width:300px; aspect-ratio:1; display:block; margin:0 a
 #ed .ov-map{flex:1;}
 .ed-name{flex:1; min-width:0; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:15px; font-weight:700; color:var(--text); outline:none;}
 .ed-name:focus{border-color:var(--accent);}
-.ed-save{border:none; background:var(--grad); color:#fff; font-weight:800; border-radius:12px; padding:0 16px; height:40px; font-size:14px;}
+.ed-save{border:none; background:var(--grad); color:var(--on-accent); font-weight:800; border-radius:12px; padding:0 16px; height:40px; font-size:14px;}
 .ed-search{position:absolute; left:10px; right:10px; top:10px; z-index:600; display:flex; gap:6px;}
 .ed-search input{flex:1; min-width:0; height:42px; border-radius:14px; border:1px solid var(--line); background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); color:var(--text); padding:0 14px; font-size:14px; outline:none;}
 .ed-search button{width:42px; height:42px; border-radius:14px; border:1px solid var(--line); background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); color:var(--text); display:grid; place-items:center;}
@@ -707,7 +707,7 @@ canvas.gg{width:100%; max-width:300px; aspect-ratio:1; display:block; margin:0 a
 .ed-tools{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px;}
 .ed-tools button,.ed-acts button{border:1px solid var(--line); background:var(--card-2); border-radius:14px; padding:9px 4px 7px; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11px; font-weight:800; color:var(--text-muted); transition:all .3s var(--spring);}
 .ed-tools button svg,.ed-acts button svg{width:21px; height:21px;}
-.ed-tools button.active{background:var(--grad); color:#fff; border-color:transparent; transform:translateY(-2px); box-shadow:0 10px 22px -12px rgba(var(--accent-rgb),.9);}
+.ed-tools button.active{background:var(--grad); color:var(--on-accent); border-color:transparent; transform:translateY(-2px); box-shadow:0 10px 22px -12px rgba(var(--accent-rgb),.9);}
 .ed-tools button:active,.ed-acts button:active{transform:scale(.92);}
 .ed-acts{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; margin-top:6px;}
 .ed-acts button{padding:7px 2px 6px; font-size:10px;}
@@ -731,7 +731,7 @@ canvas.gg{width:100%; max-width:300px; aspect-ratio:1; display:block; margin:0 a
 .pick-list{overflow-y:auto;}
 .pick-item{display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:10px; border:none; background:none; border-radius:16px; transition:background .2s;}
 .pick-item:active{background:var(--card-2);}
-.pick-item .pi-ic{width:46px; height:46px; border-radius:14px; background:var(--card-2); display:grid; place-items:center; flex-shrink:0; padding:5px; color:var(--accent);}
+.pick-item .pi-ic{width:46px; height:46px; border-radius:14px; background:var(--card-2); display:grid; place-items:center; flex-shrink:0; padding:5px; color:var(--accent-ink);}
 .pick-item .pi-ic svg{width:100%; height:100%;}
 .pick-item .pi-ic.ico svg{width:22px; height:22px;}
 .pick-item b{display:block; font-size:15px;}
@@ -801,7 +801,7 @@ svg.shape .sh-fin{fill:#111; stroke:#fff; stroke-width:2;}
 .dm-btns{position:absolute; left:10px; top:calc(env(safe-area-inset-top,0px) + 10px); z-index:500; display:flex; gap:6px;}
 .dm-btns button{height:38px; min-width:38px; padding:0 10px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(10,10,12,.78); color:#fff; display:flex; align-items:center; justify-content:center; gap:6px; font-size:12px; font-weight:800;}
 .dm-btns button svg{width:17px; height:17px;}
-.dm-btns button.on{color:var(--accent); border-color:rgba(var(--accent-rgb),.5);}
+.dm-btns button.on{color:var(--accent-ink); border-color:rgba(var(--accent-rgb),.5);}
 #dmTracks.on{background:#4fc3ff; color:#04121c; border-color:transparent;}
 .dm-lbl{width:max-content; transform:translate(-50%,-50%); white-space:nowrap; background:#4fc3ff; color:#04121c; font-weight:800; font-size:12px; padding:7px 11px; border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,.5); cursor:pointer; animation:dmPulse 1.8s infinite;}
 @keyframes dmPulse{0%{box-shadow:0 0 0 0 rgba(79,195,255,.6);}70%{box-shadow:0 0 0 12px rgba(79,195,255,0);}100%{box-shadow:0 0 0 0 rgba(79,195,255,0);}}
@@ -835,8 +835,8 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
 .ov-map{flex-basis:46svh;}
 
 /* ===================== Tema chiaro: piu' contrasto ===================== */
-:root[data-theme="light"] body{background:radial-gradient(120% 55% at 50% -12%, rgba(var(--accent-rgb),.16), transparent 62%), linear-gradient(180deg,#e3e7ed,#d4d9e2 70%) fixed;}
-@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]) body{background:radial-gradient(120% 55% at 50% -12%, rgba(var(--accent-rgb),.16), transparent 62%), linear-gradient(180deg,#e3e7ed,#d4d9e2 70%) fixed;} }
+:root[data-theme="light"] body{background:radial-gradient(120% 55% at 50% -12%, rgba(var(--accent-rgb),.16), transparent 62%), linear-gradient(180deg,var(--lt-g1,#e3e7ed),var(--lt-g2,#d4d9e2) 70%) fixed;}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]) body{background:radial-gradient(120% 55% at 50% -12%, rgba(var(--accent-rgb),.16), transparent 62%), linear-gradient(180deg,var(--lt-g1,#e3e7ed),var(--lt-g2,#d4d9e2) 70%) fixed;} }
 :root[data-theme="light"] .topbar:not(.scrolled){background:transparent;}
 :root[data-theme="light"] .t, :root[data-theme="light"] .card, :root[data-theme="light"] .panel, :root[data-theme="light"] .row-list{border-color:rgba(16,24,40,.10);}
 :root[data-theme="light"] .switch{background:#c3cad5;}
@@ -848,7 +848,7 @@ body.gps-lost #ttGps{color:#ff3b30 !important; background:rgba(255,59,48,.14) !i
 
 /* ===================== Schermata iniziale ===================== */
 .demo-link{display:flex; align-items:center; justify-content:center; gap:8px; margin:6px auto 0; background:none; border:none; color:var(--text-muted); font-size:14px; font-weight:700; padding:12px;}
-.demo-link svg{width:14px; height:14px; color:var(--accent);}
+.demo-link svg{width:14px; height:14px; color:var(--accent-ink);}
 
 /* ===================== Modalita' solo telemetria ===================== */
 .tele-only{display:none !important;}
@@ -864,7 +864,7 @@ body.mode-tele .ecu-hide{visibility:hidden;}
 .mt-main{flex:1; min-width:0;} .mt-main small{display:block; font-size:11px; font-weight:800; letter-spacing:.1em; color:var(--text-muted);}
 .mt-main b{display:block; font-size:15px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;} .mt-main span{display:block; font-size:12.5px; color:var(--text-muted); margin-top:3px;}
 .phone-tile{flex-direction:row !important; align-items:center; gap:14px; cursor:pointer; min-height:84px; background:radial-gradient(120% 140% at 0 0, rgba(var(--accent-rgb),.16), transparent 60%), var(--card);}
-.phone-tile .ic{width:52px; height:52px; border-radius:16px; display:grid; place-items:center; background:var(--grad); color:#fff; flex-shrink:0;} .phone-tile .ic svg{width:26px; height:26px;}
+.phone-tile .ic{width:52px; height:52px; border-radius:16px; display:grid; place-items:center; background:var(--grad); color:var(--on-accent); flex-shrink:0;} .phone-tile .ic svg{width:26px; height:26px;}
 .alm-tile{cursor:pointer;} .alm-tile .ic{width:42px; height:42px; border-radius:14px; display:grid; place-items:center; background:rgba(47,211,107,.14); color:var(--ok);} .alm-tile .ic svg{width:22px; height:22px;}
 .alm-tile b{display:block; font-size:15px; margin-top:auto; padding-top:10px;} .alm-tile .st{font-size:12px; color:var(--text-muted); font-weight:600;}
 .alm-tile.alert{background:linear-gradient(135deg,#ff3b30,#c81d3c); color:#fff; animation:blink 1s infinite;} .alm-tile.alert .st{color:#fff;} .alm-tile.alert .ic{background:rgba(255,255,255,.2); color:#fff;}
@@ -892,7 +892,7 @@ body.mode-tele .ecu-hide{visibility:hidden;}
 .sx-head b{display:block; font-size:17px; letter-spacing:-.02em;}
 .sx-head span{display:block; font-size:12.5px; color:var(--text-muted); line-height:1.45; margin-top:3px;}
 .sx-head em{font-style:normal; color:var(--text); font-weight:700;}
-.sx-ic{width:44px; height:44px; border-radius:14px; display:grid; place-items:center; background:var(--grad); color:#fff; flex-shrink:0;}
+.sx-ic{width:44px; height:44px; border-radius:14px; display:grid; place-items:center; background:var(--grad); color:var(--on-accent); flex-shrink:0;}
 .sx-ic.fl{background:linear-gradient(135deg,#ff9a3d,#ff3b30 60%,#b0124a);} .sx-ic svg{width:22px; height:22px;}
 .sx-body{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:14px; position:relative; transition:opacity .4s, filter .4s;}
 .sx-body.one{grid-template-columns:auto minmax(0,1fr); align-items:center; gap:14px;}
@@ -960,7 +960,7 @@ input.inl.num{width:110px; font-family:var(--digi);}
 .kind-big button{display:flex; align-items:center; gap:10px; padding:12px; border-radius:16px; border:1.5px solid var(--line); background:var(--card-2); text-align:left; color:var(--text-muted); transition:all .35s var(--ease);}
 .kind-big button svg{width:24px; height:24px; flex-shrink:0;}
 .kind-big button b{display:block; font-size:15px; color:inherit;} .kind-big button small{display:block; font-size:11.5px; font-weight:600; opacity:.85;}
-.kind-big button.active{background:var(--grad); color:#fff; border-color:transparent; box-shadow:0 10px 24px -12px rgba(var(--accent-rgb),.9);}
+.kind-big button.active{background:var(--grad); color:var(--on-accent); border-color:transparent; box-shadow:0 10px 24px -12px rgba(var(--accent-rgb),.9);}
 .sess-card .track-pick{box-shadow:none; background:var(--card-2); border-color:transparent; padding:8px 12px 8px 8px;}
 .sess-card[data-kind="strada"] .track-pick{display:none;}
 .sess-card .auto-row{margin:0; box-shadow:none; border:none; background:transparent; padding:6px 6px 4px;}
@@ -970,7 +970,7 @@ input.inl.num{width:110px; font-family:var(--digi);}
 .ctl-row::-webkit-scrollbar{display:none;}
 .ctl-row:empty{display:none;}
 .ctl-row .chip{flex-shrink:0; padding:10px 16px; font-size:14px; border-radius:14px; background:var(--card);}
-.ctl-row .chip.active{background:var(--grad); color:#fff;}
+.ctl-row .chip.active{background:var(--grad); color:var(--on-accent);}
 .ctl-row.sub{margin-top:6px;}
 .ctl-row.sub::before{content:"CURVE"; flex-shrink:0; align-self:center; font-size:10px; font-weight:800; letter-spacing:.12em; color:var(--text-muted);}
 .ctl-row.sub .chip{padding:7px 12px; font-size:12.5px; border-radius:12px;}
@@ -997,6 +997,46 @@ input.inl.num{width:110px; font-family:var(--digi);}
 
 .mt-grid{align-items:end;}
 
+/* ===================== Altro e Manutenzione riorganizzati ===================== */
+.conn-card{display:flex; flex-direction:column; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:24px; padding:14px; box-shadow:var(--tile-shadow); margin-bottom:6px;}
+.cc-st{display:flex; align-items:center; gap:12px;} .cc-st b{display:block; font-size:16px;} .cc-st span{font-size:12.5px; color:var(--text-muted);}
+.cc-ic{width:44px; height:44px; border-radius:14px; display:grid !important; place-items:center; background:var(--grad); color:var(--on-accent) !important; flex-shrink:0;} .cc-ic svg{width:22px; height:22px;}
+.cc-ic.sm{width:36px; height:36px; border-radius:12px;} .cc-ic.sm svg{width:18px; height:18px;}
+.cc-acts{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px;} .cc-acts .btn{padding:12px; font-size:14.5px;}
+.sens-panel{padding:14px;} .sens-src + .sens-src{border-top:1px solid var(--line); margin-top:14px; padding-top:14px;}
+.sens-h{display:flex; align-items:center; gap:10px;} .sens-h b{display:block; font-size:15px;} .sens-h span{font-size:12.5px; color:var(--text-muted); display:block; margin-top:1px;}
+.sens-adv summary{cursor:pointer; font-size:13.5px; font-weight:700; color:var(--text-muted); padding:8px 0;}
+.bip-row{padding:14px 16px !important;}
+.brand-cur{width:30px; height:30px; border-radius:50%; background:var(--grad); box-shadow:0 0 0 3px var(--card), 0 0 0 5px rgba(var(--accent-rgb),.5); flex-shrink:0;}
+#brandPick .brand-grid{margin-top:4px;}
+.mnt-top{grid-template-columns:repeat(2,minmax(0,1fr)) !important; margin-bottom:10px;}
+.mnt-stat{display:flex; flex-direction:column; gap:4px; cursor:text;}
+.mnt-inp{background:none; border:none; outline:none; color:var(--text); font-family:var(--digi); font-weight:700; font-size:28px; width:100%; padding:0; border-bottom:2px solid transparent; transition:border-color .2s;}
+.mnt-inp:focus{border-color:var(--accent);}
+.mnt-stat em{font-style:normal; font-size:11px; color:var(--text-muted); font-weight:600;}
+.bottom-nav .nav-btn{padding:8px 10px; font-size:10px;}
+/* cruscotto: comandi mappa in basso a sinistra, orario e avviso GPS in alto a destra senza coprirli */
+#dashMapPanel .dm-btns{top:auto !important; bottom:26px; left:10px;}
+#dashboard.mapopen .cl-top .r{flex-direction:column; align-items:flex-end; gap:6px; background:none; padding:0; backdrop-filter:none; -webkit-backdrop-filter:none;}
+#dashboard.mapopen .dash-clock{background:rgba(5,5,6,.72); padding:4px 12px; border-radius:12px;}
+
+/* Cruscotto: accelera/frena e forze G (attivabili in Altro > Cruscotto) */
+.dash-acc,.dash-gm{position:absolute; bottom:4%; display:none; flex-direction:column; align-items:center; gap:3px; font-family:var(--font);}
+body.show-da .dash-acc, body.show-dg .dash-gm{display:flex;}
+.dash-acc{left:-15%;} .dash-gm{right:-17%;}
+.dash-acc span{font-size:8.5px; font-weight:800; letter-spacing:.12em; color:#8c8c96;}
+.da-bar{position:relative; width:12px; height:min(16vh,64px); border-radius:6px; background:#1c1c22; overflow:hidden;}
+.da-fill{position:absolute; left:0; right:0; bottom:50%; height:0; border-radius:6px; transition:height .2s var(--ease), bottom .2s var(--ease), background .2s;}
+.da-mid{position:absolute; left:-2px; right:-2px; top:50%; height:2px; background:#fff;}
+.dash-acc b,.dash-gm b{font-family:var(--digi); font-size:13px; color:#fff;}
+.dg-c{position:relative; width:min(17vh,64px); aspect-ratio:1; border-radius:50%; border:1.5px solid #2a2a30;}
+.dg-c .r2{position:absolute; inset:28%; border-radius:50%; border:1px solid #2a2a30;}
+.dg-c .ax{position:absolute; left:0; right:0; top:50%; height:1px; background:#2a2a30;} .dg-c .ay{position:absolute; top:0; bottom:0; left:50%; width:1px; background:#2a2a30;}
+.dg-c .dot{position:absolute; left:50%; top:50%; width:12px; height:12px; margin:-6px; border-radius:50%; background:var(--c-accent); box-shadow:0 0 12px var(--c-accent); transition:transform .2s var(--ease);}
+#dashboard.mapopen .dash-acc{left:-12%;} #dashboard.mapopen .dash-gm{right:-14%;}
+.inl-sel{width:auto !important; padding:9px 30px 9px 12px; font-size:14px; font-weight:600;}
+#phAxBox .ph-man{display:none;} #phAxBox.man .ph-man{display:block;}
+
 </style>
 </head>
 <body>
@@ -1004,7 +1044,7 @@ input.inl.num{width:110px; font-family:var(--digi);}
 
 <svg width="0" height="0" style="position:absolute">
   <defs>
-    <linearGradient id="gGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--accent-2)"/><stop offset=".6" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent-3)"/></linearGradient>
+    <linearGradient id="gGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--gs1,var(--accent-2))"/><stop offset=".6" style="stop-color:var(--gs2,var(--accent))"/><stop offset="1" style="stop-color:var(--gs3,var(--accent-3))"/></linearGradient>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M11 18.5h2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M5 4h14v9H5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 4h3.5v3H5zM12 4h3.5v3H12zM8.5 7H12v3H8.5zM15.5 7H19v3h-3.5zM5 10h3.5v3H5zM12 10h3.5v3H12z" fill="currentColor"/></symbol><symbol id="i-road" viewBox="0 0 24 24"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 10v3M12 16v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-8l1-8Z" fill="currentColor"/></symbol>
     <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z" fill="currentColor"/></symbol>
@@ -1027,7 +1067,7 @@ input.inl.num{width:110px; font-family:var(--digi);}
         <path id="introArc" d="M 44 156 A 80 80 0 1 1 156 156" pathLength="100" fill="none" stroke="url(#gGrad)" stroke-width="10" stroke-linecap="round"/>
         <g id="introNeedle"><line x1="100" y1="100" x2="100" y2="34" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="var(--text)"/></g>
       </svg>
-      <div class="intro-bolt"><span><svg style="color:#fff"><use href="#i-bolt"/></svg></span></div>
+      <div class="intro-bolt"><span><svg style="color:var(--on-accent)"><use href="#i-bolt"/></svg></span></div>
     </div>
     <div class="intro-word">Quick<b>Shifter</b></div>
     <button class="intro-skip" onclick="qsUi.skipIntro()">Tocca per saltare</button>
@@ -1035,7 +1075,7 @@ input.inl.num{width:110px; font-family:var(--digi);}
 
   <div class="modes" id="modes">
     <div class="modes-top">
-      <div class="logo"><i><svg style="color:#fff"><use href="#i-bolt"/></svg></i>Quick<b>Shifter</b></div>
+      <div class="logo"><i><svg style="color:var(--on-accent)"><use href="#i-bolt"/></svg></i>Quick<b>Shifter</b></div>
       <button class="tb-btn" onclick="toggleTheme()" aria-label="Cambia tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg></button>
     </div>
     <h1>Come vuoi<br>partire?</h1>
@@ -1083,7 +1123,7 @@ input.inl.num{width:110px; font-family:var(--digi);}
         <div class="rpm-row ecu-only"><span>GIRI <b id="homeRpm">—</b></span><span>CAMBIATE <b id="homeShifts" data-bump>0</b></span></div>
       </div>
 
-      <div class="t w4 pop-in home-sess mnt-tile" id="homeMnt" style="display:none;--i:1" onclick="Mnt.open()"></div>
+      <div class="t w4 pop-in home-sess mnt-tile" id="homeMnt" style="display:none;--i:1" onclick="goPane('mnt')"></div>
       <div class="t w4 pop-in phone-tile tele-only" id="phoneTile" style="--i:1" onclick="Phone.calibrate()"><div class="ic"><svg><use href="#i-phone"/></svg></div><div class="mt-main"><small>SENSORI DEL TELEFONO</small><b>Attiva piega e forze G</b><span>Fissa il telefono alla moto, tienila dritta e tocca qui</span></div><span class="hs-go">›</span></div>
       <div class="t w4 lock-row pop-in ecu-only" id="lockRow" onclick="toggleLock()" style="--i:1">
         <div class="lk"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path id="lockShackle" d="M10 15V11a6 6 0 0 1 12 0v4"/><rect x="6.5" y="15" width="19" height="13" rx="3.5" fill="currentColor" stroke="none"/></svg></div>
@@ -1101,7 +1141,7 @@ input.inl.num{width:110px; font-family:var(--digi);}
       </div>
 
       <div class="t w2 pop-in ecu-only" style="--i:4">
-        <div class="lbl"><svg style="color:var(--accent)"><use href="#i-bolt"/></svg>Ultimo taglio</div>
+        <div class="lbl"><svg style="color:var(--accent-ink)"><use href="#i-bolt"/></svg>Ultimo taglio</div>
         <div class="val" id="homeLastCut" data-bump>—</div>
       </div>
       <div class="t w2 pop-in ecu-only alm-tile" id="almTile" onclick="Alm.open()" style="--i:5">
@@ -1187,10 +1227,6 @@ input.inl.num{width:110px; font-family:var(--digi);}
         </div>
       </div>
       <p class="pop-hint" id="popHint">Attiva Pop &amp; Bang con l'interruttore qui sopra per regolare pausa e scoppio.</p>
-    </div>
-
-    <div class="row-list pop-in" style="--i:2">
-      <div class="toggle-row bip-row" style="padding:14px 16px"><div class="bell"><svg><use href="#i-bell"/></svg></div><div style="flex:1"><b>Bip di conferma</b><span>Un bip a ogni cambiata e quando cambi un'impostazione</span></div><div class="switch" id="audSwitch" onclick="toggleAud()"></div></div>
     </div>
 
     <div class="section-label">Protezioni</div>
@@ -1303,61 +1339,86 @@ input.inl.num{width:110px; font-family:var(--digi);}
 
 
   <!-- -------- ALTRO -------- -->
+  <!-- -------- MANUTENZIONE -------- -->
+  <div class="pane" id="pane-mnt">
+    <div class="pane-head"><div><small>Tagliandi e controlli</small><h1>Manutenzione</h1></div></div>
+    <div class="mnt-top pop-in">
+      <label class="mnt-stat"><span>CHILOMETRAGGIO</span><input id="odoInput" class="mnt-inp" type="number" inputmode="decimal" min="0" step="0.1" onchange="salvaOdometroInput(this.value)"><em>km · si aggiorna col GPS</em></label>
+      <label class="mnt-stat"><span>ORE MOTORE</span><input id="hoursInput" class="mnt-inp" type="number" inputmode="decimal" min="0" step="0.1" onchange="EngineH.set(this.value)"><em>dai giri motore</em></label>
+    </div>
+    <div id="mntBody"></div>
+  </div>
+
+  <!-- -------- ALTRO -------- -->
   <div class="pane" id="pane-more">
     <div class="pane-head"><div><small>Impostazioni</small><h1>Altro</h1></div></div>
 
-    <div class="section-label" id="sensoriSectionLabel" style="display:none;">Sensore di piega</div>
-    <div class="panel" id="sensoriPanel" style="display:none;">
-      <h3>Calibrazione</h3>
-      <p class="panel-desc">Moto dritta, su fondo piano, a motore spento. Calibra azzera l'errore di montaggio del sensore.</p>
-      <button class="btn btn-ghost" style="margin-bottom:20px;" onclick="calibraImuInPiano()">Calibra in piano</button>
-      <h3>Orientamento</h3>
-      <p class="panel-desc">Se piega o impennata sembrano invertite o scambiate, cambia qui senza smontare nulla.</p>
-      <div class="axis-row"><span class="axis-lbl">Avanti</span>
-        <select id="axisFwdSel" onchange="aggiornaAssi()"><option value="0">Asse X</option><option value="1">Asse Y</option><option value="2">Asse Z</option></select>
-        <select id="axisFwdSign" onchange="aggiornaAssi()"><option value="1">Normale</option><option value="-1">Invertito</option></select></div>
-      <div class="axis-row"><span class="axis-lbl">Destra</span>
-        <select id="axisRightSel" onchange="aggiornaAssi()"><option value="0">Asse X</option><option value="1" selected>Asse Y</option><option value="2">Asse Z</option></select>
-        <select id="axisRightSign" onchange="aggiornaAssi()"><option value="1">Normale</option><option value="-1">Invertito</option></select></div>
-      <div class="axis-row"><span class="axis-lbl">Alto</span>
-        <select id="axisUpSel" onchange="aggiornaAssi()"><option value="0">Asse X</option><option value="1">Asse Y</option><option value="2" selected>Asse Z</option></select>
-        <select id="axisUpSign" onchange="aggiornaAssi()"><option value="1">Normale</option><option value="-1">Invertito</option></select></div>
-      <div class="toggle-row" style="border-top:1px solid var(--line); margin-top:14px; padding-top:14px;">
-        <div><b>Antifurto a movimento</b><span>Allarme se la moto bloccata viene spostata</span></div>
-        <div class="switch" id="antifurtoSwitch" onclick="toggleAntifurto()"></div>
+    <div class="conn-card ecu-only pop-in">
+      <div class="cc-st"><span class="cc-ic"><svg><use href="#i-bt"/></svg></span><div><b>Centralina</b><span>Firmware <span class="fw-ver" id="fwVersion">—</span></span></div></div>
+      <div class="cc-acts"><button class="btn btn-ghost" onclick="controllaFirmwareManuale()">Firmware</button><button class="btn btn-danger" onclick="scollega()">Disconnetti</button></div>
+    </div>
+    <div class="conn-card tele-only pop-in">
+      <div class="cc-st"><span class="cc-ic"><svg><use href="#i-gauge"/></svg></span><div><b>Modalità telemetria</b><span>GPS e sensori del telefono, senza centralina</span></div></div>
+      <div class="cc-acts"><button class="btn btn-danger" onclick="scollega()">Esci</button></div>
+    </div>
+
+    <div class="section-label">Sensore di piega e forze G</div>
+    <div class="panel sens-panel pop-in" style="--i:1">
+      <div class="sens-src ecu-only" id="sensoriPanel" style="display:none">
+        <span id="sensoriSectionLabel" hidden></span><div class="sens-h"><span class="cc-ic sm"><svg><use href="#i-bolt"/></svg></span><div><b>Centralina · BMI160</b><span>Sensore fissato alla moto: il più preciso</span></div></div>
+        <button class="btn btn-ghost" style="margin:12px 0 4px" onclick="calibraImuInPiano()">Calibra in piano (moto dritta, motore spento)</button>
+        <details class="sens-adv"><summary>Orientamento del sensore</summary>
+          <p class="panel-desc">Se piega o impennata sembrano invertite o scambiate, cambia qui senza smontare nulla.</p>
+          <div class="axis-row"><span class="axis-lbl">Avanti</span>
+            <select id="axisFwdSel" onchange="aggiornaAssi()"><option value="0">Asse X</option><option value="1">Asse Y</option><option value="2">Asse Z</option></select>
+            <select id="axisFwdSign" onchange="aggiornaAssi()"><option value="1">Normale</option><option value="-1">Invertito</option></select></div>
+          <div class="axis-row"><span class="axis-lbl">Destra</span>
+            <select id="axisRightSel" onchange="aggiornaAssi()"><option value="0">Asse X</option><option value="1" selected>Asse Y</option><option value="2">Asse Z</option></select>
+            <select id="axisRightSign" onchange="aggiornaAssi()"><option value="1">Normale</option><option value="-1">Invertito</option></select></div>
+          <div class="axis-row"><span class="axis-lbl">Alto</span>
+            <select id="axisUpSel" onchange="aggiornaAssi()"><option value="0">Asse X</option><option value="1">Asse Y</option><option value="2" selected>Asse Z</option></select>
+            <select id="axisUpSign" onchange="aggiornaAssi()"><option value="1">Normale</option><option value="-1">Invertito</option></select></div>
+        </details>
+        <div class="toggle-row" style="margin-top:10px"><div><b>Antifurto a movimento</b><span>Allarme se la moto bloccata viene spostata</span></div><div class="switch" id="antifurtoSwitch" onclick="toggleAntifurto()"></div></div>
       </div>
+      <div class="sens-src">
+        <div class="toggle-row"><div class="sens-h"><span class="cc-ic sm"><svg><use href="#i-phone"/></svg></span><div><b>Telefono</b><span><span class="ecu-only">Se la centralina non ha il sensore. </span>Fissa il telefono alla moto. <b id="phoneSt" style="display:inline">Spenti</b></span></div></div><div class="switch" id="phoneSw" onclick="Phone.toggle()"></div></div>
+        <button class="btn btn-ghost" style="margin-top:10px" onclick="Phone.calibrate()">Calibra telefono (moto dritta e ferma)</button>
+        <details class="sens-adv" id="phAxBox"><summary>Orientamento del telefono</summary>
+          <p class="panel-desc">Automatico: lo ricava la calibrazione (telefono rivolto verso di te). Manuale: scegli tu gli assi, se il telefono è montato in un altro modo. Assi del telefono: <b>X</b> = lato corto verso destra, <b>Y</b> = lato lungo verso l'alto, <b>Z</b> = esce dallo schermo.</p>
+          <div class="axis-row"><span class="axis-lbl">Modo</span><select id="phAxMode" onchange="Phone.setAxes()" style="grid-column:span 2"><option value="auto">Automatico (dalla calibrazione)</option><option value="man">Manuale</option></select></div>
+          <div class="ph-man">
+            <div class="axis-row"><span class="axis-lbl">Avanti</span><select id="phFwdA" onchange="Phone.setAxes()"><option value="0">Asse X</option><option value="1">Asse Y</option><option value="2">Asse Z</option></select><select id="phFwdS" onchange="Phone.setAxes()"><option value="1">Positivo</option><option value="-1">Negativo</option></select></div>
+            <div class="axis-row"><span class="axis-lbl">Destra</span><select id="phRgtA" onchange="Phone.setAxes()"><option value="0">Asse X</option><option value="1">Asse Y</option><option value="2">Asse Z</option></select><select id="phRgtS" onchange="Phone.setAxes()"><option value="1">Positivo</option><option value="-1">Negativo</option></select></div>
+          </div>
+          <div class="toggle-row" style="margin-top:8px"><div><b>Inverti piega</b><span>Se piegando a destra segna sinistra</span></div><div class="switch" id="phInvR" onclick="this.classList.toggle('on'); Phone.setAxes()"></div></div>
+          <div class="toggle-row" style="margin-top:8px"><div><b>Inverti impennata</b><span>Se impennando segna valori negativi</span></div><div class="switch" id="phInvP" onclick="this.classList.toggle('on'); Phone.setAxes()"></div></div>
+        </details>
+      </div>
+    </div>
+
+    <div class="section-label">Impostazioni</div>
+    <div class="row-list pop-in" style="--i:2">
+      <div class="toggle-row bip-row ecu-only"><div class="bell"><svg><use href="#i-bell"/></svg></div><div style="flex:1"><b>Bip di conferma</b><span>Un bip a ogni cambiata e quando cambi un'impostazione</span></div><div class="switch" id="audSwitch" onclick="toggleAud()"></div></div>
+      <div class="row-item tap" onclick="Brand.open()"><span><b>Colore dell'app</b><span class="rl-sub" id="brandName">KTM</span></span><span class="brand-cur" id="brandCur"></span></div>
+      <div class="row-item tap ecu-only" onclick="Alm.open()"><span><b>Antifurto</b><span class="rl-sub">Storico allarmi, durata sirena, sensibilità</span></span><span class="chev">›</span></div>
+      <div class="theme-switch">
+        <div class="theme-opt" id="themeAuto" onclick="setTheme('auto')">Auto</div>
+        <div class="theme-opt" id="themeDark" onclick="setTheme('dark')">Scuro</div>
+        <div class="theme-opt" id="themeLight" onclick="setTheme('light')">Chiaro</div>
+      </div>
+    </div>
+
+    <div class="section-label">Cruscotto</div>
+    <div class="row-list">
+      <div class="toggle-row" style="padding:14px 16px"><div><b>Forze G</b><span>Cerchio con la forza G combinata (curva + gas/freno)</span></div><div class="switch" id="optG" onclick="DashOpt.toggle('g')"></div></div>
+      <div class="toggle-row" style="padding:14px 16px"><div><b>Accelera / frena</b><span>Barra verde quando dai gas, rossa quando freni</span></div><div class="switch" id="optAcc" onclick="DashOpt.toggle('acc')"></div></div>
+      <div class="row-item"><span><b>Velocità massima</b><span class="rl-sub">Fondo scala di tachimetro e cruscotto</span></span><select id="optVmax" class="inl-sel" onchange="DashOpt.vmax(this.value)"><option value="120">120 km/h</option><option value="180">180 km/h</option><option value="240">240 km/h</option><option value="300">300 km/h</option></select></div>
     </div>
 
     <div class="section-label">Moto</div>
     <div class="row-list">
       <div class="row-item"><b>Nome</b><input id="bikeNameInput" class="inl" value="La mia moto" onchange="salvaNomeMoto(this.value)"></div>
-      <div class="row-item"><b>Chilometraggio</b><span class="inl-wrap"><input id="odoInput" class="inl num" type="number" inputmode="decimal" min="0" step="0.1" onchange="salvaOdometroInput(this.value)"><em>km</em></span></div>
-      <div class="row-item"><b>Ore motore</b><span class="inl-wrap"><input id="hoursInput" class="inl num" type="number" inputmode="decimal" min="0" step="0.1" onchange="EngineH.set(this.value)"><em>h</em></span></div>
-      <div class="brand-box"><b>Colore dell'app</b><span>Abbina i dettagli (anche del cruscotto) ai colori della tua moto</span><div class="brand-grid" id="brandGrid"></div></div>
-    </div>
-    <p class="panel-desc" style="margin:6px 8px 0">I chilometri si aggiornano da soli col GPS; le ore motore contano il tempo coi giri sopra 300 rpm (senza centralina, il tempo in movimento).</p>
-
-    <div class="section-label">Manutenzione</div>
-    <div class="panel" id="mntSummary"></div>
-
-    <div class="section-label ecu-only">Antifurto</div>
-    <div class="row-list ecu-only">
-      <div class="row-item tap" onclick="Alm.open()"><b>Storico allarmi e impostazioni</b><span class="chev">›</span></div>
-    </div>
-
-    <div class="section-label">Sensori del telefono</div>
-    <div class="panel">
-      <div class="toggle-row"><div><b>Usa i sensori del telefono</b><span>Piega, impennata e forze G quando non c'è la centralina (o non ha il sensore). Meno precisi di un sensore fissato al telaio. <b id="phoneSt" style="display:inline;font-size:13px">Spenti</b></span></div><div class="switch" id="phoneSw" onclick="Phone.toggle()"></div></div>
-      <button class="btn btn-ghost" style="margin-top:12px" onclick="Phone.calibrate()">Calibra (telefono fissato, moto dritta e ferma)</button>
-    </div>
-
-    <div class="section-label ecu-only">Centralina</div>
-    <div class="row-list ecu-only">
-      <div class="fw-row tap" onclick="controllaFirmwareManuale()"><b>Firmware</b><span><span class="fw-ver" id="fwVersion">—</span><span class="chev">›</span></span></div>
-      <div class="row-item tap" onclick="scollega()"><b style="color:var(--danger);">Disconnetti</b></div>
-    </div>
-    <div class="row-list tele-only">
-      <div class="row-item tap" onclick="scollega()"><b>Torna alla schermata iniziale</b><span class="chev">›</span></div>
     </div>
 
     <div class="section-label">Backup e trasferimento</div>
@@ -1367,15 +1428,6 @@ input.inl.num{width:110px; font-family:var(--digi);}
       <div class="row-item tap" onclick="Backup.pick()"><span><b>Importa un backup</b><span class="rl-sub">Apri un file QuickShifter (.json) ricevuto o salvato</span></span><span class="chev">›</span></div>
     </div>
     <input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="Backup.load(this)">
-
-    <div class="section-label">Aspetto</div>
-    <div class="row-list">
-      <div class="theme-switch">
-        <div class="theme-opt" id="themeAuto" onclick="setTheme('auto')">Auto</div>
-        <div class="theme-opt" id="themeDark" onclick="setTheme('dark')">Scuro</div>
-        <div class="theme-opt" id="themeLight" onclick="setTheme('light')">Chiaro</div>
-      </div>
-    </div>
 
     <div class="section-label">In arrivo</div>
     <div class="soon-grid">
@@ -1390,6 +1442,7 @@ input.inl.num{width:110px; font-family:var(--digi);}
   <button class="nav-btn active" data-p="home" onclick="goPane('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg><span>Home</span></button>
   <button class="nav-btn ecu-only" data-p="shifter" onclick="goPane('shifter')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4v16M12 4v16M18 4v16"/><rect x="3.5" y="12" width="5" height="3" rx="1" fill="currentColor"/><rect x="9.5" y="7" width="5" height="3" rx="1" fill="currentColor"/><rect x="15.5" y="14" width="5" height="3" rx="1" fill="currentColor"/></svg><span>Cambio</span></button>
   <button class="nav-btn" data-p="trip" onclick="goPane('trip')"><svg><use href="#i-gps"/></svg><span>Telemetria</span></button>
+  <button class="nav-btn" data-p="mnt" onclick="goPane('mnt')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Manutenzione</span></button>
   <button class="nav-btn" data-p="more" onclick="goPane('more')"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Altro</span></button>
 </div>
 </div>
@@ -1427,6 +1480,8 @@ input.inl.num{width:110px; font-family:var(--digi);}
         <div class="tach-delta" id="dashDelta"><b>+0.00</b><span>DELTA</span></div>
         <div class="tach-read"><b id="dashSpeed">0</b><span>KM/H</span></div>
         <div class="tach-rpm ecu-only"><b id="dashRpm">0</b> RPM</div>
+        <div class="dash-acc" id="dashAcc"><span class="da-t">GAS</span><div class="da-bar"><i class="da-fill" id="daFill"></i><i class="da-mid"></i></div><span class="da-b">FRENO</span><b id="daVal">0.00</b></div>
+        <div class="dash-gm" id="dashGm"><div class="dg-c"><i class="r2"></i><i class="ax"></i><i class="ay"></i><i class="dot" id="dgDot"></i></div><b id="dgVal">0.00 g</b></div>
       </div>
 
       <div class="cl-side right">
@@ -1503,11 +1558,9 @@ input.inl.num{width:110px; font-family:var(--digi);}
   <div class="ov-body" id="cmpBody"></div>
 </div>
 
-<!-- Manutenzione -->
-<div class="ov" id="mnt">
-  <div class="ov-top"><button class="tb-btn" onclick="Tele.closeOv('mnt')" aria-label="Indietro">‹</button><div class="ov-title"><b>Manutenzione</b><span>Tagliandi e controlli per km, ore e mesi</span></div></div>
-  <div class="ov-body" id="mntBody"></div>
-</div>
+<!-- Colore dell'app -->
+<div class="pick-ov" id="brandOv" onclick="Brand.close()"></div>
+<div class="pick" id="brandPick"><h3>Colore dell'app</h3><p>Abbina i dettagli (anche del cruscotto) ai colori della tua moto</p><div class="pick-list"><div class="brand-grid" id="brandGrid"></div></div></div>
 <!-- Antifurto -->
 <div class="ov" id="alm">
   <div class="ov-top"><button class="tb-btn" onclick="Tele.closeOv('alm')" aria-label="Indietro">‹</button><div class="ov-title"><b>Antifurto</b><span>Storico allarmi e movimenti rilevati</span></div></div>
@@ -1657,7 +1710,7 @@ function toggleTheme(){
 /* ===========================================================================
    GAUGE (SVG arco) e aggiornamento velocità
    =========================================================================== */
-const GAUGE_MAX_KMH = 220;
+let GAUGE_MAX_KMH = +(localStorage.getItem('qs_vmax')||180);   // fondo scala, impostabile in Altro > Cruscotto
 const GAUGE_ARC_LEN = 377; // lunghezza approssimativa del path semicircolare
 const DASH_RING_LEN = 2 * Math.PI * 108; // circonferenza del cerchio r=108 nell'SVG della dashboard
 // Il tachimetro insegue il valore con un'animazione morbida (niente scatti tra un fix GPS e l'altro)
@@ -1671,7 +1724,7 @@ function disegnaGauge(speedKmh){
   document.getElementById('speedNum').textContent = Math.round(speedKmh);
 
   document.getElementById('dashSpeed').textContent = Math.round(speedKmh);
-  if(document.body.classList.contains('mode-tele') && window.qsUi) qsUi.rpm(speedKmh*50);   // in telemetria il contagiri mostra la velocita'
+  if(document.body.classList.contains('mode-tele') && window.qsUi) qsUi.rpm(speedKmh*12000/GAUGE_MAX_KMH);   // in telemetria il contagiri mostra la velocita'
   const arc = document.getElementById('dashSpeedArc');
   if(arc) arc.style.strokeDashoffset = DASH_RING_LEN * (1 - pct);
 }
@@ -2566,20 +2619,33 @@ const Brand=(()=>{
     {id:'guzzi', n:'Moto Guzzi', c:['#e2c27a','#b8903e','#6d5420']},
   ];
   function stops(id){ if(id && id[0]==='#') return [mixHex(id,'#ffffff',.28), id, mixHex(id,'#000000',.42)]; const b=LIST.find(x=>x.id===id)||LIST[0]; return b.c; }
+  // luminanza relativa: decide se sopra il colore va testo bianco o scuro, e schiarisce/scurisce
+  // il colore quando e' usato come testo (nero su tema scuro, bianco su tema chiaro non si leggerebbero)
+  const lum=h=>{ const v=hexRgb(h).map(x=>{ x/=255; return x<=.03928? x/12.92 : Math.pow((x+.055)/1.055,2.4); }); return .2126*v[0]+.7152*v[1]+.0722*v[2]; };
   function apply(id, silent){
-    const c=stops(id), r=document.documentElement.style;
+    const c=stops(id), r=document.documentElement.style, L=lum(c[1]);
     r.setProperty('--accent',c[1]); r.setProperty('--accent-2',c[0]); r.setProperty('--accent-3',c[2]); r.setProperty('--accent-rgb',hexRgb(c[1]).join(','));
+    r.setProperty('--on-accent', (lum(c[0])+L)/2>0.42 ? '#121418' : '#ffffff');
+    r.setProperty('--accent-ink-d', L<0.12 ? mixHex(c[1],'#ffffff',0.6-L*2) : c[1]);
+    r.setProperty('--accent-ink-l', L>0.4 ? mixHex(c[1],'#000000',0.5) : c[1]);
+    // le linee disegnate col gradiente (tachimetro, tracciati) stanno su fondo scuro: con colori quasi neri le schiarisco
+    const lift=h=> lum(h)<0.12 ? mixHex(h,'#ffffff',0.55-lum(h)*2) : h; r.setProperty('--gs1',lift(c[0])); r.setProperty('--gs2',lift(c[1])); r.setProperty('--gs3',lift(c[2]));
+    // tema chiaro: fondi e riquadri prendono una leggera tonalita' del colore scelto
+    [['--lt-bg','#d8dde5',.13],['--lt-bg2','#e4e8ee',.10],['--lt-card','#f7f8fa',.05],['--lt-card2','#e7eaf0',.10],['--lt-card3','#cfd5de',.16],['--lt-g1','#e3e7ed',.10],['--lt-g2','#d4d9e2',.15]].forEach(([k,base,f])=>r.setProperty(k, mixHex(base,c[1],f)));
     try{ localStorage.setItem('qs_brand',id); }catch(e){}
     const mt=document.querySelector('meta[name=theme-color]'); if(mt && !silent) mt.setAttribute('content','#0a0a0c');
     document.querySelectorAll('.brand-sw').forEach(b=>b.classList.toggle('on', b.dataset.id===id));
     if(!silent){ if(window.qsUi && qsUi.recolor) qsUi.recolor(); if(window.Tele && Tele.recolor) Tele.recolor(); }
   }
-  function render(){ const host=document.getElementById('brandGrid'); if(!host) return; const cur=localStorage.getItem('qs_brand')||'ktm';
+  function render(){ const cur=localStorage.getItem('qs_brand')||'ktm', nm=document.getElementById('brandName'); if(nm){ const b=LIST.find(x=>x.id===cur); nm.textContent= b? b.n : 'Personalizzato ('+cur+')'; }
+    const host=document.getElementById('brandGrid'); if(!host) return;
     host.innerHTML=LIST.map(b=>'<button class="brand-sw'+(b.id===cur?' on':'')+'" data-id="'+b.id+'" onclick="Brand.pick(\''+b.id+'\')"><i style="background:linear-gradient(135deg,'+b.c[0]+','+b.c[1]+' 55%,'+b.c[2]+')"></i><span>'+b.n+'</span></button>').join('')+
       '<label class="brand-sw custom'+(cur[0]==='#'?' on':'')+'" data-id="'+(cur[0]==='#'?cur:'')+'"><i style="background:'+(cur[0]==='#'?cur:'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)')+'"></i><span>Personalizzato</span><input type="color" value="'+(cur[0]==='#'?cur:'#ff6b1a')+'" onchange="Brand.pick(this.value)"></label>'; }
-  function pick(id){ apply(id); render(); try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){} }
+  function pick(id){ apply(id); render(); try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){} if(id[0]!=='#') setTimeout(close,350); }
+  function open(){ render(); document.getElementById('brandOv').classList.add('show'); document.getElementById('brandPick').classList.add('show'); }
+  function close(){ document.getElementById('brandOv').classList.remove('show'); document.getElementById('brandPick').classList.remove('show'); }
   apply(localStorage.getItem('qs_brand')||'ktm', true);
-  return {apply, pick, render, LIST};
+  return {apply, pick, render, open, close, LIST};
 })();
 
 /* ---------------- Contaore motore ----------------
@@ -2626,13 +2692,13 @@ const Mnt=(()=>{
   const active=()=> S.on ? S.items.filter(i=>i.on) : [];
   function refresh(){
     const list=active().map(i=>({i, s:stat(i)})).sort((a,b)=>b.s.p-a.s.p), due=list.filter(x=>x.s.lv==='due'), soon=list.filter(x=>x.s.lv==='soon');
-    const nb=document.querySelector('.nav-btn[data-p="more"]'); if(nb) nb.classList.toggle('dot', due.length+soon.length>0);
+    const nb=document.querySelector('.nav-btn[data-p="mnt"]'); if(nb) nb.classList.toggle('dot', due.length+soon.length>0);
     const ht=document.getElementById('homeMnt');
     if(ht){ if(!due.length && !soon.length){ ht.style.display='none'; } else { ht.style.display=''; ht.classList.toggle('due', !!due.length);
       const f=(due[0]||soon[0]); ht.innerHTML='<div class="mt-ic">🔧</div><div class="mt-main"><small>MANUTENZIONE</small><b>'+escX(f.i.nome)+' · '+f.s.txt+'</b><span>'+(due.length?due.length+' da fare':'')+(due.length&&soon.length?' · ':'')+(soon.length?soon.length+' in arrivo':'')+'</span></div><span class="hs-go">›</span>'; } }
     const sm=document.getElementById('mntSummary');
     if(sm){ sm.innerHTML= !S.on ? '<div class="empty-state" style="padding:14px">Promemoria disattivati</div>' : list.slice(0,3).map(x=>row(x.i,x.s,true)).join('')+'<button class="btn btn-ghost" style="margin-top:10px" onclick="Mnt.open()">Tutti gli interventi</button>'; }
-    if(document.getElementById('mnt').classList.contains('show')) render();
+    if(document.getElementById('pane-mnt').classList.contains('active')) render();
   }
   function row(it, s, mini){ const pc=Math.min(100,s.p*100);
     return '<div class="mt-row '+s.lv+(it.on?'':' off')+'"'+(mini?' onclick="Mnt.open()"':'')+'><div class="mt-ring" style="--p:'+pc.toFixed(0)+'"><span>'+(s.lv==='due'?'!':Math.round(pc)+'%')+'</span></div><div class="mt-txt"><b>'+escX(it.nome)+'</b><span>'+(it.on?s.txt:'disattivato')+'</span></div>'+(mini?'':'<div class="switch'+(it.on?' on':'')+'" onclick="event.stopPropagation();Mnt.toggle(\''+it.id+'\')"></div>')+'</div>'; }
@@ -2640,8 +2706,7 @@ const Mnt=(()=>{
   function render(){
     const host=document.getElementById('mntBody'); const o=odo(), hh=EngineH.get();
     const list=S.items.map(i=>({i, s:stat(i)})).sort((a,b)=>(b.i.on-a.i.on)||(b.s.p-a.s.p));
-    host.innerHTML='<div class="mnt-top pop-in"><div class="mnt-stat"><span>CHILOMETRI</span><b>'+Math.round(o).toLocaleString('it-IT')+'</b></div><div class="mnt-stat"><span>ORE MOTORE</span><b>'+hh.toFixed(1)+'</b></div>'+
-      '<div class="mnt-stat sw"><span>PROMEMORIA</span><div class="switch'+(S.on?' on':'')+'" onclick="Mnt.toggleAll()"></div></div></div>'+
+    host.innerHTML='<div class="row-list pop-in" style="--i:1"><div class="toggle-row" style="padding:14px 16px"><div><b>Promemoria manutenzione</b><span>Avvisi discreti: riquadro in Home e pallino sul menu</span></div><div class="switch'+(S.on?' on':'')+'" onclick="Mnt.toggleAll()"></div></div></div>'+
       '<p class="cmp-note">Tocca un intervento per cambiare ogni quanto farlo. Premi <b>Fatto</b> quando l\'hai eseguito: il conteggio riparte da lì. Gli avvisi compaiono solo come riquadro in Home e pallino sul menu, mai a tutto schermo.</p>'+
       '<div class="card mnt-list pop-in" style="--i:1">'+list.map(x=>'<div class="mt-item'+(openId===x.i.id?' open':'')+'"><div onclick="Mnt.expand(\''+x.i.id+'\')">'+row(x.i,x.s)+'</div>'+(openId===x.i.id?editor(x.i):'')+'</div>').join('')+'</div>'+
       '<button class="btn btn-ghost pop-in" style="--i:2; margin-bottom:10px" onclick="Mnt.add()">＋ Aggiungi intervento</button>'+
@@ -2660,7 +2725,7 @@ const Mnt=(()=>{
   function done(id){ const it=find(id); it.touched=1; it.last={km:odo(), h:EngineH.get(), data:new Date().toISOString()}; S.log.unshift({id, nome:it.nome, km:it.last.km, h:it.last.h, data:it.last.data}); S.log=S.log.slice(0,100); openId=null; save(); refresh(); vibr([20,30,40]); toast(it.nome+': segnato come fatto','success'); }
   function add(){ const n=prompt('Nome dell\'intervento (es. Cambio olio cambio):'); if(!n||!n.trim()) return; const id='c'+Date.now().toString(36); S.items.push({id, nome:n.trim().slice(0,40), km:5000, h:0, mesi:0, on:true, custom:true, last:{km:odo(), h:EngineH.get(), data:new Date().toISOString()}}); openId=id; save(); refresh(); }
   function remove(id){ S.items=S.items.filter(i=>i.id!==id); openId=null; save(); refresh(); }
-  function open(){ render(); document.getElementById('mnt').classList.add('show'); vibr(10); }
+  function open(){ goPane('mnt'); }
   const vibr=ms=>{ try{ navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive&&navigator.vibrate(ms); }catch(e){} };
   // quando si scrive il chilometraggio/le ore reali, gli interventi mai segnati ripartono da quel valore (niente falsi "scaduto")
   function rebase(k,v){ if(!S) load(); S.items.forEach(it=>{ if(!it.touched) it.last[k]=v; }); save(); refresh(); }
@@ -2729,26 +2794,30 @@ const Alm=(()=>{
 const Phone=(()=>{
   let on=localStorage.getItem('qs_phone')==='1', cal=null, phi=0, th=0, ax=0, ay=0, lastT=0, lastFeed=0, rollMax=0, pitchMax=0, accBuf=null, gotData=false;
   try{ cal=JSON.parse(localStorage.getItem('qs_phone_cal')||'null'); }catch(e){}
+  let axes={mode:'auto', f:[2,-1], r:[0,1], invR:false, invP:false}; try{ Object.assign(axes, JSON.parse(localStorage.getItem('qs_phone_axes')||'{}')); }catch(e){}
+  const vAx=(a,s)=>{ const o=[0,0,0]; o[a]=s; return o; };
+  // terna usata: automatica (dalla calibrazione) o manuale (assi scelti dall'utente; alto = destra x avanti)
+  const frameNow=()=>{ if(axes.mode==='man'){ const f=vAx(axes.f[0],+axes.f[1]), r=vAx(axes.r[0],+axes.r[1]); return {f, r, u:cr(r,f)}; } return cal; };
   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], nrm=a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }, cr=(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
   function frame(a){ const u=nrm(a), z=[0,0,1], zu=dot(z,u); let f=nrm([-(z[0]-zu*u[0]), -(z[1]-zu*u[1]), -(z[2]-zu*u[2])]); if(!isFinite(f[0])||Math.abs(zu)>0.97) f=nrm(cr(u,[1,0,0])); return {u, f, r:cr(f,u)}; }
   function onMotion(e){
     const g=e.accelerationIncludingGravity, w=e.rotationRate; if(!g || g.x==null) return; gotData=true;
     const a=[g.x,g.y,g.z]; if(accBuf){ accBuf.push(a); return; }
-    if(!cal) return;
+    const C=frameNow(); if(!C) return;
     const now=performance.now(), dt=lastT? Math.min(0.1,(now-lastT)/1000) : 0; lastT=now; if(!dt) return;
     const D=Math.PI/180, om= w&&w.alpha!=null ? [(w.beta||0)*D,(w.gamma||0)*D,(w.alpha||0)*D] : [0,0,0];
     const S=window.Tele && Tele._S, v= S&&S.last ? S.last.v/3.6 : 0, axG= S ? S.axL : 0;
-    const au=dot(a,cal.u), af=dot(a,cal.f), ar=dot(a,cal.r);
-    phi+=dot(om,cal.f)*dt;
-    if(v>3){ const yaw=-dot(om,cal.u)/Math.max(0.3,Math.cos(phi)), pk=Math.atan(v*yaw/9.81); phi=phi*0.96+pk*0.04; ay=ay*0.8+9.81*Math.tan(Math.max(-1.2,Math.min(1.2,phi)))*0.2; }
+    const au=dot(a,C.u), af=dot(a,C.f), ar=dot(a,C.r);
+    phi+=dot(om,C.f)*dt;
+    if(v>3){ const yaw=-dot(om,C.u)/Math.max(0.3,Math.cos(phi)), pk=Math.atan(v*yaw/9.81); phi=phi*0.96+pk*0.04; ay=ay*0.8+9.81*Math.tan(Math.max(-1.2,Math.min(1.2,phi)))*0.2; }
     else { phi=phi*0.94+Math.atan2(-ar,au)*0.06; ay*=0.9; }
-    th+=dot(om,cal.r)*dt; const ta=Math.asin(Math.max(-1,Math.min(1,(af-axG)/9.81))); th= v>3 ? th*0.985+ta*0.015 : th*0.94+Math.atan2(af,au)*0.06;
+    th+=dot(om,C.r)*dt; const ta=Math.asin(Math.max(-1,Math.min(1,(af-axG)/9.81))); th= v>3 ? th*0.985+ta*0.015 : th*0.94+Math.atan2(af,au)*0.06;
     ax=ax*0.85+(af-9.81*Math.sin(th))*0.15;
     if(now-lastFeed>100){ lastFeed=now; feed(); }
   }
   function feed(){
     if(typeof connesso!=='undefined' && connesso && window.ecuImu) return;   // la centralina col suo sensore ha la precedenza
-    const r=Math.round(phi*180/Math.PI), p=Math.round(th*180/Math.PI);
+    const r=Math.round(phi*180/Math.PI)*(axes.invR?-1:1), p=Math.round(th*180/Math.PI)*(axes.invP?-1:1);
     if(Math.abs(r)>Math.abs(rollMax)) rollMax=r; if(p>pitchMax) pitchMax=p;
     if(typeof aggiornaTelemetriaImu==='function') aggiornaTelemetriaImu(r,p,rollMax,pitchMax);
     if(window.Tele && Tele.gMeter) Tele.gMeter();
@@ -2762,11 +2831,17 @@ const Phone=(()=>{
   function toggle(){ on? disable() : enable(); }
   async function calibrate(){ if(!on){ await enable(); if(!on) return; } accBuf=[]; toast('Calibrazione: tieni la moto dritta e ferma…');
     setTimeout(()=>{ const b=accBuf; accBuf=null; if(!b||b.length<5){ toast('Nessun dato dai sensori','error'); return; } const m=[0,1,2].map(k=>b.reduce((s,a)=>s+a[k],0)/b.length); cal=frame(m); phi=th=0; rollMax=pitchMax=0; localStorage.setItem('qs_phone_cal',JSON.stringify(cal)); ui(); toast('Telefono calibrato','success'); },1600); }
-  function ui(){ const s=document.getElementById('phoneSw'); if(s) s.classList.toggle('on',on); const st=document.getElementById('phoneSt'); if(st) st.textContent= !on? 'Spenti' : !cal? 'Da calibrare' : 'Attivi'+(typeof connesso!=='undefined'&&connesso&&window.ecuImu?' (in uso il sensore della centralina)':'');
-    const t=document.getElementById('phoneTile'); if(t) t.style.display= on&&cal ? 'none' : ''; }
-  function g(){ return on && cal && performance.now()-lastT<1000 ? {ax, ay} : null; }
+  function setAxes(){ const g=id=>document.getElementById(id);
+    const n={mode:g('phAxMode').value, f:[+g('phFwdA').value, +g('phFwdS').value], r:[+g('phRgtA').value, +g('phRgtS').value], invR:g('phInvR').classList.contains('on'), invP:g('phInvP').classList.contains('on')};
+    if(n.mode==='man' && n.f[0]===n.r[0]){ toast('Avanti e Destra devono essere assi diversi','error'); axUI(); return; }
+    axes=n; localStorage.setItem('qs_phone_axes',JSON.stringify(axes)); phi=th=0; rollMax=pitchMax=0; axUI(); ui(); toast('Orientamento del telefono salvato','success'); }
+  function axUI(){ const g=id=>document.getElementById(id); if(!g('phAxMode')) return; g('phAxMode').value=axes.mode; g('phFwdA').value=axes.f[0]; g('phFwdS').value=axes.f[1]; g('phRgtA').value=axes.r[0]; g('phRgtS').value=axes.r[1];
+    g('phInvR').classList.toggle('on',!!axes.invR); g('phInvP').classList.toggle('on',!!axes.invP); g('phAxBox').classList.toggle('man', axes.mode==='man'); }
+  function ui(){ axUI(); const s=document.getElementById('phoneSw'); if(s) s.classList.toggle('on',on); const st=document.getElementById('phoneSt'); if(st) st.textContent= !on? 'Spenti' : !frameNow()? 'Da calibrare' : 'Attivi'+(typeof connesso!=='undefined'&&connesso&&window.ecuImu?' (in uso il sensore della centralina)':'');
+    const t=document.getElementById('phoneTile'); if(t) t.style.display= on&&frameNow() ? 'none' : ''; }
+  function g(){ return on && frameNow() && performance.now()-lastT<1000 ? {ax, ay} : null; }
   if(on) setTimeout(listen,500);   // su iPhone il permesso va richiesto con un tocco: Attiva/Calibra
-  return {enable, disable, toggle, calibrate, ui, g, active:()=>on&&!!cal};
+  return {enable, disable, toggle, calibrate, setAxes, ui, g, active:()=>on&&!!frameNow()};
 })();
 
 /* ---------------- Effetti sui pulsanti (dentro al riquadro, mai a tutto schermo) ---------------- */
@@ -2817,6 +2892,23 @@ const Backup=(()=>{
   return {share, pick, load};
 })();
 
+/* ---------------- Opzioni del cruscotto ---------------- */
+const DashOpt=(()=>{
+  const st={g: localStorage.getItem('qs_dash_g')!=='0', acc: localStorage.getItem('qs_dash_acc')!=='0'};
+  function apply(){ document.body.classList.toggle('show-dg',st.g); document.body.classList.toggle('show-da',st.acc);
+    const a=document.getElementById('optG'), b=document.getElementById('optAcc'), v=document.getElementById('optVmax'); if(a) a.classList.toggle('on',st.g); if(b) b.classList.toggle('on',st.acc); if(v) v.value=String(GAUGE_MAX_KMH); }
+  function toggle(k){ st[k]=!st[k]; localStorage.setItem('qs_dash_'+k, st[k]?'1':'0'); apply(); try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} }
+  function vmax(v){ GAUGE_MAX_KMH=+v; localStorage.setItem('qs_vmax',String(v)); if(window.qsUi && document.body.classList.contains('mode-tele')) qsUi.teleScale(true); disegnaGauge(gaugeS); toast('Fondo scala: '+v+' km/h','success'); }
+  // aggiornamento dei due strumenti (chiamato dalla telemetria con i valori in g)
+  function update(lat, lon){ const d=document.getElementById('dgDot'); if(!d) return;
+    const R=26, c=v=>Math.max(-1.5,Math.min(1.5,v)); d.style.transform='translate('+(c(lat)/1.5*R)+'px,'+(-c(lon)/1.5*R)+'px)';
+    document.getElementById('dgVal').textContent=Math.hypot(lat,lon).toFixed(2)+' g';
+    const f=document.getElementById('daFill'), p=Math.min(1,Math.abs(lon))*50; f.style.height=p+'%'; f.style.bottom= lon>=0?'50%':(50-p)+'%'; f.style.background= lon>=0?'#2fd36b':'#ff3b30';
+    document.getElementById('daVal').textContent=(lon>=0?'+':'−')+Math.abs(lon).toFixed(2); }
+  apply(); setTimeout(apply,500);
+  return {toggle, vmax, update, apply};
+})();
+
 
 /* ===========================================================================
    TELEMETRIA — INTERFACCIA
@@ -2824,7 +2916,7 @@ const Backup=(()=>{
 window.Tele=(()=>{
   const $=id=>document.getElementById(id);
   const DB={trips:[], tracks:[]};
-  const ACC=()=>cssv('--accent')||'#ff6b1a';
+  const ACC=()=>cssv('--accent-ink')||cssv('--accent')||'#ff6b1a';
   const COL={pur:'#b06bff', ok:'#2fd36b', red:'#ff3b30', A:'#4fc3ff', get B(){ return ACC(); }, gray:'#8c8c96'};
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3059,6 +3151,7 @@ window.Tele=(()=>{
     const ph=window.Phone && Phone.g(), lat=(ph?ph.ay:S.ayL)/9.81, lon=(ph?ph.ax:S.axL)/9.81, dot=$('gmDot'); if(!dot) return;
     const R=(dot.parentNode.offsetWidth||150)/2-9, sc=R/1.5, cl=v=>Math.max(-1.5,Math.min(1.5,v));
     dot.style.transform='translate('+(cl(lat)*sc)+'px,'+(-cl(lon)*sc)+'px)';
+    DashOpt.update(lat, lon);
     $('gmLat').textContent=Math.abs(lat).toFixed(2); $('gmLong').textContent=(lon>=0?'+':'')+lon.toFixed(2);
     const fill=$('accFill'), p=Math.min(1,Math.abs(lon)/1)*50;
     if(lon>=0){ fill.style.bottom='50%'; fill.style.top=''; fill.style.height=p+'%'; fill.style.background=COL.ok; } else { fill.style.top='50%'; fill.style.bottom=''; fill.style.height=p+'%'; fill.style.background=COL.red; }
@@ -3884,7 +3977,7 @@ window.qsUi = (function(){
   $('intro').addEventListener('click', skipIntro);
 
   /* ---------------- Navigazione ---------------- */
-  const titles = {home:'', shifter:'Cambio', trip:'Telemetria', more:'Altro'};
+  const titles = {home:'', shifter:'Cambio', trip:'Telemetria', mnt:'Manutenzione', more:'Altro'};
   function moveIndicator(){
     const act = document.querySelector('.nav-btn.active'), ind = $('navIndicator');
     if(!act || !ind) return;
@@ -3896,6 +3989,7 @@ window.qsUi = (function(){
     window.scrollTo({top:0, behavior:'instant'});
     requestAnimationFrame(moveIndicator);
     if(id==='shifter') refreshSliders();
+    if(id==='mnt' && window.Mnt){ Mnt.refresh(); EngineH.ui(); aggiornaOdometroUI(); }
     vib(6);
   }
   window.addEventListener('scroll', ()=>{ $('topbar').classList.toggle('scrolled', window.scrollY>30); }, {passive:true});
@@ -3951,12 +4045,12 @@ window.qsUi = (function(){
   const barEls = Array.from(document.querySelectorAll('#homeRpmBar i'));
 
   let rpmTarget = 0, rpmShown = -1, lastSeg=-1, teleMode=false;
-  const readAcc=()=>{ const cs=getComputedStyle(document.documentElement); return [cs.getPropertyValue('--accent-2').trim()||'#ffa53d', cs.getPropertyValue('--accent').trim()||'#ff6b1a']; };
+  const readAcc=()=>{ const cs=getComputedStyle(document.documentElement), ink=cs.getPropertyValue('--accent-ink-d').trim()||cs.getPropertyValue('--accent').trim()||'#ff6b1a', a2=cs.getPropertyValue('--accent-2').trim()||'#ffa53d'; return [ink===cs.getPropertyValue('--accent').trim()? a2 : ink, ink]; };
   let accC=readAcc();
   function recolor(){ accC=readAcc(); lastSeg=-1; drawRpm(Math.max(0,rpmShown)); }
   // in modalita' telemetria la scala del contagiri diventa la velocita' (0-240 km/h)
   function teleScale(on){ teleMode=!!on; let labels='';
-    for(let k=0;k<=12;k++){ const a=A0+(A1-A0)*k/12, p=pt(126,a); labels+='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]+6).toFixed(1)+'" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="'+(on?14:17)+'" fill="'+(!on&&k*1000>=RPM_RED?'#ff3b30':'#8c8c96')+'">'+(on?k*20:k)+'</text>'; }
+    for(let k=0;k<=12;k++){ const a=A0+(A1-A0)*k/12, p=pt(126,a); labels+='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]+6).toFixed(1)+'" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="'+(on?14:17)+'" fill="'+(!on&&k*1000>=RPM_RED?'#ff3b30':'#8c8c96')+'">'+(on?Math.round(k*GAUGE_MAX_KMH/12):k)+'</text>'; }
     labels+='<text x="'+CX+'" y="'+(CY+92)+'" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="10" letter-spacing="2" fill="#5a5a64">'+(on?'':'x1000 r/min')+'</text>';
     $('tachLabels').innerHTML=labels; lastSeg=-1; drawRpm(Math.max(0,rpmShown)); }
   let looping=false;
