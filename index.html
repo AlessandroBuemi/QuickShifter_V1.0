@@ -1037,6 +1037,28 @@ body.show-da .dash-acc, body.show-dg .dash-gm{display:flex;}
 .inl-sel{width:auto !important; padding:9px 30px 9px 12px; font-size:14px; font-weight:600;}
 #phAxBox .ph-man{display:none;} #phAxBox.man .ph-man{display:block;}
 
+/* Configurazione guidata sensori telefono */
+#phwBody{text-align:center;}
+#phwBody h2{font-size:24px; letter-spacing:-.03em; margin:14px 0 8px;}
+#phwBody p{font-size:15px; color:var(--text-muted); line-height:1.5; margin:0 auto 18px; max-width:420px;}
+#phwBody .btn{max-width:420px; margin:0 auto 8px;}
+.phw-dots{display:flex; justify-content:center; gap:8px; margin:6px 0 10px;} .phw-dots i{width:34px; height:6px; border-radius:3px; background:var(--card-3);} .phw-dots i.on{background:var(--grad);}
+.phw-ill{position:relative; width:150px; height:170px; margin:10px auto 0; display:grid; place-items:center; color:var(--text);}
+.phw-bike{height:150px; transform:rotate(var(--lean)); transform-origin:50% 96%; transition:transform .25s var(--ease);}
+.phw-ill.live .phw-bike{transition:transform .12s linear;}
+.phw-arrow{position:absolute; right:-6px; top:40px; font-size:34px; color:var(--accent-ink); font-weight:800; animation:nudge 1.2s infinite;}
+@keyframes nudge{50%{transform:translateX(8px);}}
+.phw-read{display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:420px; margin:0 auto 14px;}
+.phw-read div{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px;} .phw-read span{display:block; font-size:10.5px; font-weight:800; letter-spacing:.1em; color:var(--text-muted);} .phw-read b{font-family:var(--digi); font-size:30px;}
+.phw-msg{background:rgba(255,204,0,.15); color:var(--text) !important; border-radius:14px; padding:12px; font-weight:600;}
+.phw-warn{background:rgba(255,59,48,.12); color:var(--text) !important; border-radius:14px; padding:10px; font-size:13px !important;}
+#phwBody .btn-row{max-width:420px; margin:0 auto 8px;}
+
+/* Popup chiusi: non solo spostati sotto lo schermo ma proprio nascosti
+   (su iPhone, quando le barre del browser si ritirano scorrendo, spuntavano dal fondo) */
+.sheet,.pick{visibility:hidden; transition:transform .5s var(--spring), visibility 0s linear .5s !important;}
+.sheet.show,.pick.show{visibility:visible; transition:transform .5s var(--spring), visibility 0s !important;}
+
 </style>
 </head>
 <body>
@@ -1124,7 +1146,7 @@ body.show-da .dash-acc, body.show-dg .dash-gm{display:flex;}
       </div>
 
       <div class="t w4 pop-in home-sess mnt-tile" id="homeMnt" style="display:none;--i:1" onclick="goPane('mnt')"></div>
-      <div class="t w4 pop-in phone-tile tele-only" id="phoneTile" style="--i:1" onclick="Phone.calibrate()"><div class="ic"><svg><use href="#i-phone"/></svg></div><div class="mt-main"><small>SENSORI DEL TELEFONO</small><b>Attiva piega e forze G</b><span>Fissa il telefono alla moto, tienila dritta e tocca qui</span></div><span class="hs-go">›</span></div>
+      <div class="t w4 pop-in phone-tile tele-only" id="phoneTile" style="--i:1" onclick="Phone.wizard()"><div class="ic"><svg><use href="#i-phone"/></svg></div><div class="mt-main"><small>SENSORI DEL TELEFONO</small><b>Attiva piega e forze G</b><span>Configurazione guidata in 2 passaggi</span></div><span class="hs-go">›</span></div>
       <div class="t w4 lock-row pop-in ecu-only" id="lockRow" onclick="toggleLock()" style="--i:1">
         <div class="lk"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path id="lockShackle" d="M10 15V11a6 6 0 0 1 12 0v4"/><rect x="6.5" y="15" width="19" height="13" rx="3.5" fill="currentColor" stroke="none"/></svg></div>
         <div class="lock-text"><b id="lockTitle">Moto attiva</b><span id="lockSub">Tocca per bloccare l'accensione</span></div>
@@ -1383,17 +1405,7 @@ body.show-da .dash-acc, body.show-dg .dash-gm{display:flex;}
       </div>
       <div class="sens-src">
         <div class="toggle-row"><div class="sens-h"><span class="cc-ic sm"><svg><use href="#i-phone"/></svg></span><div><b>Telefono</b><span><span class="ecu-only">Se la centralina non ha il sensore. </span>Fissa il telefono alla moto. <b id="phoneSt" style="display:inline">Spenti</b></span></div></div><div class="switch" id="phoneSw" onclick="Phone.toggle()"></div></div>
-        <button class="btn btn-ghost" style="margin-top:10px" onclick="Phone.calibrate()">Calibra telefono (moto dritta e ferma)</button>
-        <details class="sens-adv" id="phAxBox"><summary>Orientamento del telefono</summary>
-          <p class="panel-desc">Automatico: lo ricava la calibrazione (telefono rivolto verso di te). Manuale: scegli tu gli assi, se il telefono è montato in un altro modo. Assi del telefono: <b>X</b> = lato corto verso destra, <b>Y</b> = lato lungo verso l'alto, <b>Z</b> = esce dallo schermo.</p>
-          <div class="axis-row"><span class="axis-lbl">Modo</span><select id="phAxMode" onchange="Phone.setAxes()" style="grid-column:span 2"><option value="auto">Automatico (dalla calibrazione)</option><option value="man">Manuale</option></select></div>
-          <div class="ph-man">
-            <div class="axis-row"><span class="axis-lbl">Avanti</span><select id="phFwdA" onchange="Phone.setAxes()"><option value="0">Asse X</option><option value="1">Asse Y</option><option value="2">Asse Z</option></select><select id="phFwdS" onchange="Phone.setAxes()"><option value="1">Positivo</option><option value="-1">Negativo</option></select></div>
-            <div class="axis-row"><span class="axis-lbl">Destra</span><select id="phRgtA" onchange="Phone.setAxes()"><option value="0">Asse X</option><option value="1">Asse Y</option><option value="2">Asse Z</option></select><select id="phRgtS" onchange="Phone.setAxes()"><option value="1">Positivo</option><option value="-1">Negativo</option></select></div>
-          </div>
-          <div class="toggle-row" style="margin-top:8px"><div><b>Inverti piega</b><span>Se piegando a destra segna sinistra</span></div><div class="switch" id="phInvR" onclick="this.classList.toggle('on'); Phone.setAxes()"></div></div>
-          <div class="toggle-row" style="margin-top:8px"><div><b>Inverti impennata</b><span>Se impennando segna valori negativi</span></div><div class="switch" id="phInvP" onclick="this.classList.toggle('on'); Phone.setAxes()"></div></div>
-        </details>
+        <button class="btn btn-primary" style="margin-top:10px" onclick="Phone.wizard()">Configura il telefono (2 passaggi)</button>
       </div>
     </div>
 
@@ -1561,6 +1573,11 @@ body.show-da .dash-acc, body.show-dg .dash-gm{display:flex;}
 <!-- Colore dell'app -->
 <div class="pick-ov" id="brandOv" onclick="Brand.close()"></div>
 <div class="pick" id="brandPick"><h3>Colore dell'app</h3><p>Abbina i dettagli (anche del cruscotto) ai colori della tua moto</p><div class="pick-list"><div class="brand-grid" id="brandGrid"></div></div></div>
+<!-- Configurazione sensori del telefono -->
+<div class="ov" id="phw">
+  <div class="ov-top"><button class="tb-btn" onclick="Phone._close()" aria-label="Chiudi">✕</button><div class="ov-title"><b>Sensori del telefono</b><span>Configurazione guidata</span></div></div>
+  <div class="ov-body" id="phwBody"></div>
+</div>
 <!-- Antifurto -->
 <div class="ov" id="alm">
   <div class="ov-top"><button class="tb-btn" onclick="Tele.closeOv('alm')" aria-label="Indietro">‹</button><div class="ov-title"><b>Antifurto</b><span>Storico allarmi e movimenti rilevati</span></div></div>
@@ -1625,8 +1642,8 @@ body.show-da .dash-acc, body.show-dg .dash-gm{display:flex;}
 
 <div class="sheet-overlay" id="sheetOverlay" onclick="chiudiSheet()"></div>
 <div class="sheet" id="sheet">
-  <h3 id="sheetTitle">Titolo</h3>
-  <p id="sheetBody">Testo</p>
+  <h3 id="sheetTitle"></h3>
+  <p id="sheetBody"></p>
   <div class="ota-progress-track" id="otaTrack"><div class="ota-progress-fill" id="otaFill"></div></div>
   <button class="btn btn-primary" id="sheetBtnPrimary">Ok</button>
   <button class="btn btn-text" id="sheetBtnSecondary" onclick="chiudiSheet()">Annulla</button>
@@ -2746,7 +2763,8 @@ const Alm=(()=>{
   let log=[]; try{ log=JSON.parse(localStorage.getItem('qs_alm')||'[]'); }catch(e){}
   let cur=null, curT=null, openIdx=null, chart=null;
   const cfg=Object.assign({sirenMax:30, sens:2}, JSON.parse(localStorage.getItem('qs_alm_cfg')||'{}'));
-  const save=()=>{ try{ localStorage.setItem('qs_alm',JSON.stringify(log.slice(0,60))); }catch(e){} };
+  const save=()=>{ try{ localStorage.setItem('qs_alm',JSON.stringify(log.filter(x=>!x.demo).slice(0,60))); }catch(e){} };
+  if(log.some(x=>x.demo)){ log=log.filter(x=>!x.demo); save(); }   // via gli allarmi demo salvati in passato
   function start(){ if(cur) return; cur={t:Date.now(), dur:0, peak:0, mov:[]}; log.unshift(cur); arm(); save(); refresh(); }
   function arm(){ clearTimeout(curT); curT=setTimeout(end, Math.max(10,cfg.sirenMax+15)*1000); }
   function end(dur){ if(!cur) return; cur.dur= dur || Math.round((Date.now()-cur.t)/1000); cur=null; clearTimeout(curT); save(); refresh(); }
@@ -2792,56 +2810,99 @@ const Alm=(()=>{
    La piega in curva si ricava da velocita' GPS x velocita' di imbardata del giroscopio
    (l'accelerometro da solo in curva "non vede" la piega), unita al rollio del giroscopio. */
 const Phone=(()=>{
-  let on=localStorage.getItem('qs_phone')==='1', cal=null, phi=0, th=0, ax=0, ay=0, lastT=0, lastFeed=0, rollMax=0, pitchMax=0, accBuf=null, gotData=false;
-  try{ cal=JSON.parse(localStorage.getItem('qs_phone_cal')||'null'); }catch(e){}
-  let axes={mode:'auto', f:[2,-1], r:[0,1], invR:false, invP:false}; try{ Object.assign(axes, JSON.parse(localStorage.getItem('qs_phone_axes')||'{}')); }catch(e){}
-  const vAx=(a,s)=>{ const o=[0,0,0]; o[a]=s; return o; };
-  // terna usata: automatica (dalla calibrazione) o manuale (assi scelti dall'utente; alto = destra x avanti)
-  const frameNow=()=>{ if(axes.mode==='man'){ const f=vAx(axes.f[0],+axes.f[1]), r=vAx(axes.r[0],+axes.r[1]); return {f, r, u:cr(r,f)}; } return cal; };
+  // cal: {u, f, r, as (segno accelerometro), gs (segno giroscopio), gk (scala giroscopio)}
+  let on=localStorage.getItem('qs_phone')==='1', cal=null, phi=0, th=0, ax=0, ay=0, lastT=0, lastFeed=0, rollMax=0, pitchMax=0, gotData=false;
+  try{ cal=JSON.parse(localStorage.getItem('qs_phone_cal2')||'null'); }catch(e){}
+  let inv={r:false,p:false}; try{ Object.assign(inv, JSON.parse(localStorage.getItem('qs_phone_inv')||'{}')); }catch(e){}
   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], nrm=a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }, cr=(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
-  function frame(a){ const u=nrm(a), z=[0,0,1], zu=dot(z,u); let f=nrm([-(z[0]-zu*u[0]), -(z[1]-zu*u[1]), -(z[2]-zu*u[2])]); if(!isFinite(f[0])||Math.abs(zu)>0.97) f=nrm(cr(u,[1,0,0])); return {u, f, r:cr(f,u)}; }
+  const D=Math.PI/180;
+  let raw={a:null, w:null, ori:null}, rec=null;       // ultimi valori grezzi e registrazione per la procedura guidata
+  function onOri(e){ if(e.beta!=null) raw.ori=[e.beta, e.gamma]; }
   function onMotion(e){
     const g=e.accelerationIncludingGravity, w=e.rotationRate; if(!g || g.x==null) return; gotData=true;
-    const a=[g.x,g.y,g.z]; if(accBuf){ accBuf.push(a); return; }
-    const C=frameNow(); if(!C) return;
-    const now=performance.now(), dt=lastT? Math.min(0.1,(now-lastT)/1000) : 0; lastT=now; if(!dt) return;
-    const D=Math.PI/180, om= w&&w.alpha!=null ? [(w.beta||0)*D,(w.gamma||0)*D,(w.alpha||0)*D] : [0,0,0];
+    raw.a=[g.x,g.y,g.z]; raw.w= w&&w.alpha!=null ? [(w.beta||0),(w.gamma||0),(w.alpha||0)] : [0,0,0];
+    const now=performance.now(), dt=lastT? Math.min(0.1,(now-lastT)/1000) : 0; lastT=now;
+    if(rec){ rec.a.push(raw.a); rec.wi+=dt*(cal&&cal.f? 0 : 0); rec.w.push([raw.w, dt]); }
+    if(!cal || !dt) return;
+    const a=raw.a.map(x=>x*cal.as), om=raw.w.map(x=>x*cal.gs*cal.gk*D);
     const S=window.Tele && Tele._S, v= S&&S.last ? S.last.v/3.6 : 0, axG= S ? S.axL : 0;
-    const au=dot(a,C.u), af=dot(a,C.f), ar=dot(a,C.r);
-    phi+=dot(om,C.f)*dt;
-    if(v>3){ const yaw=-dot(om,C.u)/Math.max(0.3,Math.cos(phi)), pk=Math.atan(v*yaw/9.81); phi=phi*0.96+pk*0.04; ay=ay*0.8+9.81*Math.tan(Math.max(-1.2,Math.min(1.2,phi)))*0.2; }
+    const au=dot(a,cal.u), af=dot(a,cal.f), ar=dot(a,cal.r);
+    phi+=dot(om,cal.f)*dt;
+    if(v>3){ const yaw=-dot(om,cal.u)/Math.max(0.3,Math.cos(phi)), pk=Math.atan(v*yaw/9.81); phi=phi*0.96+pk*0.04; ay=ay*0.8+9.81*Math.tan(Math.max(-1.2,Math.min(1.2,phi)))*0.2; }
     else { phi=phi*0.94+Math.atan2(-ar,au)*0.06; ay*=0.9; }
-    th+=dot(om,C.r)*dt; const ta=Math.asin(Math.max(-1,Math.min(1,(af-axG)/9.81))); th= v>3 ? th*0.985+ta*0.015 : th*0.94+Math.atan2(af,au)*0.06;
+    th+=dot(om,cal.r)*dt; th= v>3 ? th*0.985+Math.asin(Math.max(-1,Math.min(1,(af-axG)/9.81)))*0.015 : th*0.94+Math.atan2(af,au)*0.06;
     ax=ax*0.85+(af-9.81*Math.sin(th))*0.15;
     if(now-lastFeed>100){ lastFeed=now; feed(); }
   }
+  const leanDeg=()=>Math.round(phi/D)*(inv.r?-1:1), pitchDeg=()=>Math.round(th/D)*(inv.p?-1:1);
   function feed(){
+    if(W.step===3) wizLive();
     if(typeof connesso!=='undefined' && connesso && window.ecuImu) return;   // la centralina col suo sensore ha la precedenza
-    const r=Math.round(phi*180/Math.PI)*(axes.invR?-1:1), p=Math.round(th*180/Math.PI)*(axes.invP?-1:1);
-    if(Math.abs(r)>Math.abs(rollMax)) rollMax=r; if(p>pitchMax) pitchMax=p;
+    const r=leanDeg(), p=pitchDeg(); if(Math.abs(r)>Math.abs(rollMax)) rollMax=r; if(p>pitchMax) pitchMax=p;
     if(typeof aggiornaTelemetriaImu==='function') aggiornaTelemetriaImu(r,p,rollMax,pitchMax);
     if(window.Tele && Tele.gMeter) Tele.gMeter();
   }
-  async function perm(){ try{ if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function'){ const r=await DeviceMotionEvent.requestPermission(); if(r!=='granted'){ toast('Permesso sensori negato','error'); return false; } } return true; }catch(e){ toast('Sensori non disponibili: '+e.message,'error'); return false; } }
-  function listen(){ window.removeEventListener('devicemotion',onMotion); window.addEventListener('devicemotion',onMotion); showPanels(); }
+  async function perm(){ try{
+      if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function'){ const r=await DeviceMotionEvent.requestPermission(); if(r!=='granted'){ toast('Permesso sensori negato: abilitalo nelle impostazioni del browser','error'); return false; } }
+      if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){ try{ await DeviceOrientationEvent.requestPermission(); }catch(e){} }
+      return true; }catch(e){ toast('Sensori non disponibili: '+e.message,'error'); return false; } }
+  function listen(){ window.removeEventListener('devicemotion',onMotion); window.addEventListener('devicemotion',onMotion); window.removeEventListener('deviceorientation',onOri); window.addEventListener('deviceorientation',onOri); showPanels(); }
   function showPanels(){ ['imuSectionLabel','imuHomePanel'].forEach(id=>{ const el=document.getElementById(id); if(el && on) el.style.display='block'; }); }
-  async function enable(){ if(!(await perm())) return; on=true; localStorage.setItem('qs_phone','1'); listen(); ui();
-    setTimeout(()=>{ if(!gotData) toast('Questo dispositivo non fornisce dati di movimento','error'); else if(!cal) toast('Ora calibra: moto dritta e ferma, poi "Calibra"','success'); },1500); }
+  async function enable(){ if(!(await perm())) return false; on=true; localStorage.setItem('qs_phone','1'); listen(); ui(); return true; }
   function disable(){ on=false; localStorage.setItem('qs_phone','0'); window.removeEventListener('devicemotion',onMotion); ui(); }
-  function toggle(){ on? disable() : enable(); }
-  async function calibrate(){ if(!on){ await enable(); if(!on) return; } accBuf=[]; toast('Calibrazione: tieni la moto dritta e ferma…');
-    setTimeout(()=>{ const b=accBuf; accBuf=null; if(!b||b.length<5){ toast('Nessun dato dai sensori','error'); return; } const m=[0,1,2].map(k=>b.reduce((s,a)=>s+a[k],0)/b.length); cal=frame(m); phi=th=0; rollMax=pitchMax=0; localStorage.setItem('qs_phone_cal',JSON.stringify(cal)); ui(); toast('Telefono calibrato','success'); },1600); }
-  function setAxes(){ const g=id=>document.getElementById(id);
-    const n={mode:g('phAxMode').value, f:[+g('phFwdA').value, +g('phFwdS').value], r:[+g('phRgtA').value, +g('phRgtS').value], invR:g('phInvR').classList.contains('on'), invP:g('phInvP').classList.contains('on')};
-    if(n.mode==='man' && n.f[0]===n.r[0]){ toast('Avanti e Destra devono essere assi diversi','error'); axUI(); return; }
-    axes=n; localStorage.setItem('qs_phone_axes',JSON.stringify(axes)); phi=th=0; rollMax=pitchMax=0; axUI(); ui(); toast('Orientamento del telefono salvato','success'); }
-  function axUI(){ const g=id=>document.getElementById(id); if(!g('phAxMode')) return; g('phAxMode').value=axes.mode; g('phFwdA').value=axes.f[0]; g('phFwdS').value=axes.f[1]; g('phRgtA').value=axes.r[0]; g('phRgtS').value=axes.r[1];
-    g('phInvR').classList.toggle('on',!!axes.invR); g('phInvP').classList.toggle('on',!!axes.invP); g('phAxBox').classList.toggle('man', axes.mode==='man'); }
-  function ui(){ axUI(); const s=document.getElementById('phoneSw'); if(s) s.classList.toggle('on',on); const st=document.getElementById('phoneSt'); if(st) st.textContent= !on? 'Spenti' : !frameNow()? 'Da calibrare' : 'Attivi'+(typeof connesso!=='undefined'&&connesso&&window.ecuImu?' (in uso il sensore della centralina)':'');
-    const t=document.getElementById('phoneTile'); if(t) t.style.display= on&&frameNow() ? 'none' : ''; }
-  function g(){ return on && frameNow() && performance.now()-lastT<1000 ? {ax, ay} : null; }
-  if(on) setTimeout(listen,500);   // su iPhone il permesso va richiesto con un tocco: Attiva/Calibra
-  return {enable, disable, toggle, calibrate, setAxes, ui, g, active:()=>on&&!!frameNow()};
+  function toggle(){ if(on) disable(); else { enable().then(ok=>{ if(ok && !cal) wizard(); }); } }
+
+  /* ---------------- Procedura guidata (2 passaggi) ----------------
+     1) moto dritta e ferma: direzione dell'alto
+     2) moto piegata a destra: direzione della destra (e quindi dell'avanti)
+     In automatico rileva anche: accelerometro col segno invertito (alcuni iPhone),
+     giroscopio invertito o in rad/s (alcuni Android). Non serve sapere come e' montato il telefono. */
+  const W={step:0, c1:null, msg:''};
+  async function wizard(){ if(!on){ if(!(await enable())) return; } W.step=1; W.msg=''; W.c1=null; wizRender(); document.getElementById('phw').classList.add('show'); }
+  function close(){ document.getElementById('phw').classList.remove('show'); W.step=0; rec=null; }
+  const bikeSvg='<svg viewBox="0 0 60 100" class="phw-bike"><rect x="22" y="60" width="16" height="38" rx="8" fill="currentColor"/><path d="M14 46h32l-4 18H18z" fill="var(--card-2)" stroke="currentColor" stroke-width="2"/><path d="M8 26h44" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="18" r="9" fill="var(--accent)"/><path d="M18 30q12-6 24 0v16H18z" fill="var(--accent)"/></svg>';
+  function wizRender(){
+    const h=document.getElementById('phwBody'); if(!h) return; const s=W.step;
+    const dots='<div class="phw-dots">'+[1,2,3].map(i=>'<i class="'+(i<=s?'on':'')+'"></i>').join('')+'</div>';
+    let body='';
+    if(!gotData && s>0) body+='<p class="phw-warn">In attesa dei sensori… se resta così, il browser non dà accesso ai sensori di movimento (serve https, e su iPhone il permesso).</p>';
+    if(s===1) body+='<div class="phw-ill" style="--lean:0deg">'+bikeSvg+'</div><h2>Passo 1 · Moto dritta</h2><p>Fissa il telefono al supporto come lo userai in moto. Tieni la moto <b>dritta e ferma</b> (sul cavalletto centrale o tenuta da qualcuno), poi premi il pulsante e non muoverla per 2 secondi.</p><button class="btn btn-primary" onclick="Phone._cap(1)">Moto dritta: registra</button>';
+    else if(s===2) body+='<div class="phw-ill" style="--lean:22deg">'+bikeSvg+'<span class="phw-arrow">→</span></div><h2>Passo 2 · Piega a destra</h2><p>Ora <b>inclina la moto verso destra</b> di almeno 10–15° (come in una curva a destra) e tienila ferma così, poi premi il pulsante. Puoi inclinarla anche dopo aver premuto: hai 3 secondi.</p><button class="btn btn-primary" onclick="Phone._cap(2)">Moto piegata a destra: registra</button>';
+    else if(s===3) body+='<div class="phw-ill live" id="phwLive">'+bikeSvg+'</div><h2>Fatto! Prova adesso</h2><p>Inclina la moto a destra e a sinistra: il disegno deve piegare dallo <b>stesso lato</b>. Se va al contrario usa i pulsanti qui sotto.</p><div class="phw-read"><div><span>PIEGA</span><b id="phwR">0°</b></div><div><span>IMPENNATA</span><b id="phwP">0°</b></div></div><div class="btn-row"><button class="btn btn-ghost" onclick="Phone._inv(\'r\')">Inverti piega</button><button class="btn btn-ghost" onclick="Phone._inv(\'p\')">Inverti impennata</button></div><button class="btn btn-primary" onclick="Phone._close()">Fine</button><button class="btn btn-text" onclick="Phone.wizard()">Ripeti la configurazione</button>';
+    if(W.msg) body='<p class="phw-msg">'+W.msg+'</p>'+body;
+    h.innerHTML=dots+body;
+  }
+  function wizLive(){ const el=document.getElementById('phwLive'); if(!el) return; const r=leanDeg(), p=pitchDeg(); el.style.setProperty('--lean', r+'deg'); const a=document.getElementById('phwR'), b=document.getElementById('phwP'); if(a) a.textContent=Math.abs(r)+'°'+(r>1?' DX':r<-1?' SX':''); if(b) b.textContent=p+'°'; }
+  const avg=arr=>[0,1,2].map(k=>arr.reduce((s,a)=>s+a[k],0)/arr.length);
+  function _cap(n){
+    if(!gotData){ W.msg='Nessun dato dai sensori del telefono.'; wizRender(); return; }
+    W.msg=''; rec={a:[], w:[], wi:0}; const btn=document.querySelector('#phwBody .btn-primary'); if(btn){ btn.disabled=true; btn.textContent= n===1? 'Ferma… 2 s' : 'Inclina e tieni… 3 s'; }
+    setTimeout(()=>{ const R=rec; rec=null; if(!R || R.a.length<8){ W.msg='Pochi dati dai sensori, riprova.'; wizRender(); return; }
+      const m=avg(n===1? R.a : R.a.slice(Math.floor(R.a.length*0.5))), g=Math.hypot(...m);
+      if(g<6 || g>14){ W.msg='Lettura strana dell\'accelerometro ('+g.toFixed(1)+'), riprova tenendo ferma la moto.'; wizRender(); return; }
+      const spread=Math.max(...R.a.map(a=>Math.hypot(a[0]-m[0],a[1]-m[1],a[2]-m[2])));
+      if(n===1){ if(spread>2.5){ W.msg='La moto si è mossa: tienila ferma e riprova.'; wizRender(); return; }
+        // segno dell'accelerometro: confronto con l'orientamento del browser (beta/gamma), se disponibile
+        let as=1; if(raw.ori){ const b=raw.ori[0]*D, c=raw.ori[1]*D, ge=[-Math.cos(b)*Math.sin(c), Math.sin(b), Math.cos(b)*Math.cos(c)]; if(dot(nrm(m),ge)<-0.3) as=-1; }
+        W.c1={m:nrm(m), as}; W.step=2; wizRender(); return; }
+      const u1=W.c1.m, u2=nrm(m), cosA=Math.max(-1,Math.min(1,dot(u1,u2))), ang=Math.acos(cosA)/D;
+      if(ang<6){ W.msg='Inclinazione troppo piccola ('+ang.toFixed(0)+'°): piega di più la moto verso destra.'; wizRender(); return; }
+      const as=W.c1.as, u=u1.map(x=>x*as), uu=u2.map(x=>x*as);
+      const r=nrm([u[0]*cosA-uu[0], u[1]*cosA-uu[1], u[2]*cosA-uu[2]]), f=nrm(cr(u,r));
+      // giroscopio: durante la piega a destra la rotazione attorno all'avanti deve essere positiva e di ampiezza simile
+      let gi=0; R.w.forEach(([w,dt])=>{ gi+=dot(w,f)*dt; });
+      const gs= gi<0 ? -1 : 1, gk= Math.abs(gi)>0.5 && ang/Math.abs(gi)>20 ? 180/Math.PI : 1;
+      cal={u, f, r, as, gs, gk}; localStorage.setItem('qs_phone_cal2',JSON.stringify(cal)); phi=th=0; rollMax=pitchMax=0;
+      W.step=3; wizRender(); ui(); try{ navigator.vibrate&&navigator.vibrate([30,40,60]); }catch(e){} }, n===1? 2000 : 3000);
+  }
+  function _inv(k){ inv[k]=!inv[k]; localStorage.setItem('qs_phone_inv',JSON.stringify(inv)); try{ navigator.vibrate&&navigator.vibrate(10); }catch(e){} }
+  function _close(){ close(); toast('Sensori del telefono configurati','success'); ui(); }
+  function calibrate(){ wizard(); }
+  function ui(){ const s=document.getElementById('phoneSw'); if(s) s.classList.toggle('on',on); const st=document.getElementById('phoneSt'); if(st) st.textContent= !on? 'Spenti' : !cal? 'Da configurare' : 'Attivi'+(typeof connesso!=='undefined'&&connesso&&window.ecuImu?' (in uso il sensore della centralina)':'');
+    const t=document.getElementById('phoneTile'); if(t) t.style.display= on&&cal ? 'none' : ''; }
+  function g(){ return on && cal && performance.now()-lastT<1000 ? {ax, ay} : null; }
+  if(on) setTimeout(listen,500);   // su iPhone il permesso va richiesto con un tocco: "Configura"
+  return {enable, disable, toggle, calibrate, wizard, ui, g, _cap, _inv, _close, active:()=>on&&!!cal};
 })();
 
 /* ---------------- Effetti sui pulsanti (dentro al riquadro, mai a tutto schermo) ---------------- */
@@ -2909,6 +2970,9 @@ const DashOpt=(()=>{
   return {toggle, vmax, update, apply};
 })();
 
+// esposti globalmente (le altre parti dell'app li cercano su window)
+Object.assign(window,{Brand, EngineH, Mnt, Alm, Phone, Fx, DashOpt, Backup});
+
 
 /* ===========================================================================
    TELEMETRIA — INTERFACCIA
@@ -2933,8 +2997,10 @@ window.Tele=(()=>{
   const isLight=()=>{ const t=document.documentElement.getAttribute('data-theme'); if(t) return t==='light'; return !!(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches); };
 
   /* ---------------- Salvataggio ---------------- */
-  const saveTrips=()=>Store.set('trips', DB.trips);
-  const saveTracks=()=>Store.set('tracks', DB.tracks.map(t=>({id:t.id, nome:t.nome, path:t.path, fonte:t.fonte, creata:t.creata, gateW:t.gateW||40, closed:t.closed!==false})));
+  // i dati della demo restano solo in memoria: non vengono mai salvati insieme ai tuoi
+  const isDemoTrack=t=>t.fonte==='demo' || t.id==='demo-track';
+  const saveTrips=()=>Store.set('trips', DB.trips.filter(t=>!t.demo));
+  const saveTracks=()=>Store.set('tracks', DB.tracks.filter(t=>!isDemoTrack(t)).map(t=>({id:t.id, nome:t.nome, path:t.path, fonte:t.fonte, creata:t.creata, gateW:t.gateW||40, closed:t.closed!==false})));
   const isClosed=t=>t.closed!==false, trackLen=t=>TC.line(t.path,isClosed(t)).L;
   // ogni pista ha un suo colore fisso (stesso colore su mappe e schede), cosi' piste vicine si distinguono
   const TRK_COL=['#4fc3ff','#ffd23f','#2fd36b','#ff5ca8','#b06bff','#00e5c3','#ff8a5c','#e8e8ec'];
@@ -3286,7 +3352,7 @@ window.Tele=(()=>{
     recUI(); lapUI(false); dashLayers();
     if(discard){ S.raw=[]; return; }
     if(S.raw.length<5 || S.km<0.05){ toast('Tragitto troppo corto: non salvato','error'); return; }
-    const trip=buildTrip(S.raw, S.kind, S.track && S.track.id);
+    const trip=buildTrip(S.raw, S.kind, S.track && S.track.id, {demo:isDemo});
     DB.trips.unshift(trip); if(DB.trips.length>120) DB.trips.length=120;
     if(trip.trackId) updRecords(trackById(trip.trackId));
     await saveTrips();
@@ -3318,7 +3384,7 @@ window.Tele=(()=>{
     trip.st=TC.stats(trip.pts); trip.bb=TC.bbox(trip.pts,1); const w=trip.trackId; analyzeTrip(trip,w); if(trip.trackId) updRecords(trackById(trip.trackId));
     await saveTrips(); renderAll(); toast(changed+(changed>1?' tratti senza segnale ricostruiti':' tratto senza segnale ricostruito')+' seguendo la strada','success');
   }
-  function autosave(){ if(S.rec) Store.set('wip',{raw:S.raw, kind:S.kind, track:S.track&&S.track.id, km:S.km, vmax:S.vmax, t0:S.t0}); }
+  function autosave(){ if(S.rec && !isDemo) Store.set('wip',{raw:S.raw, kind:S.kind, track:S.track&&S.track.id, km:S.km, vmax:S.vmax, t0:S.t0}); }
   async function checkResume(){
     const w=await Store.get('wip'); if(!w || !w.raw || w.raw.length<5 || S.rec) return;
     if(confirm('È stata trovata una registrazione interrotta ('+w.km.toFixed(1)+' km). Vuoi riprenderla?')){
@@ -3944,6 +4010,10 @@ window.Tele=(()=>{
   const initP=(async()=>{
     await Store.open(); try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
     DB.tracks=(await Store.get('tracks'))||[]; DB.trips=(await Store.get('trips'))||[];
+    // pulizia: tragitti e piste demo salvati dalle versioni precedenti
+    const nT=DB.trips.length, nK=DB.tracks.length;
+    DB.trips=DB.trips.filter(t=>!t.demo && t.trackId!=='demo-track'); DB.tracks=DB.tracks.filter(t=>!isDemoTrack(t));
+    if(DB.trips.length!==nT) await saveTrips(); if(DB.tracks.length!==nK) await saveTracks();
     await migrate(); updAll(); renderAll(); autoUI();
   })();
 
