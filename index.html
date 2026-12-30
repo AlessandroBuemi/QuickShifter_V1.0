@@ -944,6 +944,20 @@ body.mode-tele .ecu-hide{visibility:hidden;}
 #popSliders:not(.show){opacity:.35; filter:saturate(.3); pointer-events:none;}
 #popSliders:not(.show) .fader-box{opacity:1;}
 .sx-card .pop-hint{position:relative; margin:12px 0 0;}
+/* Durata del taglio in base ai giri */
+.cm-svg{display:block; width:100%; height:auto; margin-top:12px; position:relative; touch-action:pan-y; user-select:none; -webkit-user-select:none;}
+.cm-svg text{font-family:var(--digi); font-weight:700; fill:var(--text-muted); font-size:11px;}
+.cm-svg .cm-val{fill:var(--text); font-size:13px;}
+.cm-pt{cursor:ns-resize; touch-action:none; outline:none;}
+.cm-pt .k{fill:var(--card); stroke:var(--accent); stroke-width:3.5; transition:r .2s;}
+.cm-pt.sel .k{fill:var(--accent); stroke:var(--accent);} .cm-pt:focus-visible .k{stroke:var(--text);}
+.cm-ctl{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px; position:relative;}
+.cm-ctl .who{font-size:13px; font-weight:600; color:var(--text-muted);} .cm-ctl .who b{font-family:var(--digi); font-size:20px; color:var(--text);}
+.cm-ctl .steps{margin:0;} .cm-ctl .steps button{width:44px; height:44px;}
+.cm-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:12px; position:relative;}
+.cm-foot button{border:1px solid var(--line); background:var(--card-2); border-radius:12px; padding:10px 12px; font-size:12.5px; font-weight:700; color:var(--text);}
+.cm-body{transition:opacity .4s;} #cutMapCard:not(.on) .cm-body{opacity:.45;}
+.cm-hint{font-size:12.5px; color:var(--text-muted); line-height:1.45; margin:10px 0 0; position:relative;}
 .bip-row{display:flex; align-items:center; gap:12px;}
 
 /* ===================== Altro ===================== */
@@ -1265,6 +1279,16 @@ body.show-da .dash-acc, body.show-dg .dash-gm{display:flex;}
         </div>
         <div class="sx-scale"><div><b>20</b><span>molto secco</span></div><div class="mid"><b>60–90</b><span>consigliato</span></div><div><b>120</b><span>morbido</span></div></div>
       </div>
+    </div>
+
+    <div class="sx-card pop-in" id="cutMapCard" style="--i:1">
+      <div class="sx-head"><div class="sx-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 8c5 0 5 7 12 8"/></svg></div><div><b>Taglio in base ai giri</b><span>Sposta i punti: di solito il taglio è più lungo ai bassi giri e più corto in alto.</span></div><div class="switch" id="cutMapSwitch" role="switch" tabindex="0" aria-checked="false" aria-label="Taglio in base ai giri" onclick="CutMap.toggle()"></div></div>
+      <div class="cm-body">
+        <svg class="cm-svg" id="cutMapSvg" viewBox="0 0 340 226" role="group" aria-label="Durata del taglio in millisecondi per ogni regime di giri"></svg>
+        <div class="cm-ctl"><div class="who" id="cutMapSel"></div><div class="steps"><button onclick="CutMap.step(-1)" aria-label="Meno un millisecondo">−</button><button onclick="CutMap.step(1)" aria-label="Più un millisecondo">+</button></div></div>
+        <div class="cm-foot"><span class="live-chip" id="cutMapLast">Ultima cambiata: <b>—</b></span><button onclick="CutMap.reset()">Curva iniziale</button></div>
+      </div>
+      <p class="cm-hint" id="cutMapHint"></p>
     </div>
 
     <div class="sx-card pop pop-in" id="popCard" style="--i:1">
@@ -1702,7 +1726,7 @@ body.show-da .dash-acc, body.show-dg .dash-gm{display:flex;}
 /* ===========================================================================
    STATO GLOBALE
    =========================================================================== */
-const LATEST_FIRMWARE_VERSION = "1.0.0";
+const LATEST_FIRMWARE_VERSION = "1.1.0";
 // etichetta scritta nel firmware (FIRMWARE_TAG): l'app la cerca nel .bin prima di inviarlo
 const FIRMWARE_TAG = "QSFW-"+LATEST_FIRMWARE_VERSION+"-ESP32";
 const FIRMWARE_BIN_URL = "https://raw.githubusercontent.com/AlessandroBuemi/QuickShifter_V1.0/main/QuickShifter_LITE.ino.bin";
@@ -2188,6 +2212,7 @@ function gestisciPacchetto(dataValue){
 }
 function smistaPacchetto(json){
   if(Ecu.onPacket(json)) return;   // nome, password, risposte della centralina
+  CutMap.packet(json);
   if(json.contatore !== undefined){
     document.getElementById('homeShifts').textContent = json.contatore;
     document.getElementById('statShifts').textContent = json.contatore;
@@ -2326,6 +2351,62 @@ function onRpmInput(v){ document.getElementById('rpmVal').textContent=v; }
 function onRpmCommit(v){ inviaComando({type:'set_rpm_soglia', value: parseInt(v)}); }
 
 let popState=false;
+
+/* ===========================================================================
+   DURATA DEL TAGLIO IN BASE AI GIRI (firmware 1.1.0)
+   =========================================================================== */
+const CutMap=(()=>{
+  const RPM=[2000,4000,6000,8000,10000,12000], BASE=[95,90,80,70,60,55], MIN=20, MAX=120;
+  const XL=30, X0=46, X1=322, Y0=14, Y1=188;           // area del grafico
+  let ms=BASE.slice(), on=false, sel=3, rpm=0, last=null, drag=false, editT=0, ok=false, fw=null;
+  const $=id=>document.getElementById(id), svg=$('cutMapSvg');
+  const x=r=>X0+(Math.max(RPM[0],Math.min(RPM[5],r))-RPM[0])/(RPM[5]-RPM[0])*(X1-X0), y=v=>Y1-(Math.max(MIN,Math.min(MAX,v))-MIN)/(MAX-MIN)*(Y1-Y0);
+  // stesso conto del firmware (interi, linea retta tra due punti)
+  function value(r){ if(!on || !(r>0)) return +$('cutSlider').value; const d=Math.round(r)-RPM[0]; if(d<=0) return ms[0]; const i=Math.floor(d/2000); if(i>=5) return ms[5]; return ms[i]+Math.trunc((ms[i+1]-ms[i])*(d%2000)/2000); }
+  function build(){
+    let h='<defs><linearGradient id="cmG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>';
+    [20,45,70,95,120].forEach(v=>{ h+='<line x1="'+XL+'" x2="'+(X1+12)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(XL-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>'; });
+    RPM.forEach(r=>{ h+='<text x="'+x(r)+'" y="'+(Y1+17)+'" text-anchor="middle">'+r/1000+'</text>'; });
+    h+='<text x="'+(X0+X1)/2+'" y="'+(Y1+31)+'" text-anchor="middle">giri × 1000</text>';
+    h+='<path id="cmA" fill="url(#cmG)"/><g id="cmLive" style="display:none"><line y1="'+Y0+'" y2="'+Y1+'" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/></g><path id="cmL" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle id="cmLast" r="5" fill="var(--text)" stroke="var(--card)" stroke-width="2" style="display:none"/>';
+    RPM.forEach((r,i)=>{ h+='<g class="cm-pt" data-i="'+i+'" tabindex="0" role="slider" aria-orientation="vertical" aria-valuemin="'+MIN+'" aria-valuemax="'+MAX+'" aria-label="Taglio a '+r+' giri"><circle class="hit" r="24" fill="transparent"/><circle class="k" r="8"/><text class="cm-val" text-anchor="middle"></text></g>'; });
+    svg.innerHTML=h;
+    svg.querySelectorAll('.cm-pt').forEach(g=>{ const i=+g.dataset.i;
+      g.addEventListener('pointerdown',e=>{ e.preventDefault(); sel=i; drag=true; editT=Date.now(); g.setPointerCapture(e.pointerId); g.focus({preventScroll:true}); draw(); });
+      g.addEventListener('pointermove',e=>{ if(!drag || sel!==i) return; const b=svg.getBoundingClientRect(), py=(e.clientY-b.top)/b.height*226; set(i, MIN+(Y1-py)/(Y1-Y0)*(MAX-MIN)); });
+      const end=()=>{ if(drag){ drag=false; send(); } }; g.addEventListener('pointerup',end); g.addEventListener('pointercancel',end);
+      g.addEventListener('focus',()=>{ if(sel!==i){ sel=i; draw(); } });
+      g.addEventListener('keydown',e=>{ const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:5,PageDown:-5}[e.key]; if(!d) return; e.preventDefault(); sel=i; step(d); });
+    });
+  }
+  function set(i,v){ ms[i]=Math.max(MIN,Math.min(MAX,Math.round(v))); editT=Date.now(); draw(); }
+  function draw(){
+    const p=ms.map((v,i)=>x(RPM[i]).toFixed(1)+' '+y(v).toFixed(1));
+    $('cmL').setAttribute('d','M'+p.join('L')); $('cmA').setAttribute('d','M'+p.join('L')+'L'+X1+' '+Y1+'L'+X0+' '+Y1+'Z');
+    svg.querySelectorAll('.cm-pt').forEach((g,i)=>{ const Y=y(ms[i]); g.setAttribute('transform','translate('+x(RPM[i])+' '+Y+')'); g.classList.toggle('sel',i===sel); g.setAttribute('aria-valuenow',ms[i]); g.setAttribute('aria-valuetext',ms[i]+' millisecondi'); const t=g.querySelector('text'); t.textContent=ms[i]; t.setAttribute('y',Y<Y0+22?26:-14); });
+    $('cutMapSel').innerHTML='A '+RPM[sel].toLocaleString('it-IT')+' giri: <b>'+ms[sel]+'</b> ms';
+    const lv=$('cmLive'); lv.style.display= rpm>0?'':'none'; if(rpm>0) lv.setAttribute('transform','translate('+x(rpm)+' 0)');
+    const c=$('cmLast'); c.style.display= last&&last.r>0?'':'none'; if(last&&last.r>0){ c.setAttribute('cx',x(last.r)); c.setAttribute('cy',y(last.v)); }
+    $('cutMapLast').innerHTML='Ultima cambiata: <b>'+(last? (last.r>0? last.r.toLocaleString('it-IT')+' giri, ':'giri non letti, ')+last.v+' ms':'—')+'</b>';
+    $('cutMapCard').classList.toggle('on',on); const sw=$('cutMapSwitch'); sw.classList.toggle('on',on); sw.setAttribute('aria-checked',on);
+    $('cutMapHint').textContent= (connesso && !isDemo && fw && !ok)? 'Serve il firmware 1.1.0: aggiorna la centralina.' : on? 'Il taglio fisso qui sopra vale solo se i giri non si leggono.' : 'Spento: vale il taglio fisso qui sopra, uguale a tutti i giri.';
+  }
+  function send(){ editT=Date.now(); if(isDemo) return; if(connesso && !ok){ toast('Serve il firmware 1.1.0 sulla centralina','error'); return; } return inviaComando({type:'set_mappa', on, ms}); }
+  let stT=0;
+  function step(d){ set(sel,ms[sel]+d); clearTimeout(stT); stT=setTimeout(send,350); }
+  function toggle(){ if(richiedeCentralina()) return; if(!isDemo && !ok){ toast('Serve il firmware 1.1.0 sulla centralina','error'); return; } on=!on; draw(); send(); }
+  function reset(){ ms=BASE.slice(); draw(); send(); }
+  function packet(j){
+    if(j.fw!==undefined) { fw=j.fw; ok=!versioneNuova('1.1.0',fw); draw(); }
+    if(Array.isArray(j.mapMs) && j.mapMs.length===6){ ok=true; if(!drag && Date.now()-editT>3000){ ms=j.mapMs.map(Number); on=!!j.map; draw(); } }
+    if(j.rpm!==undefined && Math.abs(j.rpm-rpm)>=20){ rpm=j.rpm; draw(); }
+    else if(j.rpm===0 && rpm){ rpm=0; draw(); }
+    if(j.contatore!==undefined && j.cutTime!==undefined && j.rpmCut!==undefined){ last={r:j.rpmCut, v:popState? j.cutTime-(+$('pd1Slider').value)-(+$('pd2Slider').value) : j.cutTime}; draw(); }
+  }
+  $('cutMapSwitch').addEventListener('keydown',e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); toggle(); } });
+  build(); 
+  return {toggle, step, reset, packet, value, draw, get rpm(){return rpm;}, get state(){return {on,ms:ms.slice(),ok,last};}};
+})();
 function togglePop(){
   if(richiedeCentralina()) return;
   popState=!popState;
@@ -2861,7 +2942,7 @@ const Sim=(()=>{
     timer=setInterval(()=>{
       const f=step(live,0.2);
       Tele.onFix({t:Date.now(), lat:f.lat, lon:f.lon, v:f.v, acc:3, doppler:true});
-      const g=gearOf(f.v); if(g>live.gear){ live.cnt++; const c=+document.getElementById('cutSlider').value; smistaPacchetto({contatore:live.cnt, cutTime: popState ? c+(+document.getElementById('pd1Slider').value)+(+document.getElementById('pd2Slider').value) : c}); }
+      const g=gearOf(f.v); if(g>live.gear){ live.cnt++; const c=CutMap.value(CutMap.rpm); smistaPacchetto({contatore:live.cnt, rpmCut:CutMap.rpm, cutTime: popState ? c+(+document.getElementById('pd1Slider').value)+(+document.getElementById('pd2Slider').value) : c}); }
       live.gear=g; const lo=GEARS[g-1], hi=Math.min(GEARS[g],200);
       smistaPacchetto({rpm: Math.round(Math.min(11800, 4200+(f.v-lo)/(hi-lo)*7300))});
       rollMax=Math.max(rollMax,Math.abs(f.roll));
@@ -4647,6 +4728,7 @@ window.qsUi = (function(){
   function demoExtra(){
     smistaPacchetto({lock:false, qs:true, aud:true, pop:1, cut:75, pd1:40, pd2:40, gap:180, rpmSoglia:2500, imu:true, antifurtoMov:true});
     smistaPacchetto({contatore:0});
+    smistaPacchetto({map:true, mapMs:[95,90,80,70,60,55]});
     // giri, velocita', piega e cambiate arrivano dal simulatore GPS (Sim) in sincronia
   }
 
