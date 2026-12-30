@@ -343,6 +343,22 @@ select{appearance:none; -webkit-appearance:none; background:var(--card-2) url("d
 .sheet h3{margin:0 0 8px; font-size:21px;}
 .sheet p{font-size:15px; color:var(--text-muted); line-height:1.5; margin:0 0 18px;}
 .sheet .btn{margin-bottom:6px;}
+/* Centralina associata: nome e password */
+.ecu-sheet{max-height:92vh; overflow-y:auto;}
+.pf-box{display:flex; flex-direction:column; gap:12px; margin-bottom:6px;}
+.pf span{display:block; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted); margin:0 0 6px 2px;}
+.pf em{display:block; font-style:normal; font-size:12px; color:var(--text-faint); margin:6px 0 0 2px;}
+.pf-inp{width:100%; box-sizing:border-box; font:inherit; font-size:17px; font-weight:600; color:var(--text); background:var(--card-2); border:1.5px solid var(--line); border-radius:14px; padding:13px 14px; outline:none; transition:border-color .2s, box-shadow .2s;}
+.pf-inp:focus{border-color:var(--accent); box-shadow:0 0 0 4px rgba(var(--accent-rgb),.18);}
+.pf-err{color:var(--danger); font-size:14px; font-weight:600; margin:4px 2px 10px !important; min-height:0; display:none;}
+.pf-err.show{display:block;}
+.pf-note{font-size:13px !important; margin:10px 2px 8px !important;}
+.pf-forgot{align-self:flex-start; width:auto; padding:4px 2px; font-size:14px;}
+.ecu-sheet .btn.busy{opacity:.6; pointer-events:none;}
+.ecu-other{display:block; margin:-4px auto 14px; border:0; background:none; color:var(--text-muted); font:inherit; font-size:14px; font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer;}
+.mode.searching .mi{animation:ecuPulse 1.2s ease-in-out infinite;}
+@keyframes ecuPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.45);} 50%{box-shadow:0 0 0 10px rgba(255,255,255,0);}}
+.ecu-rows{margin-top:10px;}
 .ota-progress-track{display:none; height:8px; border-radius:999px; background:var(--card-2); overflow:hidden; margin-bottom:18px;}
 .ota-progress-fill{height:100%; width:0; background:var(--grad); transition:width .3s;}
 
@@ -606,6 +622,28 @@ canvas.chart.tall{height:220px;}
 .chart-read{display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--text-muted); font-weight:700; margin-top:8px; min-height:18px;}
 .chart-read b{font-family:var(--digi); color:var(--text); font-size:14px;}
 .chart-read i{display:inline-block; width:12px; height:3px; border-radius:2px; vertical-align:middle; margin-right:5px;}
+/* Tracciato registrato: riepilogo in alto, il resto diviso in schede */
+.sum{background:radial-gradient(120% 140% at 0 0, rgba(var(--accent-rgb),.16), transparent 60%), var(--card); border:1px solid var(--line); border-radius:24px; padding:18px 18px 14px; margin-bottom:10px; box-shadow:var(--tile-shadow);}
+.sum-main{display:flex; align-items:flex-end; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+.sum-main span, .sum-row span, .fz span{display:block; font-size:10.5px; font-weight:800; letter-spacing:.08em; color:var(--text-muted); text-transform:uppercase;}
+.sum-main b{font-family:var(--digi); font-size:46px; font-weight:700; line-height:1.05; font-variant-numeric:tabular-nums; display:block; margin-top:2px;}
+.sum-main b small, .sum-row b small, .fz b small{font-family:var(--font); font-size:13px; font-weight:700; color:var(--text-muted); margin-left:3px;}
+.sum-main.best b{color:var(--pur);}
+.sum-tag{font-size:12px; font-weight:800; padding:5px 10px; border-radius:99px; background:var(--card-2); color:var(--text-muted); margin-bottom:6px; font-family:var(--digi);}
+.sum-tag.p{background:rgba(176,107,255,.16); color:var(--pur);} .sum-tag.g{background:rgba(47,211,107,.14); color:var(--ok,#2fd36b);} .sum-tag.r{background:rgba(255,59,48,.13); color:var(--danger,#ff3b30);}
+.sum-row{display:grid; grid-template-columns:repeat(var(--n,3),minmax(0,1fr)); gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line);}
+.sum-row > div{display:flex; flex-direction:column; justify-content:space-between;}
+.sum-row b{font-family:var(--digi); font-size:21px; font-weight:700; font-variant-numeric:tabular-nums; display:block; margin-top:3px; white-space:nowrap;}
+.fz-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px;}
+.fz{background:var(--card-2); border-radius:16px; padding:10px 12px;}
+.fz b{font-family:var(--digi); font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; display:block; margin-top:3px;}
+.ana-tabs{position:sticky; top:-12px; z-index:5; display:flex; gap:4px; padding:4px; margin:0 0 10px; background:var(--card-2); border:1px solid var(--line); border-radius:16px; box-shadow:0 6px 16px rgba(0,0,0,.12), 0 -10px 0 2px var(--bg); margin-top:4px;}
+.ana-tabs button{flex:1; border:0; background:none; padding:9px 6px; border-radius:12px; font:inherit; font-size:13px; font-weight:800; color:var(--text-muted); white-space:nowrap; cursor:pointer; transition:background .2s, color .2s;}
+.ana-tabs button.active{background:var(--text); color:var(--bg); box-shadow:0 2px 8px rgba(0,0,0,.16);}
+.ana-pane{display:none;} .ana-pane.show{display:block; animation:tileIn .4s var(--ease) both;}
+.crn-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:8px;}
+.crn-grid .chip{justify-content:center;}
+.crn-grid .chip.wide{grid-column:1/-1;}
 canvas.gg{width:100%; max-width:300px; aspect-ratio:1; display:block; margin:0 auto;}
 
 .laptable{width:100%; border-collapse:collapse; font-size:13px;}
@@ -1015,8 +1053,8 @@ input.inl.num{width:110px; font-family:var(--digi);}
 .mnt-inp:focus{border-color:var(--accent);}
 .mnt-stat em{font-style:normal; font-size:11px; color:var(--text-muted); font-weight:600;}
 .bottom-nav .nav-btn{padding:8px 10px; font-size:10px;}
-/* cruscotto: comandi mappa in basso a sinistra, orario e avviso GPS in alto a destra senza coprirli */
-#dashMapPanel .dm-btns{top:auto !important; bottom:26px; left:10px;}
+/* cruscotto: Piste, vista (Nord/Guida) e mappa in alto a sinistra; orario e avviso GPS in alto a destra */
+#dashMapPanel .dm-btns{top:calc(env(safe-area-inset-top,0px) + 12px) !important; bottom:auto; left:10px; flex-wrap:wrap; max-width:calc(100% - 120px);}
 #dashboard.mapopen .cl-top .r{flex-direction:column; align-items:flex-end; gap:6px; background:none; padding:0; backdrop-filter:none; -webkit-backdrop-filter:none;}
 #dashboard.mapopen .dash-clock{background:rgba(5,5,6,.72); padding:4px 12px; border-radius:12px;}
 
@@ -1102,11 +1140,12 @@ body.show-da .dash-acc, body.show-dg .dash-gm{display:flex;}
     </div>
     <h1>Come vuoi<br>partire?</h1>
     <p class="sub">Collega la centralina per regolare il cambio, oppure usa il telefono come strumento di telemetria e cruscotto.</p>
-    <button class="mode primary" onclick="connetti()">
+    <button class="mode primary" id="btnConnEcu" onclick="connetti()">
       <span class="mi"><svg><use href="#i-bt"/></svg></span>
-      <span><b>Connetti centralina</b><span>Cambio, pop &amp; bang, blocco e piega</span></span>
+      <span><b>Connetti centralina</b><span class="ce-sub">Cambio, pop &amp; bang, blocco e piega</span></span>
       <span class="go">›</span>
     </button>
+    <button class="ecu-other" id="ecuOther" style="display:none" onclick="Ecu.choose()">Seleziona un'altra centralina</button>
     <button class="mode" onclick="avviaTelemetria()">
       <span class="mi"><svg><use href="#i-gauge"/></svg></span>
       <span><b>Telemetria</b><span>GPS e sensori del telefono: giri, traiettorie, piega e cruscotto, senza centralina</span></span>
@@ -1263,6 +1302,10 @@ body.show-da .dash-acc, body.show-dg .dash-gm{display:flex;}
         <input type="range" id="rpmSlider" min="0" max="6000" step="100" value="0" oninput="onRpmInput(this.value)" onchange="onRpmCommit(this.value)">
         <p>Sotto questi giri non taglia, così il motore non si spegne. 0 = sempre attivo. <span class="live-chip">ora <b id="shiftRpmLive">—</b> rpm</span></p>
       </div>
+      <div class="hslider">
+        <div class="top"><label for="scintSel">Scintille per giro</label><select id="scintSel" class="inl-sel" onchange="inviaComando({type:'set_scintille', value:+this.value})"><option value="10">Una ogni giro</option><option value="5">Una ogni 2 giri</option><option value="20">Due ogni giro</option></select></div>
+        <p>Se i giri letti sono la metà o il doppio di quelli veri, cambia qui. I 2 tempi fanno una scintilla ogni giro.</p>
+      </div>
     </div>
 
     <div class="section-label">Sessione</div>
@@ -1376,8 +1419,14 @@ body.show-da .dash-acc, body.show-dg .dash-gm{display:flex;}
     <div class="pane-head"><div><small>Impostazioni</small><h1>Altro</h1></div></div>
 
     <div class="conn-card ecu-only pop-in">
-      <div class="cc-st"><span class="cc-ic"><svg><use href="#i-bt"/></svg></span><div><b>Centralina</b><span>Firmware <span class="fw-ver" id="fwVersion">—</span></span></div></div>
+      <div class="cc-st"><span class="cc-ic"><svg><use href="#i-bt"/></svg></span><div><b id="ecuNameLbl">Centralina</b><span>Firmware <span class="fw-ver" id="fwVersion">—</span></span></div></div>
       <div class="cc-acts"><button class="btn btn-ghost" onclick="controllaFirmwareManuale()">Firmware</button><button class="btn btn-danger" onclick="scollega()">Disconnetti</button></div>
+    </div>
+    <div class="row-list ecu-only pop-in ecu-rows" style="--i:1">
+      <div class="row-item tap" onclick="Ecu.rename()"><span><b>Nome della centralina</b><span class="rl-sub" id="ecuNameSub">Collega la centralina</span></span><span class="chev">›</span></div>
+      <div class="row-item tap" onclick="Ecu.password()"><span><b>Password di blocco</b><span class="rl-sub" id="ecuPwdSub">Collega la centralina</span></span><span class="chev">›</span></div>
+      <div class="row-item tap" onclick="Ecu.choose()"><span><b>Seleziona centralina</b><span class="rl-sub" id="ecuAutoSub">Nessuna centralina associata</span></span><span class="chev">›</span></div>
+      <div class="row-item tap" onclick="Ecu.forget()"><span><b style="color:var(--danger)">Dissocia centralina</b><span class="rl-sub">Questo telefono la dimentica</span></span><span class="chev">›</span></div>
     </div>
     <div class="conn-card tele-only pop-in">
       <div class="cc-st"><span class="cc-ic"><svg><use href="#i-gauge"/></svg></span><div><b>Modalità telemetria</b><span>GPS e sensori del telefono, senza centralina</span></div></div>
@@ -1411,7 +1460,8 @@ body.show-da .dash-acc, body.show-dg .dash-gm{display:flex;}
 
     <div class="section-label">Impostazioni</div>
     <div class="row-list pop-in" style="--i:2">
-      <div class="toggle-row bip-row ecu-only"><div class="bell"><svg><use href="#i-bell"/></svg></div><div style="flex:1"><b>Bip di conferma</b><span>Un bip a ogni cambiata e quando cambi un'impostazione</span></div><div class="switch" id="audSwitch" onclick="toggleAud()"></div></div>
+      <div class="toggle-row ecu-only" style="padding:14px 16px"><div><b>Il blocco spegne il motore</b><span>Spento: il blocco attiva solo l'allarme, la moto può partire</span></div><div class="switch on" id="bsmSwitch" onclick="toggleBloccoMotore()"></div></div>
+      <div class="toggle-row bip-row ecu-only"><div class="bell"><svg><use href="#i-bell"/></svg></div><div style="flex:1"><b>Bip di conferma</b><span>Un bip quando la scheda si accende e quando cambi un'impostazione</span></div><div class="switch" id="audSwitch" onclick="toggleAud()"></div></div>
       <div class="row-item tap" onclick="Brand.open()"><span><b>Colore dell'app</b><span class="rl-sub" id="brandName">KTM</span></span><span class="brand-cur" id="brandCur"></span></div>
       <div class="row-item tap ecu-only" onclick="Alm.open()"><span><b>Antifurto</b><span class="rl-sub">Storico allarmi, durata sirena, sensibilità</span></span><span class="chev">›</span></div>
       <div class="theme-switch">
@@ -1549,7 +1599,7 @@ body.show-da .dash-acc, body.show-dg .dash-gm{display:flex;}
     <div class="legend" id="anaLegend"></div>
     <div class="pt-card" id="anaPt"></div>
   </div>
-  <div class="ctl-bar"><div class="ctl-row" id="anaModes"></div><div class="ctl-row sub" id="anaCorners"></div></div>
+  <div class="ctl-bar"><div class="ctl-row" id="anaModes"></div></div>
   <div class="ov-body" id="anaBody"></div>
 </div>
 
@@ -1652,7 +1702,9 @@ body.show-da .dash-acc, body.show-dg .dash-gm{display:flex;}
 /* ===========================================================================
    STATO GLOBALE
    =========================================================================== */
-const LATEST_FIRMWARE_VERSION = "1.0.1";
+const LATEST_FIRMWARE_VERSION = "1.0.0";
+// etichetta scritta nel firmware (FIRMWARE_TAG): l'app la cerca nel .bin prima di inviarlo
+const FIRMWARE_TAG = "QSFW-"+LATEST_FIRMWARE_VERSION+"-ESP32";
 const FIRMWARE_BIN_URL = "https://raw.githubusercontent.com/AlessandroBuemi/QuickShifter_V1.0/main/QuickShifter_LITE.ino.bin";
 
 const CENTRALINA_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
@@ -1661,8 +1713,253 @@ const CHAR_TX_UUID            = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
 const CHAR_OTA_CTRL_UUID      = "6e400004-b5a3-f393-e0a9-e50e24dcca9e";
 const CHAR_OTA_DATA_UUID      = "6e400005-b5a3-f393-e0a9-e50e24dcca9e";
 
-let gattServer=null, rxChar=null, otaCtrlChar=null, otaDataChar=null;
 let connesso=false, isDemo=false, statoSincronizzato=false;
+
+/* ---------------------------------------------------------------------------
+   TRASPORTO BLE
+   Stessa interfaccia per i due mondi:
+   - app Android/iOS  -> QSNative.ble (plugin nativo, vedi native-bridge.js)
+   - browser          -> WebBle qui sotto (Web Bluetooth, come prima)
+   --------------------------------------------------------------------------- */
+const WebBle = {
+  device:null, server:null, chars:{}, hasOta:false,
+  get connected(){ return !!(this.server && this.server.connected); },
+  async connect(o){
+    if(!navigator.bluetooth) throw new Error('Bluetooth non supportato da questo browser');
+    if(o.deviceId){
+      // centralina gia' associata: niente elenco, ci si collega se e' nei paraggi
+      const devs = navigator.bluetooth.getDevices ? await navigator.bluetooth.getDevices().catch(()=>[]) : [];
+      const d = devs.find(x=>x.id===o.deviceId);
+      if(!d) throw Object.assign(new Error('centralina non trovata'),{code:'NOTFOUND'});
+      if(d.watchAdvertisements){   // aspetta di "sentirla" prima di collegarsi
+        const ac=new AbortController();
+        const seen=new Promise(res=>d.addEventListener('advertisementreceived', res, {once:true}));
+        await d.watchAdvertisements({signal:ac.signal}).catch(()=>{});
+        const ok=await Promise.race([seen.then(()=>true), new Promise(r=>setTimeout(()=>r(false), o.timeout||8000))]);
+        ac.abort(); if(!ok) throw Object.assign(new Error('centralina non trovata'),{code:'NOTFOUND'});
+      }
+      this.device = d;
+      this.server = await Promise.race([d.gatt.connect(), new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('centralina non trovata'),{code:'NOTFOUND'})), o.timeout||8000))]);
+    } else {
+      // il servizio della centralina e' nell'advertising: la trova anche dopo che le hai dato un nome
+      this.device = await navigator.bluetooth.requestDevice({ filters:[{services:[o.service]},{namePrefix:o.namePrefix}], optionalServices:[o.service] });
+      this.server = await this.device.gatt.connect();
+    }
+    const servizio = await this.server.getPrimaryService(o.service);
+    this.chars = {};
+    this.chars[o.rx] = await servizio.getCharacteristic(o.rx);
+    const tx = await servizio.getCharacteristic(o.tx);
+    await tx.startNotifications();
+    tx.addEventListener('characteristicvaluechanged', e => o.onTx(e.target.value));
+    this.device.addEventListener('gattserverdisconnected', () => o.onDisconnect && o.onDisconnect());
+    this.hasOta=false;
+    try{
+      const c = await servizio.getCharacteristic(o.otaCtrl), d = await servizio.getCharacteristic(o.otaData);
+      await c.startNotifications();
+      c.addEventListener('characteristicvaluechanged', e => o.onOta(e.target.value));
+      this.chars[o.otaCtrl]=c; this.chars[o.otaData]=d; this.hasOta=true;
+    }catch(e){ this.hasOta=false; }
+    return {hasOta:this.hasOta, deviceId:this.device.id, name:this.device.name||''};
+  },
+  canAutoConnect(){ return !!(navigator.bluetooth && navigator.bluetooth.getDevices); },
+  q:Promise.resolve(),
+  // una scrittura alla volta: Web Bluetooth rifiuta due operazioni contemporanee
+  write(uuid, bytes){ const c=this.chars[uuid]; if(!c) return Promise.reject(new Error('caratteristica mancante'));
+    const r=this.q.then(()=>c.writeValue(bytes)); this.q=r.catch(()=>{}); return r; },
+  async writeNoResp(uuid, bytes){ await this.chars[uuid].writeValueWithoutResponse(bytes); },
+  canWriteNoResp(uuid){ const c=this.chars[uuid]; return !!(c && c.properties && c.properties.writeWithoutResponse); },
+  chunkSize(){ return 180; },
+  async disconnect(){ try{ if(this.server && this.server.connected) this.server.disconnect(); }catch(e){} this.server=null; }
+};
+const Ble = (window.QSNative && QSNative.isNative) ? QSNative.ble : WebBle;
+/* ===========================================================================
+   CENTRALINA ASSOCIATA: nome, password, collegamento automatico
+   ---------------------------------------------------------------------------
+   Il telefono ricorda la centralina (id Bluetooth, nome, chiave della password)
+   e all'apertura dell'app si collega da solo se la trova.
+   Protocollo col firmware (dalla versione che lo supporta, campo "pv" nello stato):
+     stato   -> name:"Ducati", pwd:true/false (password impostata),
+                auth:true/false (questo collegamento e' sbloccato), nonce:"<hex>", pv:1
+     {type:'auth', h}            h = HMAC-SHA256(chiave, nonce) in esadecimale
+     {type:'set_password', k}    k = chiave = SHA-256("QS1:"+password) in esadecimale
+     {type:'set_name', name}     max 20 caratteri, diventa il nome Bluetooth
+     {type:'reset_pairing'}      toglie nome e password (solo da collegamento sbloccato)
+     risposte -> {evt:'auth', ok, wait} · {evt:'pwd_set', ok} · {evt:'name_set', ok, name}
+                 {evt:'auth_required'} · {evt:'reset_done'}
+   Con la password impostata la centralina accetta i comandi solo dopo 'auth'.
+   La password non viaggia mai in chiaro e il telefono conserva solo la chiave.
+   =========================================================================== */
+const Ecu = (()=>{
+  const KEY='qs_ecu', FREE=['auth','set_time','set_password','set_name'];
+  let saved=load(), cur=null, sheetMode=null, waiters=[], tried=false, autoTimer=null;
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
+  function store(){ try{ saved? localStorage.setItem(KEY, JSON.stringify(saved)) : localStorage.removeItem(KEY); }catch(e){} landing(); card(); }
+  const $=id=>document.getElementById(id);
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const hex=b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const unhex=h=>new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16)));
+  async function keyOf(pwd){ return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('QS1:'+pwd))); }
+  async function proof(k, nonce){ const ck=await crypto.subtle.importKey('raw', unhex(k), {name:'HMAC', hash:'SHA-256'}, false, ['sign']); return hex(await crypto.subtle.sign('HMAC', ck, new TextEncoder().encode(nonce))); }
+  const supported=()=>!!(cur && cur.pv);
+  const name=()=> (cur && cur.name) || (saved && saved.name) || '';
+  const isMine=()=>!!(saved && cur && saved.id && saved.id===cur.id);
+  function waitEvt(evt, ms=5000){ return new Promise(res=>{ const w={evt,res}; waiters.push(w); setTimeout(()=>{ const i=waiters.indexOf(w); if(i>=0){ waiters.splice(i,1); res(null); } }, ms); }); }
+  const send=o=>inviaComando(o);
+
+  /* ---- collegamento ---- */
+  function onConnected(info){ cur={id:info.deviceId||null, bleName:info.name||'', pv:0, first:true}; tried=false; card(); }
+  function onDisconnected(){ cur=null; closeSheet(); card(); }
+  // ogni pacchetto della centralina passa di qui: true = gestito, non va oltre
+  function onPacket(j){
+    if(j.evt){ const w=waiters.find(x=>x.evt===j.evt); if(w){ waiters.splice(waiters.indexOf(w),1); w.res(j); }
+      if(j.evt==='auth_required' && !sheetMode) askLogin();
+      return true; }
+    if(!cur) return false;
+    if(j.pv!==undefined){ cur.pv=j.pv; cur.name=j.name||''; cur.pwd=!!j.pwd; cur.auth=!!j.auth; if(j.nonce) cur.nonce=j.nonce; }
+    if(cur.first && j.lock!==undefined){ cur.first=false; setTimeout(firstState, 300); }
+    if(j.pv!==undefined){ card(); if(isMine() && cur.name && saved.name!==cur.name){ saved.name=cur.name; store(); } aggiornaConnUI('ble'); }
+    return false;
+  }
+  async function firstState(){
+    if(!cur) return;
+    if(!supported()){   // firmware senza nome/password: il nome resta su questo telefono
+      if(!isMine()) openSheet(saved && saved.id ? 'legacyNew' : 'legacy');
+      else toast('Collegato a «'+saved.name+'»','success');
+      return;
+    }
+    if(!cur.pwd){ openSheet('setup'); return; }
+    if(cur.auth){ remember(saved&&saved.k); return; }
+    if(isMine() && saved.k){ const ok=await login(saved.k, true); if(ok) return; }
+    openSheet('login');
+  }
+  function remember(k){ saved={id:cur.id, name:cur.name||(saved&&saved.name)||cur.bleName||'Centralina', k:k||null}; store(); }
+  async function login(k, silent){
+    if(!cur || !cur.nonce){ if(!silent) err('La centralina non ha mandato il codice di accesso: riprova'); return false; }
+    const h=await proof(k, cur.nonce), w=waitEvt('auth'); send({type:'auth', h});
+    const r=await w;
+    if(r && r.ok){ cur.auth=true; remember(k); toast('«'+name()+'» sbloccata su questo telefono','success'); return true; }
+    if(isMine() && saved.k===k){ saved.k=null; store(); }
+    if(!silent) err(!r? 'Nessuna risposta dalla centralina' : r.wait? 'Troppi tentativi: riprova tra '+r.wait+' s' : 'Password errata');
+    return false;
+  }
+
+  /* ---- finestra (nome, password, login) ---- */
+  function ensureSheet(){
+    if($('ecuSheet')) return;
+    const ov=document.createElement('div'); ov.className='sheet-overlay'; ov.id='ecuOverlay'; ov.onclick=()=>cancel();
+    const sh=document.createElement('div'); sh.className='sheet ecu-sheet'; sh.id='ecuSheet';
+    document.body.appendChild(ov); document.body.appendChild(sh);
+  }
+  function field(id, label, type, val, ph, hint){ return '<label class="pf"><span>'+label+'</span><input id="'+id+'" class="pf-inp" type="'+type+'" value="'+esc(val||'')+'" placeholder="'+esc(ph||'')+'" '+(type==='password'?'autocomplete="new-password"':'autocomplete="off" maxlength="20"')+' spellcheck="false">'+(hint?'<em>'+hint+'</em>':'')+'</label>'; }
+  function openSheet(mode){
+    ensureSheet(); sheetMode=mode;
+    const nm= (cur&&cur.name&&!/^ESP32S3_SHIFTER/.test(cur.name)) ? cur.name : (saved&&saved.name) || '';
+    const T={
+      setup:['Associa la centralina','Dalle un nome, così la riconosci se ce n\'è più di una, e scegli la password per bloccare e sbloccare la moto. Questo telefono la ricorderà.',
+        field('ecuN','Nome','text',nm,'Es. Ducati Panigale','Lo vedrai nell\'elenco Bluetooth')+field('ecuP1','Password','password','','Almeno 4 caratteri')+field('ecuP2','Ripeti la password','password',''),'Associa','Più tardi'],
+      login:['Centralina protetta','«'+esc(name()||'Centralina')+'» ha una password. Inseriscila una volta: questo telefono la ricorderà.',
+        field('ecuP1','Password','password','','')+'<button class="btn btn-text pf-forgot" onclick="Ecu.forgot()">Password dimenticata?</button>','Sblocca','Annulla'],
+      rename:['Rinomina la centralina','Il nuovo nome comparirà anche nell\'elenco Bluetooth.', field('ecuN','Nome','text',name(),''),'Salva','Annulla'],
+      change:['Cambia password','La nuova password vale per tutti i telefoni: sugli altri andrà inserita di nuovo.',
+        field('ecuP1','Nuova password','password','','Almeno 4 caratteri')+field('ecuP2','Ripeti la password','password',''),'Cambia','Annulla'],
+      legacy:['Dai un nome alla centralina','Così la riconosci se ce n\'è più di una. Questo telefono la ricorderà e la prossima volta si collegherà da solo.',
+        field('ecuN','Nome','text',(saved&&saved.name)||'','Es. Ducati Panigale','Per il nome nell\'elenco Bluetooth e la password serve il firmware aggiornato'),'Salva','Più tardi'],
+      forget:['Dissocia centralina','«'+esc(name()||'Centralina')+'»',
+        '<button class="btn btn-ghost" onclick="Ecu.doForget(false)">Dissocia solo da questo telefono</button>'+
+        (supported()&&cur&&cur.auth?'<p class="pf-note">Per passarla a un altro telefono o a un\'altra persona, puoi anche togliere nome e password dalla centralina.</p><button class="btn btn-danger" onclick="Ecu.doForget(true)">Togli nome e password dalla centralina</button>':''),
+        null,'Annulla'],
+    };
+    if(mode==='legacyNew') return openSheet('legacy');
+    const t=T[mode]; if(!t) return;
+    $('ecuSheet').innerHTML='<h3>'+t[0]+'</h3><p>'+t[1]+'</p><div class="pf-box">'+t[2]+'</div><p class="pf-err" id="ecuErr"></p>'+
+      (t[3]?'<button class="btn btn-primary" id="ecuOk" onclick="Ecu.submit()">'+t[3]+'</button>':'')+'<button class="btn btn-text" onclick="Ecu.cancel()">'+t[4]+'</button>';
+    $('ecuOverlay').classList.add('show'); $('ecuSheet').classList.add('show');
+    $('ecuSheet').querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{ if(e.key==='Enter') submit(); }));
+    setTimeout(()=>{ const i=$('ecuSheet').querySelector('input'); if(i && mode!=='login') i.focus(); }, 450);
+  }
+  function closeSheet(){ sheetMode=null; if($('ecuSheet')){ $('ecuSheet').classList.remove('show'); $('ecuOverlay').classList.remove('show'); } }
+  function err(m){ const e=$('ecuErr'); if(e){ e.textContent=m||''; e.classList.toggle('show',!!m); } else if(m) toast(m,'error'); }
+  function busy(b){ const o=$('ecuOk'); if(o){ o.disabled=b; o.classList.toggle('busy',b); } }
+  const val=id=>($(id)&&$(id).value||'');
+  function checkName(n){ n=n.trim().replace(/\s+/g,' '); if(!n) return [null,'Scrivi un nome']; if(!/^[A-Za-z0-9 _\-.']+$/.test(n)) return [null,'Usa solo lettere senza accenti, numeri, spazi e - _ . \'']; return [n.slice(0,20)]; }
+  function checkPwd(){ const a=val('ecuP1'), b=val('ecuP2'); if(a.length<4) return [null,'La password deve avere almeno 4 caratteri']; if(a!==b) return [null,'Le due password non coincidono']; return [a]; }
+  async function submit(){
+    const m=sheetMode; err('');
+    if(m==='legacy'){ const [n,e]=checkName(val('ecuN')); if(e) return err(e); saved={id:cur&&cur.id, name:n, k:null}; store(); aggiornaConnUI('ble'); closeSheet(); toast('Centralina «'+n+'» associata','success'); return; }
+    if(!connesso) return err('Centralina non collegata');
+    busy(true);
+    try{
+      if(m==='setup' || m==='change'){
+        let n=null; if(m==='setup'){ const r=checkName(val('ecuN')); if(r[1]) return err(r[1]); n=r[0]; }
+        const [p,e]=checkPwd(); if(e) return err(e);
+        const k=await keyOf(p);
+        const w_r=waitEvt('pwd_set'); send({type:'set_password', k}); const r=await w_r;
+        if(!r || !r.ok) return err(r? 'La centralina ha rifiutato la password' : 'Nessuna risposta dalla centralina');
+        cur.pwd=true; cur.auth=true;
+        if(n){ const w_rn=waitEvt('name_set'); send({type:'set_name', name:n}); const rn=await w_rn; if(rn && rn.ok) cur.name=rn.name||n; else cur.name=cur.name||n; }
+        remember(k); closeSheet(); aggiornaConnUI('ble');
+        toast(m==='setup' ? '«'+name()+'» associata a questo telefono' : 'Password cambiata','success');
+      } else if(m==='login'){
+        const p=val('ecuP1'); if(!p) return err('Scrivi la password');
+        if(await login(await keyOf(p))) closeSheet();
+      } else if(m==='rename'){
+        const [n,e]=checkName(val('ecuN')); if(e) return err(e);
+        if(!supported()){ saved.name=n; store(); aggiornaConnUI('ble'); closeSheet(); return; }
+        const w_r=waitEvt('name_set'); send({type:'set_name', name:n}); const r=await w_r;
+        if(!r || !r.ok) return err(r? 'La centralina ha rifiutato il nome' : 'Nessuna risposta dalla centralina');
+        cur.name=r.name||n; if(saved) saved.name=cur.name; store(); aggiornaConnUI('ble'); closeSheet(); toast('Nome cambiato in «'+cur.name+'»','success');
+      }
+    } finally { busy(false); }
+  }
+  function cancel(){ const m=sheetMode; closeSheet(); if(m==='setup' && cur){ remember(null); toast('Puoi associarla quando vuoi da Altro › Centralina','success'); } }
+  function forgot(){ closeSheet(); apriSheet('Password dimenticata', 'Con la moto sbloccata e il motore spento, tieni premuto il sensore del cambio per 10 secondi, finché la centralina fa 3 bip. Nome e password vengono cancellati e puoi associarla di nuovo. Se la moto è bloccata la password non si può azzerare così (altrimenti potrebbe farlo anche un ladro): serve ricaricare il firmware via USB.', 'Ho capito', chiudiSheet, false); }
+  async function doForget(alsoEcu){
+    if(alsoEcu){ const w_r=waitEvt('reset_done'); send({type:'reset_pairing'}); const r=await w_r; if(!r){ err('Nessuna risposta dalla centralina'); return; } }
+    saved=null; store(); closeSheet(); toast(alsoEcu?'Nome e password tolti, centralina dissociata':'Centralina dissociata da questo telefono','success');
+    setTimeout(scollega, 700);
+  }
+
+  /* ---- Altro › Centralina ---- */
+  function card(){
+    const t=$('ecuNameLbl'); if(!t) return;
+    t.textContent=name()||'Centralina';
+    const pw=$('ecuPwdSub'), nmS=$('ecuNameSub');
+    if(nmS) nmS.textContent= supported()? 'Compare nell\'elenco Bluetooth' : 'Solo su questo telefono'+(cur?' · firmware senza nome Bluetooth':'');
+    if(pw) pw.textContent= !cur? 'Collega la centralina' : !supported()? 'Serve il firmware aggiornato' : !cur.pwd? 'Non impostata: tocca per sceglierla' : cur.auth? 'Impostata · ricordata da questo telefono' : 'Impostata · tocca per inserirla';
+    const ac=$('ecuAutoSub'); if(ac) ac.textContent= saved? 'All\'apertura dell\'app si collega da sola a «'+saved.name+'»' : 'Nessuna centralina associata';
+  }
+  const noDemo=()=>{ if(isDemo){ toast('Non disponibile nella demo','error'); return true; } return richiedeCentralina(); };
+  function rename(){ if(noDemo()) return; openSheet(supported()? 'rename':'legacy'); }
+  function password(){ if(noDemo()) return; if(!supported()) return toast('Per la password serve il firmware aggiornato della centralina','error');
+    openSheet(!cur.pwd? 'setup' : cur.auth? 'change' : 'login'); }
+  function forget(){ if(isDemo) return toast('Non disponibile nella demo','error'); if(!saved && !cur) return toast('Nessuna centralina associata','error'); openSheet('forget'); }
+  let switching=false;
+  async function choose(){ if(isDemo){ location.reload(); return; }
+    if(connesso){ switching=true; try{ await Ble.disconnect(); }catch(e){} connesso=false; cur=null; aggiornaConnUI('off'); setTimeout(()=>switching=false, 1500); }
+    await connetti({pick:true}); }
+
+  /* ---- pagina iniziale ---- */
+  function landing(st){
+    const b=$('btnConnEcu'); if(!b) return;
+    const t=b.querySelector('b'), sub=b.querySelector('.ce-sub'), alt=$('ecuOther');
+    b.classList.toggle('searching', st==='search');
+    if(saved && saved.id){ t.textContent='Connetti «'+saved.name+'»'; sub.textContent= st==='search'? 'Ricerca in corso…' : st==='connecting'? 'Collegamento…' : 'Cambio, pop & bang, blocco e piega'; if(alt) alt.style.display=''; }
+    else { t.textContent='Connetti centralina'; sub.textContent= st==='connecting'? 'Collegamento…' : 'Cambio, pop & bang, blocco e piega'; if(alt) alt.style.display='none'; }
+  }
+  // all'apertura: se c'e' una centralina associata prova a collegarsi da sola (per ~10 s)
+  function autoStart(){
+    saved=load(); landing(); card();
+    if(!saved || !saved.id) return;
+    const can = (window.QSNative && QSNative.isNative) || (Ble.canAutoConnect && Ble.canAutoConnect());
+    if(!can) return;
+    setTimeout(async()=>{ if(connesso || isDemo || document.body.classList.contains('in-app')) return; await connetti({auto:true}); }, 600);
+  }
+  return { FREE, saved:()=>saved, switching:()=>switching, onConnected, onDisconnected, onPacket, needLogin:()=>!!(cur && cur.pv && cur.pwd && !cur.auth),
+    askLogin:()=>{ if(cur && supported()) openSheet('login'); }, submit, cancel, forgot, doForget, rename, password, forget, choose,
+    landing, autoStart, card, short:()=>{ const n=name(); return n? (n.length>12? n.slice(0,11)+'…' : n) : ''; } };
+})();
+
+Ecu.autoStart();
 let ultimoContatoreCambiate=null;
 let otaInCorso=false;
 
@@ -1749,46 +2046,56 @@ function disegnaGauge(speedKmh){
 /* ===========================================================================
    CONNESSIONE BLE
    =========================================================================== */
-async function connetti(){
+let connessioneInCorso=false;
+/* opts.auto: collegamento automatico alla centralina associata (nessun elenco, nessun errore a schermo)
+   opts.pick: mostra sempre l'elenco per sceglierne un'altra */
+async function connetti(opts={}){
+  if(connessioneInCorso || connesso) return false;
+  connessioneInCorso=true;
+  const sv=Ecu.saved(), diretta = !opts.pick && sv && sv.id && (opts.auto || Ble.canAutoConnect && Ble.canAutoConnect());
+  Ecu.landing(opts.auto?'search':'connecting');
   try{
-    const device = await navigator.bluetooth.requestDevice({
-      filters:[{name:"ESP32S3_SHIFTER_ECU"}],
-      optionalServices:[CENTRALINA_SERVICE_UUID]
-    });
-    gattServer = await device.gatt.connect();
-    const servizio = await gattServer.getPrimaryService(CENTRALINA_SERVICE_UUID);
-    rxChar = await servizio.getCharacteristic(CHAR_RX_UUID);
-    const txChar = await servizio.getCharacteristic(CHAR_TX_UUID);
-    await txChar.startNotifications();
-    txChar.addEventListener('characteristicvaluechanged', e => gestisciPacchetto(e.target.value));
-
-    device.addEventListener('gattserverdisconnected', onDisconnected);
+    let info;
+    const base={
+      namePrefix:"ESP32S3_SHIFTER",   // nome di fabbrica (ESP32S3_SHIFTER_ECU), per i firmware che non mettono il servizio nell'advertising
+      service:CENTRALINA_SERVICE_UUID,
+      tx:CHAR_TX_UUID, rx:CHAR_RX_UUID, otaCtrl:CHAR_OTA_CTRL_UUID, otaData:CHAR_OTA_DATA_UUID,
+      onTx: v => gestisciPacchetto(v),
+      onOta: v => gestisciStatoOta(v),
+      onDisconnect: onDisconnected
+    };
+    try{ info = await Ble.connect(diretta ? {...base, deviceId:sv.id, timeout:opts.auto?10000:8000} : base); }
+    catch(e){
+      if(!(diretta && e && e.code==='NOTFOUND') || opts.auto) throw e;
+      info = await Ble.connect(base);   // non trovata da sola: si sceglie dall'elenco
+    }
 
     connesso = true; statoSincronizzato = false; isDemo = false;
+    Ecu.onConnected(info||{});
     entraInApp();
     aggiornaConnUI('ble');
     avviaTracciamentoContinuo();
     setTimeout(controllaRipresaRegistrazione, 400);
     toast('Centralina connessa', 'success');
 
-    try{
-      otaCtrlChar = await servizio.getCharacteristic(CHAR_OTA_CTRL_UUID);
-      otaDataChar = await servizio.getCharacteristic(CHAR_OTA_DATA_UUID);
-      await otaCtrlChar.startNotifications();
-      otaCtrlChar.addEventListener('characteristicvaluechanged', e => gestisciStatoOta(e.target.value));
-    }catch(e){ otaCtrlChar=null; otaDataChar=null; }
+    // ora del telefono: serve alla centralina per datare gli allarmi avvenuti senza app collegata
+    await inviaComando({type:'set_time', t:Math.floor(Date.now()/1000)});
 
-    setTimeout(()=>{ if(!statoSincronizzato) toast('Nessun dato dalla centralina: verifica il firmware', 'error'); }, 5000);
+    setTimeout(()=>{ if(connesso && !statoSincronizzato) toast('Nessun dato dalla centralina: verifica il firmware', 'error'); }, 5000);
+    return true;
   }catch(e){
-    toast('Connessione non riuscita: '+e.message, 'error');
-  }
+    const m = String(e && e.message || e);
+    if(!opts.auto && !/cancel|annull|chooser|User cancelled/i.test(m)) toast(e && e.code==='NOTFOUND' ? 'Centralina non trovata: è accesa e vicina?' : 'Connessione non riuscita: '+m, 'error');
+    return false;
+  }finally{ connessioneInCorso=false; if(!connesso) Ecu.landing(); }
 }
 function onDisconnected(){
-  connesso=false;
+  connesso=false; Ecu.onDisconnected();
+  if(Ecu.switching()) return;
   aggiornaConnUI('off');
   toast('Connessione persa', 'error');
 }
-function scollega(){ location.reload(); }
+async function scollega(){ try{ await Ble.disconnect(); }catch(e){} location.reload(); }
 
 function avviaDemo(){
   isDemo=true; connesso=false;
@@ -1812,7 +2119,7 @@ function entraInApp(){
 function aggiornaConnUI(stato){
   const dot=document.getElementById('connDot'), lbl=document.getElementById('connLabel');
   dot.classList.remove('on','demo');
-  if(stato==='ble'){ dot.classList.add('on'); lbl.textContent='online'; }
+  if(stato==='ble'){ dot.classList.add('on'); lbl.textContent=Ecu.short()||'online'; }
   else if(stato==='demo'){ dot.classList.add('demo'); lbl.textContent='demo'; }
   else if(stato==='gps'){ dot.classList.add('demo'); lbl.textContent='solo GPS'; }
   else { lbl.textContent='offline'; }
@@ -1863,10 +2170,11 @@ function haversineKm(lat1,lon1,lat2,lon2){ return TC.hav([lat1,lon1],[lat2,lon2]
 
 async function inviaComando(obj){
   if(isDemo){ return; }
-  if(!connesso || !rxChar) { toast('Centralina non connessa','error'); return; }
+  if(!connesso || !Ble.connected) { toast('Centralina non connessa','error'); return; }
+  if(Ecu.needLogin() && !Ecu.FREE.includes(obj.type)){ Ecu.askLogin(); return false; }
   try{
     const enc=new TextEncoder();
-    await rxChar.writeValue(enc.encode(JSON.stringify(obj)));
+    await Ble.write(CHAR_RX_UUID, enc.encode(JSON.stringify(obj)));
   }catch(e){ toast('Errore invio comando','error'); }
 }
 
@@ -1879,6 +2187,7 @@ function gestisciPacchetto(dataValue){
   smistaPacchetto(json);
 }
 function smistaPacchetto(json){
+  if(Ecu.onPacket(json)) return;   // nome, password, risposte della centralina
   if(json.contatore !== undefined){
     document.getElementById('homeShifts').textContent = json.contatore;
     document.getElementById('statShifts').textContent = json.contatore;
@@ -1992,6 +2301,8 @@ function sincronizzaControlli(json){
   if(json.pd2 !== undefined) impostaSliderDaRemoto('pd2Slider','pd2Val', json.pd2);
   if(json.gap !== undefined) impostaSliderDaRemoto('gapSlider','gapVal', json.gap);
   if(json.rpmSoglia !== undefined) impostaSliderDaRemoto('rpmSlider','rpmVal', json.rpmSoglia);
+  if(json.sg !== undefined) document.getElementById('scintSel').value=String(json.sg);
+  if(json.bsm !== undefined){ bloccoMotore=!!json.bsm; aggiornaSwitch('bsmSwitch', bloccoMotore); if(json.lock !== undefined) aggiornaVistaLock(json.lock); }
   if(json.antifurtoMov !== undefined) aggiornaSwitch('antifurtoSwitch', !!json.antifurtoMov);
 }
 function impostaSliderDaRemoto(idSlider, idVal, valore){
@@ -2058,12 +2369,18 @@ function aggiornaSwitch(id, on){
 /* ===========================================================================
    LOCK / IMMOBILIZER
    =========================================================================== */
-let lockState=false;
+let lockState=false, bloccoMotore=true;
+function toggleBloccoMotore(){
+  if(richiedeCentralina()) return;
+  bloccoMotore=!bloccoMotore; aggiornaSwitch('bsmSwitch', bloccoMotore);
+  inviaComando({type:'toggle_blocco_motore', value: bloccoMotore}); aggiornaVistaLock(lockState);
+}
 function toggleLock(){
   if(richiedeCentralina()) return;
   cambiaLock(!lockState);
 }
 function cambiaLock(stato){
+  if(Ecu.needLogin()){ Ecu.askLogin(); return; }
   aggiornaVistaLock(stato);
   inviaComando({type:'ecu_state', status: stato?'LOCKED':'UNLOCKED'});
 }
@@ -2073,7 +2390,7 @@ function aggiornaVistaLock(stato){
   row.classList.toggle('engaged', stato);
   sw.classList.toggle('on', stato);
   document.getElementById('lockTitle').textContent = stato? 'Moto bloccata':'Moto attiva';
-  document.getElementById('lockSub').textContent = stato? 'Tocca per sbloccare':'Tocca per bloccare l\'accensione';
+  document.getElementById('lockSub').textContent = stato? (bloccoMotore?'Tocca per sbloccare':'Solo allarme · tocca per sbloccare') : (bloccoMotore?'Tocca per bloccare l\'accensione':'Tocca per attivare solo l\'allarme');
   document.getElementById('dashLockPill').classList.toggle('locked', stato);
 }
 
@@ -2126,8 +2443,13 @@ function calcolaCrc32(bytes){
   }
   return (crc^0xFFFFFFFF)>>>0;
 }
+function contieneVersione(bytes, v){
+  const t=new TextEncoder().encode(v), n=t.length;
+  outer: for(let i=1;i<bytes.length-n-1;i++){ if(bytes[i-1]!==0 || bytes[i+n]!==0) continue; for(let k=0;k<n;k++) if(bytes[i+k]!==t[k]) continue outer; return true; }
+  return false;
+}
 async function avviaOTA(){
-  if(!otaCtrlChar || !otaDataChar){ toast('OTA non disponibile su questa centralina','error'); return; }
+  if(!connesso || !Ble.hasOta){ toast('OTA non disponibile su questa centralina','error'); return; }
   if(otaInCorso) return;
   if(FIRMWARE_BIN_URL.indexOf('INSERISCI_QUI')===0){ toast('Link firmware non configurato','error'); return; }
   otaInCorso=true;
@@ -2140,23 +2462,25 @@ async function avviaOTA(){
     if(!res.ok) throw new Error('Download fallito ('+res.status+')');
     const buffer = await res.arrayBuffer();
     const bytes = new Uint8Array(buffer);
+    // controllo: dev'essere un firmware ESP32 e proprio la versione annunciata (mai caricare un file vecchio o sbagliato)
+    if(bytes[0]!==0xE9 || !contieneVersione(bytes, FIRMWARE_TAG)) throw new Error('il file su GitHub non è il firmware QuickShifter v'+LATEST_FIRMWARE_VERSION+': caricalo nel repository e riprova');
     const crcHex = calcolaCrc32(bytes).toString(16).padStart(8,'0');
     const enc = new TextEncoder();
-    await otaCtrlChar.writeValue(enc.encode(JSON.stringify({type:'ota_start', size:bytes.length, crc32:crcHex})));
+    await Ble.write(CHAR_OTA_CTRL_UUID, enc.encode(JSON.stringify({type:'ota_start', size:bytes.length, crc32:crcHex})));
     await new Promise(r=>setTimeout(r,300));
-    const senzaRisposta = !!(otaDataChar.properties && otaDataChar.properties.writeWithoutResponse);
-    const CHUNK=180;
+    const senzaRisposta = Ble.canWriteNoResp(CHAR_OTA_DATA_UUID);
+    const CHUNK=Ble.chunkSize();
     for(let off=0; off<bytes.length; off+=CHUNK){
       const chunk=bytes.slice(off, off+CHUNK);
-      if(senzaRisposta) await otaDataChar.writeValueWithoutResponse(chunk);
-      else await otaDataChar.writeValue(chunk);
+      if(senzaRisposta) await Ble.writeNoResp(CHAR_OTA_DATA_UUID, chunk);
+      else await Ble.write(CHAR_OTA_DATA_UUID, chunk);
       const pct=Math.round(((off+chunk.length)/bytes.length)*100);
       document.getElementById('otaFill').style.width=pct+'%';
       document.getElementById('sheetBody').textContent='Invio firmware… '+pct+'%';
       await new Promise(r=>setTimeout(r,15));
     }
     document.getElementById('sheetBody').textContent='Verifica e scrittura…';
-    await otaCtrlChar.writeValue(enc.encode(JSON.stringify({type:'ota_end'})));
+    await Ble.write(CHAR_OTA_CTRL_UUID, enc.encode(JSON.stringify({type:'ota_end'})));
   }catch(e){
     otaInCorso=false;
     toast('Errore aggiornamento: '+e.message,'error');
@@ -2792,7 +3116,7 @@ const Alm=(()=>{
     else h+=log.map((e,i)=>{ const d=new Date(e.t); return '<div class="card al-ev pop-in'+(openIdx===i?' open':'')+'" style="--i:'+Math.min(i,8)+'" onclick="Alm.expand('+i+')"><div class="al-head"><div><b>'+d.toLocaleDateString('it-IT',{weekday:'short',day:'2-digit',month:'short'})+' · '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'</b><span>'+(e===cur?'in corso':'durata '+(e.dur||0)+' s')+' · picco '+(e.peak||0).toFixed(2)+' g'+(e.demo?' · demo':'')+'</span></div><em class="al-lv '+(e.peak>0.6?'r':e.peak>0.25?'y':'g')+'">'+(e.peak>0.6?'forte':e.peak>0.25?'medio':'lieve')+'</em></div>'+
       (openIdx===i? '<canvas class="chart" id="almChart"></canvas><div class="chart-read">Movimento rilevato dal sensore (g), nel tempo</div>' : spark(e.mov,300,34))+'</div>'; }).join('')+'<button class="btn btn-text" onclick="Alm.clear()">Cancella storico</button>';
     host.innerHTML=h;
-    if(openIdx!=null && log[openIdx] && log[openIdx].mov.length>1){ const mv=log[openIdx].mov, x=mv.map((_,k)=>k/10), m=Math.max(0.2,...mv);
+    if(openIdx!=null && log[openIdx] && log[openIdx].mov.length>1){ const mv=log[openIdx].mov, dt=mv.length*0.2<log[openIdx].dur ? log[openIdx].dur/mv.length : 0.1, x=mv.map((_,k)=>k*dt), m=Math.max(0.2,...mv);
       chart=new TChart(document.getElementById('almChart'),{}); chart.set({x, x0:0, x1:x[x.length-1], xf:v=>v.toFixed(0)+'s', y0:0, y1:Math.ceil(m*10)/10, yf:v=>v.toFixed(1), series:[{y:mv, color:'#ff3b30', w:2, area:'rgba(255,59,48,.25)'}]}); }
   }
   function expand(i){ openIdx= openIdx===i? null : i; render(); }
@@ -2928,6 +3252,7 @@ const Backup=(()=>{
   async function share(what, ids){
     const o=await build(what, ids), one= ids&&ids.length===1 && o.tracks[0];
     const name=('QuickShifter_'+(one? 'pista_'+one.nome : what==='tracks'?'piste':'backup')+'_'+new Date().toISOString().slice(0,10)).replace(/[^\w\- ]+/g,'').replace(/ +/g,'_')+'.json';
+    if(window.QSNative && QSNative.isNative){ try{ await QSNative.shareTextFile(name, JSON.stringify(o), 'QuickShifter'); }catch(e){ if(!/cancel/i.test(String(e&&e.message))) toast('Esportazione non riuscita','error'); } return; }
     const blob=new Blob([JSON.stringify(o)],{type:'application/json'});
     try{ const file=new File([blob],name,{type:'application/json'});
       if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'QuickShifter', text: what==='all'?'Backup QuickShifter':'Piste QuickShifter'}); return; } }
@@ -3151,6 +3476,7 @@ window.Tele=(()=>{
     if(prev){ const d=TC.hav([prev[1],prev[2]],[g.lat,g.lon]), dts=(g.t-prev[0])/1000; if(dts<=0) return; if(d/dts>110) return; S.km+=d/1000; }
     const row=[g.t, +g.lat.toFixed(7), +g.lon.toFixed(7), f.v!=null? Math.round(v*10)/10 : -1, Math.round(f.acc||0), Math.round(imuLive.roll||0), Math.round(imuLive.pitch||0)];
     S.raw.push(row);
+    if(document.hidden && g.t-(S.bgSaveT||0)>15000){ S.bgSaveT=g.t; autosave(); } // in background i timer rallentano: si salva dai fix
     S.axMax=Math.max(S.axMax,S.axL/9.81); S.brkMax=Math.max(S.brkMax,-S.axL/9.81);
     if(S.kind==='pista' && prev) lapStep(prev,row);
     if(S.kind==='rilievo') rilievoStep(row);
@@ -3324,13 +3650,13 @@ window.Tele=(()=>{
 
   /* ---- registrazione ---- */
   async function wakeOn(){ if(!('wakeLock' in navigator)) return; try{ S.wake=await navigator.wakeLock.request('screen'); }catch(e){} }
-  document.addEventListener('visibilitychange',()=>{ if(S.rec && document.visibilityState==='visible') wakeOn(); });
+  document.addEventListener('visibilitychange',()=>{ if(S.rec && document.visibilityState==='visible') wakeOn(); if(S.rec && document.visibilityState==='hidden') autosave(); });
   function nearestTrack(){
     if(!DB.tracks.length) return null; if(!S.last) return DB.tracks.length===1? DB.tracks[0] : null;
     let best=null, bd=Infinity; for(const t of DB.tracks){ for(let i=0;i<t.path.length;i+=Math.max(1,t.path.length>>5)){ const d=TC.hav(t.path[i],[S.last.lat,S.last.lon]); if(d<bd){bd=d; best=t;} } }
     return bd<5000? best : null;
   }
-  function startRec(){
+  function startRec(resumeSince){
     if(S.rec) return;
     if(!isDemo && !navigator.geolocation){ toast('GPS non disponibile su questo browser','error'); return; }
     S.track=null; S.geoms=null; S.g=null;
@@ -3339,6 +3665,12 @@ window.Tele=(()=>{
       S.track=tr; S.geoms=[TC.geom(tr,false), TC.geom(tr,true)]; }
     S.raw=[]; S.km=0; S.vmax=0; S.lap=null; S.laps=[]; S.runN=0; S.sessBest=null; S.delta=null; S.axMax=0; S.brkMax=0; S.t0=Date.now();
     S.rec=true; recording=true;
+    if(!isDemo && window.QSNative && QSNative.setBackgroundRec)   // app: GPS anche a schermo spento
+      QSNative.setBackgroundRec(true,{resumeSince: typeof resumeSince==='number'? resumeSince : 0}).then(r=>{
+        if(!r || !S.rec) return;
+        if(!r.ok && r.msg) toast(r.msg,'error');
+        else if(r.recovered>0){ liveStats(); if(liveLine) liveLine.setLatLngs(S.raw.map(x=>[x[1],x[2]])); toast('Recuperati '+r.recovered+' punti registrati in background','success'); }
+      }).catch(()=>{});
     S.timer=setInterval(tick,100); S.autosave=setInterval(autosave,8000); wakeOn();
     if(!isDemo) avviaTracciamentoContinuo();
     recUI(); liveTrackLayer(); lapUI(false); liveStats(); dashLayers();
@@ -3347,7 +3679,7 @@ window.Tele=(()=>{
   }
   async function stopRec(discard){
     if(!S.rec) return;
-    S.rec=false; recording=false; S.autoRec=false; S.offT=S.slowT=0; clearInterval(S.timer); clearInterval(S.autosave); Store.set('wip',null);
+    S.rec=false; recording=false; if(window.QSNative && QSNative.setBackgroundRec) QSNative.setBackgroundRec(false); S.autoRec=false; S.offT=S.slowT=0; clearInterval(S.timer); clearInterval(S.autosave); Store.set('wip',null);
     if(S.wake){ S.wake.release().catch(()=>{}); S.wake=null; }
     recUI(); lapUI(false); dashLayers();
     if(discard){ S.raw=[]; return; }
@@ -3386,11 +3718,13 @@ window.Tele=(()=>{
   }
   function autosave(){ if(S.rec && !isDemo) Store.set('wip',{raw:S.raw, kind:S.kind, track:S.track&&S.track.id, km:S.km, vmax:S.vmax, t0:S.t0}); }
   async function checkResume(){
-    const w=await Store.get('wip'); if(!w || !w.raw || w.raw.length<5 || S.rec) return;
+    const w=await Store.get('wip'); const QN=window.QSNative;
+    if(!w || !w.raw || w.raw.length<5 || S.rec){ if(!S.rec && QN && QN.discardBackground) QN.discardBackground(); return; }
     if(confirm('È stata trovata una registrazione interrotta ('+w.km.toFixed(1)+' km). Vuoi riprenderla?')){
-      S.kind=w.kind==='rilievo'?'strada':w.kind; S.trackSel=w.track||null; kindUI(); startRec();
+      S.kind=w.kind==='rilievo'?'strada':w.kind; S.trackSel=w.track||null; kindUI();
+      startRec(w.raw[w.raw.length-1][0]);   // l'app recupera anche i punti registrati in background
       if(S.rec){ S.raw=w.raw; S.km=w.km; S.vmax=w.vmax; S.t0=w.t0; liveStats(); toast('Registrazione ripresa','success'); }
-    } else Store.set('wip',null);
+    } else { Store.set('wip',null); if(QN && QN.discardBackground) QN.discardBackground(); }
   }
   function recUI(){
     const b=$('recBtn'); b.textContent= S.rec ? (S.kind==='rilievo'?'Annulla rilievo':'Ferma e salva') : 'Avvia registrazione'; b.classList.toggle('recording',S.rec);
@@ -3619,6 +3953,9 @@ window.Tele=(()=>{
     A.trip=t; A.lap= lapN!=null ? lapN : null; A.mode= validLaps(t).length ? 'traj' : 'speed'; A.chan= lapN!=null ? 'd':'v'; A.cur=null; A.hide=new Set();
     showOv('ana'); $('anaPt').classList.remove('show');
     setTimeout(()=>{ mkMap('ana','anaMap','auto', e=>anaMapClick(e)); setBase('ana', t.trackId?'sat':'auto'); renderAna(); setTimeout(()=>{ maps.ana.m.invalidateSize(); fitAna(); },520); },40); }
+  /* Pagina del tracciato registrato.
+     In alto: scelta del giro e riepilogo (e il delta quando apri un giro).
+     Sotto, divisi in schede: Giri (tempi e settori) · Grafici (telemetria e G-G) · Curve o Tratti. */
   function renderAna(){
     const t=A.trip, P=t.pts, track=t.trackId&&trackById(t.trackId), laps=t.laps||[];
     let i0=0, i1=P.length-1, lap=null;
@@ -3632,36 +3969,55 @@ window.Tele=(()=>{
     $('anaTitle').textContent=t.nome; $('anaSub').textContent=fmtDate(t.data)+(lap?' · Giro '+lap.n+' · '+fmtLap(lap.ms):'');
     const modes=[['speed','Velocità'],['accel','Accel / Frenata'],['glat','G laterale']]; if(validLaps(t).length) modes.unshift(['traj','Traiettorie']); if(A.cmp) modes.push(['delta','Delta giro']);
     if(A.mode==='traj' && !validLaps(t).length) A.mode='speed';
-    A.corners= track? TC.corners(TC.geom(track, lap?lapRev(t,lap):!!t.rev).ln) : []; A.cg= track? TC.geom(track, lap?lapRev(t,lap):!!t.rev) : null;
-    $('anaCorners').innerHTML= A.corners.length ? '<button class="chip" onclick="Tele.anaCorner(0)">Tutto</button>'+A.corners.map(c=>'<button class="chip" onclick="Tele.anaCorner('+c.n+')">C'+c.n+' <small>'+(c.dir==='dx'?'↱':'↰')+' '+c.ang+'°</small></button>').join('') : '';
     $('anaModes').innerHTML=modes.map(m=>'<button class="chip'+(A.mode===m[0]?' active':'')+'" onclick="Tele.anaMode(\''+m[0]+'\')">'+m[1]+'</button>').join('');
+    A.corners= track? TC.corners(TC.geom(track, lap?lapRev(t,lap):!!t.rev).ln) : []; A.cg= track? TC.geom(track, lap?lapRev(t,lap):!!t.rev) : null;
     const st=TC.stats(P,i0,i1), vl=validLaps(t), bestN=vl.length? vl.reduce((a,b)=>b.ms<a.ms?b:a).n : null, tb=track&&track.best&&track.best[lapRev(t,lap)?'rv':'fw'];
+    const W=lapW(track)==='RUN'?'Run':'Giro';
     let h='';
-    if(laps.length) h+='<div class="lapsel pop-in" style="--i:0"><button class="chip'+(A.lap==null?' active':'')+'" onclick="Tele.anaLap(null)">Sessione intera</button>'+laps.map(l=>'<button class="chip'+(A.lap===l.n?' active':'')+(l.n===bestN?' best':'')+'" onclick="Tele.anaLap('+l.n+')">G'+l.n+' · '+fmtLap(l.ms)+(l.valid?'':' ⚠')+'</button>').join('')+'</div>';
-    const k=(l,v,u,c)=>'<div class="kpi '+(c||'')+'"><span>'+l+'</span><b>'+v+(u?'<small>'+u+'</small>':'')+'</b></div>';
-    h+='<div class="kpis pop-in" style="--i:1">'+
-      (lap? k('Tempo giro',fmtLap(lap.ms),'', lap.n===bestN?'pu':'hl') : k('Distanza',st.km.toFixed(2),'km','hl'))+
-      (lap? k('Distanza',(st.km*1000).toFixed(0),'m') : k('Durata',fmtDur(st.dur),''))+
-      k('Vel. max',Math.round(st.vmax),'km/h')+
-      k(lap?'Media':'Media totale',Math.round(st.avg),'km/h')+
-      (lap? k('vs record', tb&&tb.ms!==lap.ms?fmtD(lap.ms-tb.ms):(tb?'record':'—'),'') : k('Media in moto',Math.round(st.movAvg),'km/h'))+
-      k('G laterale',st.gLat.toFixed(2),'g')+k('Accel max',st.gAcc.toFixed(2),'g')+k('Frenata max',st.gBrk.toFixed(2),'g')+
-      (st.lean>1? k('Piega max',Math.round(st.lean),'°') : k('G combinata',st.gMax.toFixed(2),'g'))+'</div>';
-    { let rk=0; for(let i=i0+1;i<=i1;i++) if(P[i][8]) rk+=TC.hav([P[i-1][1],P[i-1][2]],[P[i][1],P[i][2]]); if(rk>50) h+='<p class="cmp-note pop-in" style="--i:1">⚠ '+(rk/1000).toFixed(2)+' km senza segnale GPS (galleria o simili) sono stati ricostruiti: velocità media del tratto, escluso da massime e forze G. Sulla mappa sono tratteggiati.</p>'; }
+    // scelta del giro
+    if(laps.length) h+='<div class="lapsel pop-in" style="--i:0"><button class="chip'+(A.lap==null?' active':'')+'" onclick="Tele.anaLap(null)">Sessione intera</button>'+laps.map(l=>'<button class="chip'+(A.lap===l.n?' active':'')+(l.n===bestN?' best':'')+'" onclick="Tele.anaLap('+l.n+')">'+W[0]+l.n+' · '+fmtLap(l.ms)+(l.valid?'':' ⚠')+'</button>').join('')+'</div>';
+    // riepilogo: un numero grande e i principali sotto
+    const it=(l,v,u)=>'<div><span>'+l+'</span><b>'+v+(u?'<small>'+u+'</small>':'')+'</b></div>';
+    const row= lap ? [it('Distanza',st.km.toFixed(2),'km'), it('Vel. max',Math.round(st.vmax),'km/h'), it('Media',Math.round(st.avg),'km/h')]
+                   : [it('Durata',fmtDur(st.dur),''), it('Vel. max',Math.round(st.vmax),'km/h'), it('Media in moto',Math.round(st.movAvg),'km/h'), it('Media totale',Math.round(st.avg),'km/h')];
+    let tag='';
+    if(lap){ if(tb && tb.ms===lap.ms) tag='<span class="sum-tag p">RECORD PISTA</span>'; else if(tb) tag='<span class="sum-tag '+(lap.ms-tb.ms<=tb.ms*0.015?'g':'r')+'">'+fmtD(lap.ms-tb.ms)+' dal record</span>'; }
+    h+='<div class="sum pop-in" style="--i:1"><div class="sum-main'+(lap&&lap.n===bestN?' best':'')+'"><div>'+
+      (lap? '<span>Tempo '+W.toLowerCase()+(lap.n===bestN?' · il migliore della sessione':'')+'</span><b>'+fmtLap(lap.ms)+'</b>' : '<span>Distanza</span><b>'+st.km.toFixed(2)+'<small>km</small></b>')+
+      '</div>'+tag+'</div><div class="sum-row" style="--n:'+row.length+'">'+row.join('')+'</div></div>';
+    // delta sul giro (quando c'e' un riferimento)
     if(A.cmp){ const g=A.cmp.grid, tot=g[g.length-1].d, rf=A.cmp.rf, cls=dCls(tot);
       h+='<div class="card pop-in" style="--i:2"><div class="card-head"><b>Delta sul giro</b><small>vs '+(rf.trip.id===t.id?'giro '+rf.lap.n+' di questa sessione':'giro '+rf.lap.n+' del '+new Date(rf.trip.data).toLocaleDateString('it-IT',{day:'2-digit',month:'short'}))+' · '+fmtLap(rf.lap.ms)+'</small></div>'+
         '<div style="display:flex;align-items:baseline;gap:10px"><b class="digi" style="font-size:40px;color:'+(cls==='p'?COL.pur:cls==='r'?COL.red:COL.ok)+'">'+fmtD(tot)+'</b><span style="color:var(--text-muted);font-size:13px;font-weight:600">'+(tot<-50?'più veloce del riferimento':tot>50?'più lento del riferimento':'in linea col riferimento')+'</span></div>'+
         microHTML(g)+sectorsHTML(g, lap.sectors, rf.lap.sectors, A.cmp.L)+legendMini()+'</div>'; }
-    h+='<div class="card pop-in" style="--i:3"><div class="card-head"><b>Telemetria</b><div class="seg-mini" id="anaChan">'+
+    { let rk=0; for(let i=i0+1;i<=i1;i++) if(P[i][8]) rk+=TC.hav([P[i-1][1],P[i-1][2]],[P[i][1],P[i][2]]); if(rk>50) h+='<p class="cmp-note pop-in" style="--i:2">⚠ '+(rk/1000).toFixed(2)+' km senza segnale GPS (galleria o simili) sono stati ricostruiti: velocità media del tratto, escluso da massime e forze G. Sulla mappa sono tratteggiati.</p>'; }
+    // schede
+    const tabs=[]; if(laps.length) tabs.push(['giri',W==='Run'?'Run':'Giri']); tabs.push(['grafici','Grafici'], ['forze','Forze G']);
+    if(A.corners.length) tabs.push(['curve','Curve']); else if(!lap) tabs.push(['tratti','Tratti']);
+    if(!tabs.some(x=>x[0]===A.tab)) A.tab=tabs[0][0];
+    h+='<div class="ana-tabs" id="anaTabs">'+tabs.map(x=>'<button class="'+(A.tab===x[0]?'active':'')+'" data-tab="'+x[0]+'" onclick="Tele.anaTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
+    const pane=(id,html)=>'<div class="ana-pane'+(A.tab===id?' show':'')+'" data-pane="'+id+'">'+html+'</div>';
+    if(laps.length) h+=pane('giri', lapsTableHTML(t, track));
+    h+=pane('grafici','<div class="card"><div class="card-head"><b>Telemetria</b><div class="seg-mini" id="anaChan">'+
       [['v','km/h'],['ax','Long g'],['ay','Lat g']].concat(A.cmp?[['d','Δ s']]:[]).map(c=>'<button class="'+(A.chan===c[0]?'active':'')+'" onclick="Tele.anaChan(\''+c[0]+'\')">'+c[1]+'</button>').join('')+'</div></div>'+
-      '<canvas class="chart" id="anaChart"></canvas><div class="chart-read" id="anaRead">Trascina sul grafico o tocca la traiettoria per leggere i valori</div></div>';
-    if(vl.length || laps.length) h+=lapsTableHTML(t, track);
-    h+='<div class="card pop-in" style="--i:5"><div class="card-head"><b>Diagramma G-G</b><small>accelerazioni combinate</small></div><canvas class="gg" id="anaGG"></canvas></div>';
-    if(!lap){ A.sp=TC.splits(P); h+='<div class="card pop-in" style="--i:6"><div class="card-head"><b>Tratti</b><small>ogni '+(A.sp.step>=1000?(A.sp.step/1000)+' km':A.sp.step+' m')+' · tocca per evidenziare</small></div><div class="split-head"><span>TRATTO</span><span>MEDIA</span><span>MEDIA</span><span>MAX</span></div>'+
-      A.sp.rows.map((r,j)=>{ const vm=Math.max(...A.sp.rows.map(x=>x.avg))||1; return '<div class="split-row" id="spl'+j+'" onclick="Tele.anaSplit('+j+')"><span class="sl">'+fmtKm(r.from)+'–'+fmtKm(r.to)+'</span><span class="sb"><i style="width:'+(r.avg/vm*100).toFixed(1)+'%; animation-delay:'+(j*40)+'ms"></i></span><span class="sv">'+Math.round(r.avg)+'</span><span class="sm">'+Math.round(r.vmax)+'</span></div>'; }).join('')+'</div>'; }
+      '<canvas class="chart" id="anaChart"></canvas><div class="chart-read" id="anaRead">Trascina sul grafico o tocca la traiettoria per leggere i valori</div></div>');
+    const fz=(l,v,u)=>'<div class="fz"><span>'+l+'</span><b>'+v+(u?'<small>'+u+'</small>':'')+'</b></div>';
+    h+=pane('forze','<div class="card"><div class="fz-grid">'+(st.lean>1?fz('Piega max',Math.round(st.lean),'°'):'')+fz('G laterale',st.gLat.toFixed(2),'g')+fz('Accel max',st.gAcc.toFixed(2),'g')+fz('Frenata max',st.gBrk.toFixed(2),'g')+fz('G combinata',st.gMax.toFixed(2),'g')+'</div></div>'+
+      '<div class="card"><div class="card-head"><b>Diagramma G-G</b><small>accelerazioni combinate</small></div><canvas class="gg" id="anaGG"></canvas></div>');
+    if(A.corners.length) h+=pane('curve','<div class="card"><div class="card-head"><b>Curve</b><small>tocca per ingrandirla sulla mappa</small></div><div class="crn-grid" id="anaCorners"><button class="chip wide active" onclick="Tele.anaCorner(0)">Tutta la pista</button>'+
+      A.corners.map(c=>'<button class="chip" onclick="Tele.anaCorner('+c.n+')">C'+c.n+' <small>'+(c.dir==='dx'?'↱':'↰')+' '+c.ang+'°</small></button>').join('')+'</div></div>');
+    else if(!lap){ A.sp=TC.splits(P); h+=pane('tratti','<div class="card"><div class="card-head"><b>Tratti</b><small>ogni '+(A.sp.step>=1000?(A.sp.step/1000)+' km':A.sp.step+' m')+' · tocca per evidenziare</small></div><div class="split-head"><span>TRATTO</span><span>MEDIA</span><span>MEDIA</span><span>MAX</span></div>'+
+      A.sp.rows.map((r,j)=>{ const vm=Math.max(...A.sp.rows.map(x=>x.avg))||1; return '<div class="split-row" id="spl'+j+'" onclick="Tele.anaSplit('+j+')"><span class="sl">'+fmtKm(r.from)+'–'+fmtKm(r.to)+'</span><span class="sb"><i style="width:'+(r.avg/vm*100).toFixed(1)+'%; animation-delay:'+(j*40)+'ms"></i></span><span class="sv">'+Math.round(r.avg)+'</span><span class="sm">'+Math.round(r.vmax)+'</span></div>'; }).join('')+'</div>'); }
     $('anaBody').innerHTML=h; $('anaBody').scrollTop=0;
     A.chart=new TChart($('anaChart'),{onScrub:xv=>anaCursor(idxAt(A.x,xv)+A.i0, xv)});
-    anaChart(); drawAnaMap(); drawGG($('anaGG'), P.slice(i0,i1+1).map(p=>p[4]/9.81), P.slice(i0,i1+1).map(p=>p[5]/9.81), null);
+    anaChart(); drawAnaMap(); anaGG();
+  }
+  function anaGG(cur){ const cv=$('anaGG'); if(!cv) return; const sub=A.trip.pts.slice(A.i0,A.i1+1); drawGG(cv, sub.map(p=>p[4]/9.81), sub.map(p=>p[5]/9.81), cur==null?null:cur); }
+  function anaTab(id){ A.tab=id; vib(6);
+    document.querySelectorAll('#anaTabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
+    document.querySelectorAll('#anaBody .ana-pane').forEach(p=>p.classList.toggle('show', p.dataset.pane===id));
+    if(id==='grafici'){ anaChart(); } if(id==='forze') anaGG(A.cur!=null?A.cur-A.i0:null);
+    const tb=$('anaTabs'), body=$('anaBody'); if(tb && body.scrollTop>tb.offsetTop) body.scrollTo({top:tb.offsetTop, behavior:'smooth'});
   }
   const fmtKm=m=> m>=1000 ? (m/1000).toFixed(m%1000?1:0) : m+'m';
   const idxAt=(xs,x)=>{ let lo=0,hi=xs.length-1; while(hi-lo>1){ const m=(lo+hi)>>1; if(xs[m]<=x) lo=m; else hi=m; } return Math.abs(xs[hi]-x)<Math.abs(xs[lo]-x)?hi:lo; };
@@ -3738,7 +4094,7 @@ window.Tele=(()=>{
     const pc=$('anaPt'); pc.innerHTML='<button class="x" onclick="this.parentNode.classList.remove(\'show\')">✕</button><div><span>VELOCITÀ</span><b>'+Math.round(p[3])+'<small style="font-size:10px"> km/h</small></b></div>'+(gapTxt||'<div><span>LONG</span><b style="color:'+(p[4]>0.8?COL.ok:p[4]<-0.8?COL.red:'inherit')+'">'+(p[4]>=0?'+':'')+(p[4]/9.81).toFixed(2)+'g</b></div>')+'<div><span>LATERALE</span><b>'+(Math.abs(p[5])/9.81).toFixed(2)+'g</b></div>'+
       (dTxt || (Math.abs(p[6])>0? '<div><span>PIEGA</span><b>'+Math.abs(p[6])+'° '+(p[6]>0?'DX':'SX')+'</b></div>' : '<div><span>DISTANZA</span><b>'+(x<1?Math.round(x*1000)+'m':x.toFixed(2)+'km')+'</b></div>'));
     pc.classList.add('show');
-    const sub=P.slice(A.i0,A.i1+1); drawGG($('anaGG'), sub.map(q=>q[4]/9.81), sub.map(q=>q[5]/9.81), i-A.i0);
+    anaGG(i-A.i0);
     $('anaRead').innerHTML='<span>'+(x<1?Math.round(x*1000)+' m':x.toFixed(2)+' km')+'</span><span>t <b>'+fmtLap(p[0]-P[A.i0][0])+'</b></span><span><i style="background:'+COL.B+'"></i><b>'+Math.round(p[3])+'</b> km/h</span>'+(A.cmp?'<span><i style="background:'+COL.A+'"></i>rif. <b>'+Math.round(A.cmp.grid[idxAt(A.cmp.grid.map(z=>z.s/1000),x)].vA)+'</b> km/h</span>':'');
   }
   function anaMode(m){ A.mode=m; if(m==='delta') A.chan='d'; vib(8); drawAnaMap(); anaChart(); document.querySelectorAll('#anaModes .chip').forEach(b=>b.classList.toggle('active', b.getAttribute('onclick').includes("'"+m+"'"))); if(A.cur!=null) anaCursor(A.cur); }
@@ -3762,7 +4118,9 @@ window.Tele=(()=>{
     const t0=new Date(t.data).getTime();
     const x='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="QuickShifter" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>'+esc(t.nome)+'</name><trkseg>\n'+
       t.pts.map(p=>'<trkpt lat="'+p[1]+'" lon="'+p[2]+'"><time>'+new Date(t0+p[0]).toISOString()+'</time><extensions><speed>'+(p[3]/3.6).toFixed(2)+'</speed></extensions></trkpt>').join('\n')+'\n</trkseg></trk></gpx>';
-    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([x],{type:'application/gpx+xml'})); a.download=(t.nome.replace(/[^\w\- ]+/g,'').trim()||'tragitto')+'.gpx'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+    const fname=(t.nome.replace(/[^\w\- ]+/g,'').trim()||'tragitto')+'.gpx';
+    if(window.QSNative && QSNative.isNative){ QSNative.shareTextFile(fname, x, t.nome).catch(e=>{ if(!/cancel/i.test(String(e&&e.message))) toast('Esportazione non riuscita','error'); }); return; }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([x],{type:'application/gpx+xml'})); a.download=fname; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
   }
 
   /* ===================== CONFRONTO ===================== */
@@ -4020,7 +4378,7 @@ window.Tele=(()=>{
   window.toggleRecording=toggleRec; window.toggleDashMap=toggleDashMap;
   return {onGeo, onFix, checkResume, onPane, tab, setKind, pickTrack, toggleFollow, finishRilievo, newTrack, tripClick, toggleSelect, compareSelected, openTrip, openLastTrip, openTrack, openCompare, closeOv, cycleLayer,
     anaMode, anaChan, anaLap, anaSplit, anaMenu, cmpSwap, cmpLap, useTrack, editTrack, deleteTrack, closePick, _pick,
-    dashView, dashZoom, recolor, gMeter, anaToggleLap, anaCorner, cmpMode, cmpCorner, edTool, edShape, dashTracks, dashRecenter, toggleAuto, importFile, _imp, cmpDir, edUndo, edDeletePoint, edSmooth, edReverse, edClear, edGate, edSearch, edLocate, saveEditor, closeEditor, startDemo,
+    dashView, dashZoom, recolor, gMeter, anaToggleLap, anaCorner, anaTab, cmpMode, cmpCorner, edTool, edShape, dashTracks, dashRecenter, toggleAuto, importFile, _imp, cmpDir, edUndo, edDeletePoint, edSmooth, edReverse, edClear, edGate, edSearch, edLocate, saveEditor, closeEditor, startDemo,
     _S:S, _DB:DB, _ready:initP};
 })();
 
